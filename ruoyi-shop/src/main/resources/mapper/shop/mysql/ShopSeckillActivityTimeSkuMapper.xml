@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopSeckillActivityTimeSkuMapper">
+
+    <resultMap type="ShopSeckillActivityTimeSku" id="ShopSeckillActivityTimeSkuResult">
+        <result property="id"    column="id"    />
+        <result property="seckillTimeProductId"    column="seckill_time_product_id"    />
+        <result property="skuStockId"    column="sku_stock_id"    />
+        <result property="count"    column="count"    />
+        <result property="surplusStock"    column="surplus_stock"    />
+        <result property="limitCount"    column="limit_count"    />
+        <result property="sort"    column="sort"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="price"    column="price"    />
+    </resultMap>
+
+    <delete id="deleteSkuWarehouse">
+        DELETE
+        FROM
+        shop_seckill_time_sku_warehouse
+        WHERE
+        seckill_time_sku_id IN
+        <foreach collection="ShopSeckillActivityTimeSku" open="(" close=")" separator="," item="sku">
+            #{sku.id}
+        </foreach>
+    </delete>
+
+    <select id="getProductDetailSkuModel" resultType="com.ruoyi.shop.model.activity.ProductDetailSkuModel">
+		SELECT
+		s.id as skuId,
+		s.price as price,
+		s.surplus_stock as stockNum,
+		ss.sp_data as spdata,
+		IF(ss.pic is NULL OR ss.pic='',p.pic,ss.pic) as pic
+        FROM shop_seckill_activity_time_sku s
+        LEFT JOIN shop_seckill_activity_time_product ap on ap.id=s.seckill_time_product_id
+        LEFT JOIN shop_sku_stock ss on ss.id=s.sku_stock_id
+        LEFT JOIN shop_product p on p.id=ap.product_id
+        WHERE
+        s.seckill_time_product_id = #{activityProductId}
+    </select>
+
+    <select id="getRfidList" resultType="com.ruoyi.model.ProductRfidModel">
+        SELECT r.rfid as rfid,
+        r.product_code as productCode,
+        r.status as warehouseProductsStatus,
+        r.create_time as createTime,
+        r.update_time as updateTime
+        FROM erp_warehouse_products r,shop_seckill_sku_warehouse_products a
+        <where>
+            r.id=a.warehouse_products_id
+            <if test="query.id != null ">
+                and a.seckill_activity_time_sku_id = #{query.id}
+            </if>
+            <if test="query.rfid != null ">
+                and r.rfid like CONCAT('%', #{query.rfid}, '%')
+            </if>
+            <if test="query.productCode != null ">
+                and r.product_code like CONCAT('%', #{query.productCode}, '%')
+            </if>
+            <if test="query.createBeginTime !=null">
+                <![CDATA[ and r.create_time >= date_format( #{query.createBeginTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+            </if>
+            <if test="query.createEndTime !=null">
+                <![CDATA[ and r.create_time <= date_format( #{query.createEndTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+            </if>
+            <if test="query.updateBeginTime !=null">
+                <![CDATA[ and r.update_time >= date_format( #{query.updateBeginTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+            </if>
+            <if test="query.updateEndTime !=null">
+                <![CDATA[ and r.update_time <= date_format( #{query.updateEndTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+            </if>
+        </where>
+
+    </select>
+
+</mapper>

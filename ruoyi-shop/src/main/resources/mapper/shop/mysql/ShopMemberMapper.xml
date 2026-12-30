@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopMemberMapper">
+    <resultMap type="ShopMember" id="ShopMemberResult">
+        <result property="id"    column="id"    />
+        <result property="memberLevelId"    column="member_level_id"    />
+        <result property="username"    column="username"    />
+        <result property="password"    column="password"    />
+        <result property="nickname"    column="nickname"    />
+        <result property="phone"    column="phone"    />
+        <result property="gender"    column="gender"    />
+        <result property="status"    column="status"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="icon"    column="icon"    />
+        <result property="birthday"    column="birthday"    />
+        <result property="city"    column="city"    />
+        <result property="job"    column="job"    />
+        <result property="personalizedSignature"    column="personalized_signature"    />
+        <result property="sourceType"    column="source_type"    />
+        <result property="integration"    column="integration"    />
+        <result property="growth"    column="growth"    />
+        <result property="luckeyCount"    column="luckey_count"    />
+        <result property="historyIntegration"    column="history_integration"    />
+        <result property="loginTime"    column="login_time"    />
+        <result property="areaCode"    column="area_code"    />
+        <result property="takeDeliveryPassword"    column="take_delivery_password"    />
+        <result property="isTakePasswordByQrcode"    column="is_take_password_by_qrcode"    />
+        <result property="isTakePasswordByDelivery"    column="is_take_password_by_delivery"    />
+        <result property="franchiseeId" column="franchisee_id" />
+        <result property="isMonthly" column="is_monthly" />
+    </resultMap>
+
+    <resultMap id="RecommendMemberResult" type="com.ruoyi.shop.domain.ShopMember" extends="ShopMemberResult">
+        <result column="commission" property="commission"/>
+        <result column="name" property="distributorName"/>
+    </resultMap>
+
+    <select id="getMemberLevel" resultType="map">
+        SELECT
+        *
+        FROM
+        `shop_member_level`
+    </select>
+
+	<update id="updateDistributorId" >
+ 		update shop_member set distributor_id = #{distributorId} where id = #{id}
+	</update>
+	<update id="updateDistributorIdNull" parameterType="java.lang.Long">
+        update shop_member set distributor_id = null where distributor_id = #{distributorId}
+    </update>
+
+
+    <select id="selectRecommendMember" resultMap="RecommendMemberResult">
+        SELECT
+            m.*,
+            d.`name`,
+            '100' AS commission
+        FROM
+            shop_member m
+            LEFT JOIN shop_distributor d ON m.distributor_id = d.id
+        <where>
+            <if test="username != null and username != ''">
+                AND username LIKE CONCAT('%',#{username},'%')
+            </if>
+            <if test="phone != null and phone != ''">
+                AND phone LIKE CONCAT('%',#{phone},'%')
+            </if>
+            <if test="nickname != null and nickname != ''">
+                AND nickname LIKE CONCAT('%',#{nickname},'%')
+            </if>
+            <if test="referralCode != null and referralCode != ''">
+                AND referral_code LIKE CONCAT('%',#{referralCode},'%')
+            </if>
+        </where>
+        ORDER BY m.create_time DESC
+    </select>
+    <select id="findList" resultType="com.ruoyi.shop.domain.ShopMember">
+    select
+        sm.id,
+        sm.member_level_id,
+        sm.username,
+        sm.nickname,
+        sm.phone,
+        sm.status,
+        sm.create_time,
+        sm.update_time,
+        sm.icon,
+        sm.gender,
+        sm.birthday,
+        sm.city,
+        sm.job,
+        sm.personalized_signature,
+        sm.source_type,
+        sm.integration,
+        sm.growth,
+        sm.luckey_count,
+        sm.history_integration,
+        sm.referral_code,
+        sm.distributor_id,
+        sm.promoter_id,
+        sm.login_time,
+        sm.area_code,
+        sm.real_name,
+        sm.card_type,
+        sm.card_number,
+        sm.take_delivery_password,
+        sm.is_take_password_by_qrcode,
+        sm.is_take_password_by_delivery,
+        sm.is_manual_input,
+        sm.franchisee_id,
+        sm.is_monthly,
+        sm.device_type,
+        sm.device_token,
+        sm.is_google_play,
+        sm.belong_promoter_id ,
+        ifnull(sp.distributor_name,sd.name) distributor_name ,
+        sp.promotion_name promoterName
+        from
+        shop_member sm
+        left join shop_distributor sd on
+        sm.referral_code = sd.distributor_code
+        left  join(
+        select
+        sp.promotion_code ,
+        sp.name promotion_name ,
+        sd.distributor_code ,
+        sd.name distributor_name
+        from
+        shop_promoter sp
+        left join
+        shop_distributor sd on
+        sp.distributor_id= sd.id
+        )sp on sm.referral_code = sp.promotion_code
+        <where>
+            1=1
+            <if test="username != null and username != ''">
+                AND sm.username LIKE CONCAT('%',#{username},'%')
+            </if>
+            <if test="phone != null and phone != ''">
+                AND sm.phone LIKE CONCAT('%',#{phone},'%')
+            </if>
+            <if test="nickname != null and nickname != ''">
+                AND sm.nickname LIKE CONCAT('%',#{nickname},'%')
+            </if>
+            <if test="distributorCode!=null and distributorCode !='' and (promoterCode==null or promoterCode == '') " >
+                and (sm.referral_code = #{distributorCode} or sm.referral_code in (select sp.promotion_code  from shop_distributor sd ,shop_promoter sp where sd.id=sp.distributor_id  and sd.distributor_code = #{distributorCode} ) )
+            </if>
+            <if test="promoterCode!=null and promoterCode !='' and (distributorCode==null or distributorCode == '') ">
+                and sm.referral_code = #{promoterCode}
+            </if>
+            <if test="promoterCode!=null and promoterCode !='' and distributorCode!=null and distributorCode != '' ">
+                and sp.promotion_code = #{promoterCode}
+                and sp.distributor_code = #{distributorCode}
+            </if>
+            <if test="beginTime!=null">
+                <![CDATA[  and DATE_FORMAT(sm.create_time, '%Y-%m-%d') >= DATE_FORMAT(#{beginTime}, '%Y-%m-%d')]]>
+            </if>
+            <if test="endTime!=null">
+                <![CDATA[  and DATE_FORMAT(sm.create_time, '%Y-%m-%d') <= DATE_FORMAT(#{endTime}, '%Y-%m-%d')]]>
+            </if>
+        </where>
+        order by
+        sm.create_time desc
+    </select>
+
+
+</mapper>
+

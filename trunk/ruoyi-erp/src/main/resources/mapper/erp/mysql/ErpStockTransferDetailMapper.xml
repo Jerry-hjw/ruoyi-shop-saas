@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpStockTransferDetailMapper">
+
+    <resultMap type="ErpStockTransferDetail" id="ErpStockTransferDetailResult">
+        <result property="id" column="id"/>
+        <result property="stockTransferId" column="stock_transfer_id"/>
+        <result property="productId" column="product_id"/>
+        <result property="skuStockId" column="sku_stock_id"/>
+        <result property="transferNumber" column="transfer_number"/>
+        <result property="unitId" column="unit_id"/>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.model.ErpStockTransferDetailModel" id="ErpStockTransferDetailModelResult"
+               extends="ErpStockTransferDetailResult">
+        <result property="productName" column="product_name"/>
+        <result property="skuStockName" column="sp_data"/>
+        <result property="unitName" column="unit_name"/>
+    </resultMap>
+
+
+    <select id="selectInfoByStockTransferId" resultMap="ErpStockTransferDetailModelResult"
+            parameterType="java.lang.Long">
+        SELECT a.id,
+               a.stock_transfer_id,
+               a.product_id,
+               a.sku_stock_id,
+               a.transfer_number,
+               a.unit_id,
+               b.name product_name,
+               c.sp_data,
+               d.name unit_name
+        FROM erp_stock_transfer_detail a
+                 left join shop_product b on a.product_id = b.id
+                 left join shop_sku_stock c on a.sku_stock_id = c.id
+                 left join erp_unit d on a.unit_id = d.id
+        WHERE a.stock_transfer_id = #{stockTransferId,jdbcType=BIGINT}
+        ORDER BY a.id
+    </select>
+    <select id="getProductRfidList" resultType="com.ruoyi.model.ProductRfidModel"
+            parameterType="com.ruoyi.erp.form.ErpRfidForm">
+        SELECT
+        dr.rfid AS rfid,
+        wp.product_code AS productCode,
+        wp.stock_in_time AS stockInTime,
+        wp.stock_in_id AS stockInId,
+        wp.create_time AS createTime,
+        wp.update_time AS updateTime,
+        wp.status AS warehouseProductsStatus
+        FROM
+        erp_stock_transfer_detail_rfid dr
+        LEFT JOIN erp_warehouse_products wp ON dr.rfid = wp.rfid
+        <where>
+            dr.stock_transfer_detail_id = #{id}
+
+            <if test="warehouseProductsStatus != null">
+                AND wp.status = #{warehouseProductsStatus}
+            </if>
+
+            <if test="rfid != null and rfid != ''">
+                AND dr.rfid LIKE CONCAT('%', #{rfid}, '%')
+            </if>
+
+            <if test="productCode != null and productCode != ''">
+                AND wp.product_code LIKE CONCAT('%', #{productCode}, '%')
+            </if>
+
+            <if test="stockInId != null">
+                AND wp.stock_in_id LIKE CONCAT('%', #{stockInId}, '%')
+            </if>
+
+            <if test="stockInBeginTime != null">
+                AND wp.stock_in_time <![CDATA[ >=]]> #{stockInBeginTime}
+            </if>
+            <if test="stockInEndTime != null">
+                AND wp.stock_in_time <![CDATA[ <]]> #{stockInEndTime}
+            </if>
+
+            <if test="createBeginTime != null">
+                AND wp.create_time <![CDATA[ >=]]> #{createBeginTime}
+            </if>
+            <if test="createEndTime != null">
+                AND wp.create_time <![CDATA[ <]]> #{createEndTime}
+            </if>
+
+            <if test="updateBeginTime != null">
+                AND wp.update_time <![CDATA[ >=]]> #{updateBeginTime}
+            </if>
+            <if test="updateEndTime != null">
+                AND wp.update_time <![CDATA[ <]]> #{updateEndTime}
+            </if>
+        </where>
+    </select>
+    <select id="selectByStockTransferId" resultType="com.ruoyi.model.domain.ErpStockTransferDetail"></select>
+
+
+</mapper>

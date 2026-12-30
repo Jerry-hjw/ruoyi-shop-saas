@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopAreaMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopArea" id="ShopAreaResult">
+        <result property="id"    column="id"    />
+        <result property="name"    column="name"    />
+        <result property="parentId"    column="parent_id"    />
+        <result property="level"    column="level"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <resultMap id="ShopProvinceResult" type="com.ruoyi.shop.model.ShopProvinceAreaModel">
+        <result property="id" column="id"/>
+        <result property="label" column="label"/>
+        <collection property="children" ofType="com.ruoyi.shop.model.ShopCityAreaModel">
+            <result property="id" column="city_id"/>
+            <result property="label" column="city_label"/>
+            <collection property="children" ofType="com.ruoyi.shop.model.ShopCountyAreaModel">
+                <result property="id" column="county_id"/>
+                <result property="label" column="county_label"/>
+            </collection>
+        </collection>
+    </resultMap>
+
+    <select id="selectAreaLevel" resultMap="ShopProvinceResult">
+        SELECT
+	t1.id,
+	t1.`name` AS label,
+	t1.city_id,
+	t1.city_label,
+	t2.county_id,
+	t2.county_label
+FROM
+	(
+	SELECT
+		a1.id,
+		a1.`name`,
+		a2.id AS city_id,
+		a2.`name` AS city_label
+	FROM
+		`shop_area` a1
+		LEFT JOIN shop_area a2 ON a2.parent_id = a1.id
+	WHERE
+		a1.`level` = 1
+	) t1
+	LEFT JOIN (
+	SELECT
+		a1.id,
+		a1.`name`,
+		a2.id AS county_id,
+		a2.`name` AS county_label
+	FROM
+		`shop_area` a1
+		LEFT JOIN shop_area a2 ON a2.parent_id = a1.id
+	WHERE
+		a1.`level` = 2
+	) t2 ON t1.city_id = t2.id
+    </select>
+
+
+</mapper>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopMemberReceiveAddressMapper">
+
+    <resultMap type="ShopMemberReceiveAddress" id="ShopMemberReceiveAddressResult">
+        <result property="id"    column="id"    />
+        <result property="memberId"    column="member_id"    />
+        <result property="name"    column="name"    />
+        <result property="phoneNumber"    column="phone_number"    />
+        <result property="defaultStatus"    column="default_status"    />
+        <result property="postCode"    column="post_code"    />
+        <result property="province"    column="province"    />
+        <result property="city"    column="city"    />
+        <result property="region"    column="region"    />
+        <result property="detailAddress"    column="detail_address"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="areaCode"    column="area_code"    />
+    </resultMap>
+
+    <update id="updateByDefaultSelected">
+        update shop_member_receive_address set default_status =${selected} where member_id=#{memberId}
+    </update>
+
+
+    <select id="getReceiveAddressList" resultMap="ShopMemberReceiveAddressResult">
+        select
+        id,
+        member_id,
+        name,
+        phone_number,
+        default_status,
+        post_code,
+        province,
+        city,
+        region,
+        detail_address,
+        create_time
+        from
+        shop_member_receive_address
+        where member_id=#{memberId}
+        ORDER BY create_time DESC
+        limit #{pageSize}
+        OFFSET #{currentPage}
+    </select>
+
+    <select id="getCountByMemberId" parameterType="java.lang.Long" resultType="java.lang.Integer">
+        select
+        count(*)
+        from
+        shop_member_receive_address
+        where member_id=#{memberId} and default_status=1
+    </select>
+
+    <update id="modifyReceiveAddressDefaultSetting">
+        update shop_member_receive_address
+        set default_status=#{defaultStatus}
+        where id=#{id}
+    </update>
+</mapper>

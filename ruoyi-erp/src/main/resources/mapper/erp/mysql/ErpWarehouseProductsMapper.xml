@@ -1,0 +1,1036 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpWarehouseProductsMapper">
+
+    <resultMap type="com.ruoyi.model.domain.ErpWarehouseProducts" id="erpWarehouseProductsResult">
+        <result property="id" column="id"/>
+        <result property="warehouseId" column="warehouse_id"/>
+        <result property="stockInTime" column="stock_in_time"/>
+        <result property="stockInId" column="stock_in_id"/>
+        <result property="productId" column="product_id"/>
+        <result property="skuStockId" column="sku_stock_id"/>
+        <result property="unitId" column="unit_id"/>
+        <result property="rfid" column="rfid"/>
+        <result property="memberId" column="member_id"/>
+        <result property="createTime" column="create_time"/>
+
+        <result property="updateTime" column="update_time"/>
+        <result property="skuDesc" column="sku_desc"/>
+        <result property="productCode" column="product_code"/>
+        <result property="status" column="status"/>
+        <result property="supplierType" column="supplier_type"/>
+        <result property="inCurrency" column="in_currency"/>
+        <result property="inPrice" column="in_price"/>
+        <result property="costPrice" column="cost_price"/>
+        <result property="liquidationStatus" column="liquidation_status"/>
+        <result property="costPriceCurrency" column="cost_price_currency"/>
+
+        <result property="warehouseProductType" column="warehouse_product_type"/>
+        <result property="salesTime" column="sales_time"/>
+        <result property="monthlyInvoiceNo" column="monthly_invoice_no"/>
+        <result property="retypeTime" column="retype_time"/>
+        <result property="retypeStatus" column="retype_status"/>
+        <result property="printStatus" column="print_status"/>
+        <result property="isAssembled" column="is_assembled"/>
+        <result property="supplierId" column="supplier_id"/>
+        <result property="assemblyOrDisassemblyTime" column="assembly_or_disassembly_time"/>
+        <result property="printBatchNumber" column="print_batch_number"/>
+        <result property="printLabelType" column="print_label_type"/>
+        <result property="warehouseSubId" column="warehouse_sub_id"/>
+        <result property="itemNo" column="item_no"/>
+        <result property="isReplace" column="is_replace"/>
+    </resultMap>
+
+    <resultMap id="erpWarehouseProductsModelResult" type="com.ruoyi.model.ErpWarehouseProductsModel"
+               extends="erpWarehouseProductsResult">
+        <result property="warehouseName" column="warehouseName"/>
+        <result property="warehouseSubName" column="warehouseSubName"/>
+        <result property="productName" column="productName"/>
+        <result property="brandId" column="brand_id"/>
+        <result property="productCategoryId" column="product_category_id"/>
+        <result property="price" column="price"/>
+    </resultMap>
+
+    <select id="selectModelListByForm" parameterType="com.ruoyi.erp.form.ErpWarehouseProductsForm"
+            resultMap="erpWarehouseProductsModelResult">
+        SELECT
+        w.`name` AS warehouseName,
+        ws.`name` AS warehouseSubName,
+        p.`name` AS productName,
+        wp.*
+        FROM
+        erp_warehouse_products wp
+        LEFT JOIN erp_warehouse w ON w.id = wp.warehouse_id
+        LEFT JOIN erp_warehouse_sub ws ON ws.id = wp.warehouse_sub_id
+        LEFT JOIN shop_product p ON p.id = wp.product_id
+        <where>
+            1 = 1
+            AND p.is_removable = 1
+            AND wp.`status` = 0
+            <if test="warehouseId != null">
+                AND wp.warehouse_id = #{warehouseId}
+            </if>
+            <if test="warehouseSubId != null">
+                AND wp.warehouse_sub_id = #{warehouseSubId}
+            </if>
+            <if test="productName != null and productName != ''">
+                AND p.`name` LIKE concat(concat('%', #{productName}), '%')
+            </if>
+            <if test="rfid != null and rfid != ''">
+                AND wp.rfid LIKE concat(concat('%', #{rfid}), '%')
+            </if>
+            <if test="productCode != null and productCode != ''">
+                AND wp.product_code LIKE concat(concat('%', #{productCode}), '%')
+            </if>
+        </where>
+    </select>
+
+    <select id="selectRfidList" resultMap="erpWarehouseProductsResult">
+        SELECT
+        wp.*,
+        p.product_type AS productType
+        FROM
+        erp_warehouse_products wp
+        LEFT JOIN shop_product p ON wp.product_id = p.id
+        <where>
+            wp.rfid IS NOT NULL
+            <if test="warehouseId != null">
+                AND wp.warehouse_id = #{warehouseId}
+            </if>
+            <if test="warehouseSubId != null">
+                AND wp.warehouse_sub_id = #{warehouseSubId}
+            </if>
+            <if test="updateTime != null and updateTime != ''">
+                AND wp.update_time <![CDATA[ >]]> #{updateTime}
+            </if>
+        </where>
+        ORDER BY wp.id DESC
+        LIMIT #{pageSize} OFFSET #{offset}
+    </select>
+
+    <select id="countRfidList" resultType="integer">
+        SELECT
+        COUNT(*)
+        FROM
+        erp_warehouse_products wp
+        LEFT JOIN shop_product p ON wp.product_id = p.id
+        <where>
+            wp.rfid IS NOT NULL
+            <if test="warehouseId != null">
+                AND wp.warehouse_id = #{warehouseId}
+            </if>
+            <if test="warehouseId != null">
+                AND wp.warehouse_id = #{warehouseId}
+            </if>
+            <if test="warehouseSubId != null">
+                AND wp.warehouse_sub_id = #{warehouseSubId}
+            </if>
+            <if test="updateTime != null and updateTime != ''">
+                AND wp.update_time <![CDATA[ >]]> #{updateTime}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectListByOrderReturnApplyId" resultMap="erpWarehouseProductsResult">
+        SELECT wp.*
+        FROM shop_order_return_apply r
+                 LEFT JOIN shop_order_warehouse_products owp ON owp.order_id = r.order_id
+                 LEFT JOIN erp_warehouse_products wp ON wp.id = owp.warehouse_products_id
+        WHERE r.id = #{returnApplyId}
+        ORDER BY wp.id DESC
+    </select>
+
+    <select id="getListByStockOutId" resultMap="erpWarehouseProductsResult">
+        select r.*
+        from erp_stock_out a,
+             shop_order b,
+             erp_warehouse_products r,
+             shop_order_warehouse_products p
+        where a.delivery_out_bill_number = b.order_sn
+          and b.id = p.order_id
+          and p.warehouse_products_id = r.id
+          and a.id = #{stockOutId}
+          and p.is_refund = 0
+    </select>
+
+    <select id="getListByStockOutIdAndProduct" resultMap="erpWarehouseProductsResult">
+        select r.*
+        from erp_stock_out a, shop_order b,
+        erp_warehouse_products r, shop_order_warehouse_products p
+        where a.delivery_out_bill_number = b.order_sn
+        and b.id=p.order_id
+        and p.warehouse_products_id=r.id
+        and p.is_refund = 0
+        and r.status <![CDATA[ <> ]]> 3
+        <if test="skuStockId != null and skuStockId > 0">
+            and r.sku_stock_id = #{skuStockId}
+        </if>
+        <if test="productId != null">
+            and r.product_id = #{productId}
+        </if>
+        <if test="stockOutId != null">
+            and a.id = #{stockOutId}
+        </if>
+    </select>
+
+    <select id="getListByOrderItemId" resultMap="erpWarehouseProductsResult">
+        SELECT wp.*
+        FROM erp_warehouse_products wp,
+             shop_order_warehouse_products owp
+        WHERE owp.warehouse_products_id = wp.id
+          AND owp.order_id = #{orderId}
+          AND owp.order_item_id = #{orderItemId}
+        ORDER BY wp.id DESC
+    </select>
+
+    <select id="getListByOrderItemModel" resultMap="erpWarehouseProductsResult">
+        SELECT wp.*
+        FROM erp_warehouse_products wp,shop_order_warehouse_products owp
+        WHERE owp.warehouse_products_id=wp.id
+        AND owp.order_id=#{orderId}
+        AND owp.order_item_id=#{orderItemId}
+        <if test="skuId != null">
+            AND wp.sku_stock_id = #{skuId}
+        </if>
+        <if test="productId != null">
+            AND wp.product_id = #{productId}
+        </if>
+    </select>
+
+    <select id="getList" resultType="com.ruoyi.model.WarehouseProductsDetailModel">
+        SELECT
+        w.name AS warehouse,wp.*, wp.id AS id, wp.product_id AS productId, wp.product_code AS productCode,
+        wp.sku_desc AS productSku, wp.status AS status, wp.create_time AS createTime, wp.is_replace as isReplace,
+        wp.update_time AS updateTime, wp.rfid AS rfid, wp.in_currency AS inCurrency,
+        wp.in_price AS inPrice, wp.cost_price_currency AS costPriceCurrency,
+        wp.cost_price AS costPrice, wp.liquidation_status AS settleStatus,
+        wp.supplier_type AS supplierType, wp.sales_time AS sales_time,
+        wp.monthly_invoice_no AS monthlyInvoiceNo, wp.warehouse_product_type AS warehouseProductType,
+        wp.stock_in_time AS stockInTime, wp.print_label_type AS printLabelType,
+        p.name AS productName, p.product_type AS productType, u.name AS unit, s.name AS supplier, ews.name AS
+        warehouseSubName,
+        pc.id AS productCategoryId,pc.name AS productCategoryName,
+        cr.product_combin_stock AS combineStock
+        FROM erp_warehouse_products wp
+        LEFT JOIN erp_warehouse w ON w.id = wp.warehouse_id
+        LEFT JOIN shop_product p ON p.id = wp.product_id
+        LEFT JOIN shop_product_category pc ON p.product_category_id = pc.id
+        LEFT JOIN erp_unit u ON u.id = wp.unit_id
+        LEFT JOIN erp_supplier s ON s.id = wp.supplier_id
+        LEFT JOIN erp_warehouse_sub ews ON ews.id = wp.warehouse_sub_id
+        LEFT JOIN shop_product_combin_removable cr ON cr.product_main_id = wp.product_id AND
+        ifnull(cr.product_combin_sku_id, '') = ifnull(wp.sku_stock_id, '')
+        <where>
+            <if test="model.warehouseId != null">
+                wp.warehouse_id = #{model.warehouseId}
+            </if>
+            <if test="model.productId != null">
+                AND p.id = #{model.productId}
+            </if>
+            <if test="model.productName != null and model.productName !=''">
+                AND p.name like CONCAT('%', #{model.productName}, '%')
+            </if>
+            <if test="model.productCode != null and model.productCode !=''">
+                AND wp.product_code like CONCAT('%', #{model.productCode}, '%')
+            </if>
+            <if test="model.productSku != null and model.productSku !=''">
+                AND wp.sku_desc like CONCAT('%', #{model.productSku}, '%')
+            </if>
+            <if test="model.rfid != null and model.rfid !=''">
+                AND wp.rfid like CONCAT('%', #{model.rfid}, '%')
+            </if>
+            <if test="model.status != null">
+                AND wp.status = #{model.status}
+            </if>
+            <if test="model.inCurrency != null and model.inCurrency != ''">
+                AND wp.in_currency = #{model.inCurrency}
+            </if>
+            <if test="model.costPriceCurrency != null and model.costPriceCurrency !=''">
+                AND wp.cost_price_currency = #{model.costPriceCurrency}
+            </if>
+            <if test="model.settleStatus != null">
+                AND wp.liquidation_status = #{model.settleStatus}
+            </if>
+            <if test="model.supplierType != null">
+                AND wp.supplier_type = #{model.supplierType}
+            </if>
+            <if test="model.warehouseProductType != null">
+                AND wp.warehouse_product_type = #{model.warehouseProductType}
+            </if>
+            <if test="model.supplier != null and model.supplier != ''">
+                AND s.name like CONCAT('%', #{model.supplier}, '%')
+            </if>
+            <if test="model.warehouseSubId != null">
+                AND wp.warehouse_sub_id = #{model.warehouseSubId}
+            </if>
+            <if test="model.itemNo != null">
+                AND wp.item_no like CONCAT('%', #{model.itemNo}, '%')
+            </if>
+            <if test="model.stockInId != null and model.stockInId != ''">
+                AND wp.stock_in_id = #{model.stockInId}
+            </if>
+            <if test="model.ids != null">
+                AND wp.id in
+                <foreach collection="model.ids" item="item" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="model.statuss != null">
+                AND wp.status in
+                <foreach collection="model.statuss" item="item" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="model.productCategoryId != null">
+                AND pc.id = #{model.productCategoryId}
+            </if>
+        </where>
+        ORDER BY wp.id desc
+    </select>
+
+    <select id="getListByStockOutInfo" resultMap="erpWarehouseProductsResult">
+        select r.*
+        from erp_stock_out a, shop_order b,
+        erp_warehouse_products r, shop_order_warehouse_products p
+        where a.delivery_out_bill_number = b.order_sn
+        and b.id=p.order_id
+        and p.warehouse_products_id=r.id
+        <if test="query.warehouseProductsStatus != null ">
+            and r.status = #{query.warehouseProductsStatus}
+        </if>
+        <if test="query.stockInBeginTime !=null ">
+            <![CDATA[ and r.stock_in_time >= date_format( #{query.stockInBeginTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+        </if>
+        <if test="query.stockInEndTime !=null ">
+            <![CDATA[ and r.stock_in_time <= date_format( #{query.stockInEndTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+        </if>
+        <if test="query.createBeginTime !=null">
+            <![CDATA[ and r.create_time >= date_format( #{query.createBeginTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+        </if>
+        <if test="query.createEndTime !=null ">
+            <![CDATA[ and r.create_time <= date_format( #{query.createEndTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+        </if>
+        <if test="query.updateBeginTime !=null ">
+            <![CDATA[ and r.update_time >= date_format( #{query.updateBeginTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+        </if>
+        <if test="query.updateEndTime !=null ">
+            <![CDATA[ and r.update_time <= date_format( #{query.updateEndTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+        </if>
+        <if test="query.id != null ">
+            and a.id = #{query.id}
+        </if>
+        <if test="query.rfid != null ">
+            and r.rfid like CONCAT('%', #{query.rfid}, '%')
+        </if>
+        <if test="query.productCode != null ">
+            and r.product_code like CONCAT('%', #{query.productCode}, '%')
+        </if>
+        <if test="query.skuStockId != null and query.skuStockId > 0">
+            and r.sku_stock_id = #{query.skuStockId}
+        </if>
+        <if test="query.skuStockId == null">
+            and r.sku_stock_id is null
+        </if>
+        <if test="query.stockInId != null ">
+            and r.stock_in_id = #{query.stockInId}
+        </if>
+        <if test="query.productId != null">
+            and r.product_id = #{query.productId}
+        </if>
+        ORDER BY r.id DESC
+    </select>
+
+    <select id="getListByOtherStockOut" resultMap="erpWarehouseProductsResult">
+        select r.*
+        from erp_stock_out a,
+        erp_stock_out_detail de,
+        erp_stock_out_detail_rfid dr,
+        erp_warehouse_products r
+        where a.id = de.stock_out_id
+        and de.id = dr.stock_out_detail_id
+        and dr.rfid = r.rfid
+        <if test="query.warehouseProductsStatus != null ">
+            and r.status = #{query.warehouseProductsStatus}
+        </if>
+        <if test="query.stockInBeginTime !=null ">
+            <![CDATA[ and r.stock_in_time >= date_format( #{query.stockInBeginTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+        </if>
+        <if test="query.stockInEndTime !=null ">
+            <![CDATA[ and r.stock_in_time <= date_format( #{query.stockInEndTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+        </if>
+        <if test="query.createBeginTime !=null ">
+            <![CDATA[ and r.create_time >= date_format( #{query.createBeginTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+        </if>
+        <if test="query.createEndTime !=null ">
+            <![CDATA[ and r.create_time <= date_format( #{query.createEndTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+        </if>
+        <if test="query.updateBeginTime !=null ">
+            <![CDATA[ and r.update_time >= date_format( #{query.updateBeginTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+        </if>
+        <if test="query.updateEndTime !=null ">
+            <![CDATA[ and r.update_time <= date_format( #{query.updateEndTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+        </if>
+        <if test="query.id != null ">
+            and a.id = #{query.id}
+        </if>
+        <if test="query.rfid != null ">
+            and r.rfid like CONCAT('%', #{query.rfid}, '%')
+        </if>
+        <if test="query.productCode != null ">
+            and r.product_code like CONCAT('%', #{query.productCode}, '%')
+        </if>
+        <if test="query.skuStockId != null and query.skuStockId > 0">
+            and de.sku_stock_id = #{query.skuStockId}
+        </if>
+        <if test="query.skuStockId == null">
+            and de.sku_stock_id is null
+        </if>
+        <if test="query.stockInId != null ">
+            and r.stock_in_id = #{query.stockInId}
+        </if>
+        <if test="query.productId != null">
+            and de.product_id = #{query.productId}
+        </if>
+        ORDER BY r.id DESC
+    </select>
+
+    <select id="getListByConstituteId" resultMap="erpWarehouseProductsResult">
+        select r.*
+        from erp_warehouse_products r,
+             erp_constitute_product_rfid b
+        where r.id = b.warehouse_product_id
+          and b.set_warehouse_product_id = #{constituteRfidId}
+          and b.type = #{type}
+        order by r.id asc
+    </select>
+
+
+    <select id="getByConstituteId" resultMap="erpWarehouseProductsResult">
+        select r.*
+        from erp_warehouse_products r,
+             erp_constitute_product_rfid b
+        where r.id = b.warehouse_product_id
+          and b.constitute_id = #{constituteId}
+          and b.type = #{type}
+        order by r.id asc
+    </select>
+
+    <select id="getProductTypeByProductId" resultType="java.lang.Integer">
+        select product_type
+        from shop_product
+        where id = #{productId}
+    </select>
+
+    <select id="getListBySelfPickupStockOutId" resultMap="erpWarehouseProductsResult">
+        SELECT DISTINCT r.*
+        FROM erp_stock_out a,
+             shop_take_delivery_record b,
+             shop_take_delivery_item tdi,
+             shop_order_item oi,
+             erp_warehouse_products r,
+             shop_order_warehouse_products p
+        WHERE a.delivery_out_bill_number = b.id
+          AND b.order_id = p.order_id
+          AND p.warehouse_products_id = r.id
+          AND b.id = tdi.pick_up_id
+          AND oi.id = tdi.order_item_id
+          AND oi.product_id = r.product_id
+          AND ifnull(r.sku_stock_id, 0) = ifnull(oi.product_sku_id, 0)
+          AND a.id = #{stockOutId}
+          AND p.is_refund = 0
+        ORDER BY r.id DESC
+    </select>
+
+    <select id="getListByInnerSaleStockOutId" resultMap="erpWarehouseProductsResult">
+        select r.*
+        from erp_stock_out a,
+             erp_b2b_order_detail b,
+             erp_warehouse_products r,
+             erp_b2b_order_detail_rfid p
+        where a.delivery_out_bill_number = b.b2b_order_id
+          and b.id = p.b2b_order_detail_id
+          and p.warehouse_product_id = r.id
+          and a.id = #{stockOutId}
+    </select>
+
+    <select id="getListByInnerSaleStockOutIdAndProduct" resultMap="erpWarehouseProductsResult">
+        select r.*
+        from erp_stock_out a, erp_b2b_order_detail b,
+        erp_warehouse_products r, erp_b2b_order_detail_rfid p
+        where a.delivery_out_bill_number = b.b2b_order_id
+        and b.id=p.b2b_order_detail_id
+        and p.warehouse_product_id=r.id
+        and r.status <![CDATA[ <> ]]> 3
+        <if test="skuStockId != null and skuStockId > 0">
+            and r.sku_stock_id = #{skuStockId}
+        </if>
+        <if test="productId != null">
+            and r.product_id = #{productId}
+        </if>
+        <if test="stockOutId != null">
+            and a.id = #{stockOutId}
+        </if>
+    </select>
+
+    <select id="getListBySelfWithdrawalStockInId" resultMap="erpWarehouseProductsResult">
+        SELECT r.*
+        FROM erp_stock_in a,
+             erp_warehouse_products r,
+             erp_stock_out so,
+             erp_stock_out_detail sod,
+             erp_stock_out_detail_rfid sodr
+        WHERE a.delivery_in_bill_number = so.delivery_out_bill_number
+          AND so.id = sod.stock_out_id
+          AND sod.id = sodr.stock_out_detail_id
+          AND sodr.rfid = r.rfid
+          AND a.in_type = 3
+          AND a.id = #{StockInId}
+    </select>
+
+    <select id="getStockInSelWithdrawal" resultType="com.ruoyi.model.ShopOrderWarehouseProductsModel">
+        select d.product_id            as productId,
+               d.sku_stock_id          as skuStockId,
+               c.order_id              as orderId,
+               c.warehouse_products_id as warehouseProductsId,
+               c.order_item_id         as orderItemId,
+               c.is_refund             as isRefund,
+               d.rfid
+        from shop_take_delivery_record a,
+             shop_take_delivery_item b,
+             shop_order_warehouse_products c,
+             erp_warehouse_products d,
+             erp_stock_in e
+        where a.id = b.pick_up_id
+          and b.order_item_id = c.order_item_id
+          and c.warehouse_products_id = d.id
+          and e.delivery_in_bill_number = a.id
+          and e.in_type = 3
+          and e.id = #{stockInId}
+    </select>
+
+    <select id="getListByReturnStockInId" resultMap="erpWarehouseProductsResult">
+        select r.*
+        from erp_stock_in a, shop_order_return_apply b,
+        shop_order_warehouse_products c, erp_warehouse_products r
+        where a.delivery_in_bill_number = b.order_sn
+        and b.order_id = c.order_id
+        and c.warehouse_products_id = r.id
+        and a.in_type =1
+        <if test="skuStockId != null and skuStockId > 0">
+            and r.sku_stock_id = #{skuStockId}
+        </if>
+        <if test="skuStockId == null">
+            and r.sku_stock_id is null
+        </if>
+        <if test="productId != null">
+            and r.product_id = #{productId}
+        </if>
+        <if test="stockInId != null">
+            and a.id = #{stockInId}
+        </if>
+    </select>
+
+    <select id="getListByReturnStockInIdNew" resultMap="erpWarehouseProductsResult">
+        select r.*
+        from erp_stock_in a, shop_order_return_apply b, shop_portion_return_product c,
+        shop_portion_return_product_rfid d, erp_warehouse_products r
+        where a.delivery_in_bill_number = b.order_sn
+        and b.id = c.return_apply_id
+        and c.id = d.portion_return_product_id
+        and d.rfid= r.rfid
+        and a.id = #{stockInId}
+    </select>
+
+    <select id="selectListForStockIn" resultMap="erpWarehouseProductsResult">
+        select r.*,p.product_type as productType, de.id detailId
+        from erp_stock_in a,
+        erp_stock_in_detail de,
+        erp_stock_in_detail_rfid dr,
+        erp_warehouse_products r,
+        shop_product p
+        where a.id = de.stock_in_id
+        and de.id = dr.stock_in_detail_id
+        and dr.warehouse_products_id = r.id
+        and p.id=de.product_id
+        <if test="query.warehouseProductsStatus != null ">
+            and r.status = #{query.warehouseProductsStatus}
+        </if>
+        <if test="query.stockInBeginTime !=null ">
+            <![CDATA[ and r.stock_in_time >= date_format( #{query.stockInBeginTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+        </if>
+        <if test="query.stockInEndTime !=null ">
+            <![CDATA[ and r.stock_in_time <= date_format( #{query.stockInEndTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+        </if>
+        <if test="query.createBeginTime !=null ">
+            <![CDATA[ and r.create_time >= date_format( #{query.createBeginTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+        </if>
+        <if test="query.createEndTime !=null ">
+            <![CDATA[ and r.create_time <= date_format( #{query.createEndTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+        </if>
+        <if test="query.updateBeginTime !=null ">
+            <![CDATA[ and r.update_time >= date_format( #{query.updateBeginTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+        </if>
+        <if test="query.updateEndTime !=null ">
+            <![CDATA[ and r.update_time <= date_format( #{query.updateEndTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+        </if>
+        <if test="query.id != null ">
+            and a.id = #{query.id}
+        </if>
+        <if test="query.printStatus != null ">
+            and r.print_status = #{query.printStatus}
+        </if>
+        <if test="query.rfid != null ">
+            and r.rfid like CONCAT('%', #{query.rfid}, '%')
+        </if>
+        <if test="query.productCode != null ">
+            and r.product_code like CONCAT('%', #{query.productCode}, '%')
+        </if>
+        <if test="query.skuStockId != null and query.skuStockId > 0">
+            and r.sku_stock_id = #{query.skuStockId}
+        </if>
+        <if test="query.skuStockId == null">
+            and r.sku_stock_id is null
+        </if>
+        <if test="query.stockInId != null ">
+            and r.stock_in_id = #{query.stockInId}
+        </if>
+        <if test="query.productId != null">
+            and r.product_id = #{query.productId}
+        </if>
+        order by r.product_code asc
+    </select>
+
+    <select id="selectListForStockOut" resultMap="erpWarehouseProductsResult">
+        select r.*, de.id detailId
+        from erp_stock_out a,
+        erp_stock_out_detail de,
+        erp_stock_out_detail_rfid dr,
+        erp_warehouse_products r
+        where a.id = de.stock_out_id
+        and de.id = dr.stock_out_detail_id
+        and dr.rfid = r.rfid
+        <if test="query.warehouseProductsStatus != null ">
+            and r.status = #{query.warehouseProductsStatus}
+        </if>
+        <if test="query.stockInBeginTime !=null ">
+            <![CDATA[ and r.stock_in_time >= date_format( #{query.stockInBeginTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+        </if>
+        <if test="query.stockInEndTime !=null ">
+            <![CDATA[ and r.stock_in_time <= date_format( #{query.stockInEndTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+        </if>
+        <if test="query.createBeginTime !=null">
+            <![CDATA[ and r.create_time >= date_format( #{query.createBeginTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+        </if>
+        <if test="query.createEndTime !=null ">
+            <![CDATA[ and r.create_time <= date_format( #{query.createEndTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+        </if>
+        <if test="query.updateBeginTime !=null ">
+            <![CDATA[ and r.update_time >= date_format( #{query.updateBeginTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+        </if>
+        <if test="query.updateEndTime !=null ">
+            <![CDATA[ and r.update_time <= date_format( #{query.updateEndTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+        </if>
+        <if test="query.id != null ">
+            and a.id = #{query.id}
+        </if>
+        <if test="query.rfid != null ">
+            and r.rfid like CONCAT('%', #{query.rfid}, '%')
+        </if>
+        <if test="query.productCode != null ">
+            and r.product_code like CONCAT('%', #{query.productCode}, '%')
+        </if>
+        <if test="query.skuStockId != null and query.skuStockId > 0">
+            and r.sku_stock_id = #{query.skuStockId}
+        </if>
+        <if test="query.skuStockId == null">
+            and r.sku_stock_id is null
+        </if>
+        <if test="query.stockInId != null ">
+            and r.stock_in_id = #{query.stockInId}
+        </if>
+        <if test="query.productId != null">
+            and r.product_id = #{query.productId}
+        </if>
+        <if test="query.detailId != null">
+            and de.id = #{query.detailId}
+        </if>
+        order by r.product_code asc
+    </select>
+
+    <update id="replaceRfidByWarehouseProductsId">
+        update shop_order_warehouse_products
+        set warehouse_products_id = #{replaceRfid}
+        where ifNull(is_refund, 0) = 0
+          and warehouse_products_id = #{toBeReplacedRfid}
+    </update>
+
+    <select id="getSetRfidBySingelRfid" resultMap="erpWarehouseProductsResult">
+        SELECT DISTINCT pc.*
+        FROM erp_constitute_product_rfid c
+                 LEFT JOIN erp_warehouse_products pc on pc.id = c.set_warehouse_product_id
+                 LEFT JOIN erp_warehouse_products ps on ps.id = c.warehouse_product_id
+        WHERE ps.rfid = #{rfid}
+          AND c.type = 1
+        ORDER BY pc.stock_in_time desc LIMIT 1
+    </select>
+
+    <select id="getSetRfidBySingleRfid" resultMap="erpWarehouseProductsResult">
+        SELECT DISTINCT pc.*
+        FROM erp_constitute_product_rfid c
+                 LEFT JOIN erp_warehouse_products pc on pc.id = c.set_warehouse_product_id
+                 LEFT JOIN erp_warehouse_products ps on ps.id = c.warehouse_product_id
+        WHERE ps.rfid = #{rfid}
+          AND c.type = 1
+          AND pc.`status` = #{status}
+    </select>
+
+    <select id="getCountBySetId" resultType="java.lang.Integer">
+        SELECT count(*)
+        FROM erp_constitute_product_rfid c
+        WHERE c.set_warehouse_product_id = #{id}
+          AND c.type = 1
+    </select>
+
+    <select id="getListBySetId" resultMap="erpWarehouseProductsResult">
+        SELECT DISTINCT p.*
+        FROM erp_constitute_product_rfid c
+                 LEFT JOIN erp_warehouse_products p on p.id = c.warehouse_product_id
+        WHERE p.id is not null
+          AND c.set_warehouse_product_id = #{id}
+          AND c.type = #{type}
+    </select>
+
+    <update id="replaceShopOrderWarehouseProductsForOut">
+        update shop_order_warehouse_products
+        set warehouse_products_id = #{replaceRfid}
+        where order_id in (select id from shop_order where status = 0)
+          and warehouse_products_id = #{toBeReplacedRfid}
+    </update>
+
+    <update id="replaceShopOrderWarehouseProductsForSelfPickUpOut">
+        update shop_order_warehouse_products
+        set warehouse_products_id = #{replaceRfid}
+        where order_id in (select order_id from shop_take_delivery_record where status = 0)
+          and warehouse_products_id = #{toBeReplacedRfid}
+    </update>
+
+    <update id="replaceB2bOrderDetailRfidOut">
+        update erp_b2b_order_detail_rfid
+        set warehouse_product_id=#{replaceWpId},
+         rfid = #{replaceRfid}
+        where b2b_order_id in (select id from erp_b2b_order where status in (1, 3))
+          and warehouse_product_id = #{toBeReplacedRfid}
+    </update>
+
+    <select id="getOrderRfidCountByTakeDeliveryId" resultType="java.lang.Integer">
+        select count(a.id)
+        from shop_order_warehouse_products a,
+             shop_take_delivery_record b,
+             erp_stock_in c
+        where a.order_id = b.order_id
+          and b.id = c.delivery_in_bill_number
+          and c.id = #{stockInId}
+    </select>
+    <select id="getReplaceProductList" resultType="com.ruoyi.model.ProductRfidModel">
+        SELECT *, p.status AS warehouseProductsStatus
+        FROM erp_warehouse_products p
+        <where>
+            p.product_id = #{productId}
+            AND p.warehouse_id = #{warehouseId}
+            AND p.status = #{warehouseProductsStatus}
+            <if test="warehouseSubId != null and warehouseSubId !=''">
+                AND p.warehouse_sub_id = #{warehouseSubId}
+            </if>
+            <if test="rfid != null and rfid !=''">
+                AND p.rfid LIKE CONCAT('%', #{rfid}, '%')
+            </if>
+            <if test="productCode != null and productCode !=''">
+                AND p.product_code LIKE CONCAT('%', #{productCode}, '%')
+            </if>
+            <if test="createBeginTime != null">
+                AND p.create_time <![CDATA[ >=]]> #{createBeginTime}
+            </if>
+            <if test="createEndTime != null">
+                AND p.create_time <![CDATA[ <]]> #{createEndTime}
+            </if>
+            <if test="updateBeginTime != null">
+                AND p.update_time <![CDATA[ >=]]> #{updateBeginTime}
+            </if>
+            <if test="updateEndTime != null">
+                AND p.update_time <![CDATA[ <]]> #{updateEndTime}
+            </if>
+        </where>
+    </select>
+    <select id="getWarehouseModel" resultType="com.ruoyi.model.PrintWarehouseRfidModel">
+        SELECT p.print_batch_number AS printBatchNumber,
+               p.print_label_type   AS printLabelType,
+               GROUP_CONCAT(p.rfid) as rfidStr
+        FROM erp_warehouse_products p
+        WHERE p.print_status in (0, 2)
+          AND p.print_batch_number IS NOT NULL
+        GROUP BY p.print_batch_number
+        ORDER BY p.product_code ASC
+    </select>
+
+    <select id="replaceConstituteRfid" resultType="java.lang.Integer">
+        UPDATE erp_constitute_product_rfid
+        SET warehouse_product_id = #{newId}
+        WHERE warehouse_product_id = #{oldId}
+          AND type = #{type}
+    </select>
+
+    <update id="updateStatusByShopOrderId">
+        update erp_warehouse_products
+        set status     = #{status},
+            update_time=#{updateTime}
+        where id in (select warehouse_products_id from shop_order_warehouse_products where order_id = #{orderId})
+    </update>
+
+    <select id="selectListByWarehouseAndProductType" resultMap="erpWarehouseProductsResult">
+        SELECT
+        wp.*
+        FROM
+        erp_warehouse_products wp
+        LEFT JOIN shop_product p ON wp.product_id = p.id
+        <where>
+            1 = 1
+            AND wp.status IN(0, 1, 2, 5)
+            <if test="warehouseId != null">
+                AND wp.warehouse_id = #{warehouseId}
+            </if>
+            <if test="warehouseSubId != null">
+                AND wp.warehouse_sub_id = #{warehouseSubId}
+            </if>
+            <if test="productType != null">
+                AND p.product_type = #{productType}
+            </if>
+        </where>
+        ORDER BY wp.id DESC
+    </select>
+
+    <select id="getListByPrintBatchNumber" resultType="com.ruoyi.model.domain.ErpWarehouseProducts">
+        SELECT ewp.*,
+               p.name AS productName
+        FROM erp_warehouse_products ewp
+                 LEFT JOIN shop_product p ON ewp.product_id = p.id
+        WHERE ewp.print_status in (0, 2)
+          AND ewp.print_batch_number = #{printBatchNumber}
+        ORDER BY ewp.id ASC
+    </select>
+
+    <select id="productCountBySubWarehouse" resultType="com.ruoyi.model.ProductCountBySubWarehouseModel">
+        SELECT w.id                as warehouseId,
+               w.name              as warehouse,
+               wp.warehouse_sub_id as warehouseSubId,
+               ws.name             as warehouseSubName,
+               count(wp.id) as count
+        FROM erp_warehouse_products wp
+            LEFT JOIN erp_warehouse_sub ws
+        on ws.id = wp.warehouse_sub_id
+            LEFT JOIN erp_warehouse w on ws.warehouse_id = w.id
+        WHERE warehouse_sub_id is not null
+          and wp.status in (0
+            , 1
+            , 2
+            , 5)
+        GROUP BY wp.warehouse_sub_id
+    </select>
+
+    <select id="getMaxInPrice" resultType="java.math.BigDecimal">
+        SELECT
+        MAX(ifnull(wp.in_price,0))
+        FROM
+        erp_warehouse_products wp, erp_stock_in si
+        <where>
+            wp.stock_in_id = si.id and si.status =3
+            AND wp.warehouse_id IN (SELECT w.id FROM `erp_warehouse` w WHERE w.type = #{warehouseType})
+            AND wp.product_id = #{productId}
+            <if test="skuId != null">
+                AND wp.sku_stock_id = #{skuId}
+            </if>
+        </where>
+    </select>
+
+    <select id="getProductList" resultType="com.ruoyi.model.ErpWarehouseProductsModel"
+            resultMap="erpWarehouseProductsModelResult">
+        SELECT
+        wp.*,
+        sp.brand_id ,
+        sp.product_category_id,
+        sp.price
+        FROM
+        erp_warehouse_products wp,
+        shop_product sp
+        <where>
+            wp.product_id = sp.id
+            AND wp.rfid IN
+            <foreach collection="rfids" item="item" index="index" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </where>
+    </select>
+
+
+    <select id="getNewInPrice" resultType="java.math.BigDecimal">
+        SELECT
+        ifnull(wp.in_price,0) in_price
+        FROM
+        erp_warehouse_products wp, erp_stock_in si
+        <where>
+            wp.stock_in_id = si.id and si.status =3
+            AND wp.warehouse_id IN (SELECT w.id FROM `erp_warehouse` w WHERE w.type = #{warehouseType})
+            AND wp.product_id = #{productId}
+            <if test="skuId != null">
+                AND wp.sku_stock_id = #{skuId}
+            </if>
+        </where>
+        order by wp.create_time desc
+        limit 1
+    </select>
+    <select id="getListByQueryForm" resultType="com.ruoyi.model.domain.ErpWarehouseProducts">
+        select
+        id,
+        warehouse_id,
+        stock_in_time,
+        stock_in_id,
+        product_id,
+        sku_stock_id,
+        unit_id,
+        rfid,
+        member_id,
+        create_time,
+        update_time,
+        sku_desc,
+        product_code,
+        status,
+        supplier_type,
+        in_currency,
+        in_price,
+        cost_price_currency,
+        cost_price,
+        liquidation_status,
+        warehouse_product_type,
+        sales_time,
+        monthly_invoice_no,
+        retype_time,
+        retype_status,
+        print_status,
+        is_assembled,
+        supplier_id,
+        assembly_or_disassembly_time,
+        print_batch_number,
+        print_label_type,
+        warehouse_sub_id,
+        item_no,
+        is_replace
+        from
+        erp_warehouse_products a
+        <where>
+            1 = 1
+            <if test="warehouseId!=null">
+                and warehouse_id = #{warehouseId}
+            </if>
+            <if test="productId!=null">
+                and product_id = #{productId}
+            </if>
+            <if test="status!=null">
+                and product_id = #{status}
+            </if>
+            <if test="warehouseProductType !=null">
+                and warehouse_product_type = #{warehouseProductType}
+            </if>
+            <if test="skuStockId!=null">
+                and sku_stock_id = #{skuStockId}
+            </if>
+            <if test="skuStockId ==null">
+                and sku_stock_id is null
+            </if>
+            and not exists (select 1 from shop_order_warehouse_products b where b.warehouse_products_id = a.id and
+            b.is_refund <![CDATA[ <>]]> 1)
+        </where>
+        order by
+        create_time asc
+    </select>
+    <select id="getListByQueryFormSub" resultType="com.ruoyi.model.domain.ErpWarehouseProducts">
+        select
+        id,
+        warehouse_id,
+        stock_in_time,
+        stock_in_id,
+        product_id,
+        sku_stock_id,
+        unit_id,
+        rfid,
+        member_id,
+        create_time,
+        update_time,
+        sku_desc,
+        product_code,
+        status,
+        supplier_type,
+        in_currency,
+        in_price,
+        cost_price_currency,
+        cost_price,
+        liquidation_status,
+        warehouse_product_type,
+        sales_time,
+        monthly_invoice_no,
+        retype_time,
+        retype_status,
+        print_status,
+        is_assembled,
+        supplier_id,
+        assembly_or_disassembly_time,
+        print_batch_number,
+        print_label_type,
+        warehouse_sub_id,
+        item_no,
+        is_replace
+        from
+        erp_warehouse_products a
+        <where>
+            1 = 1
+            <if test="warehouseId!=null">
+                and warehouse_id = #{warehouseId}
+            </if>
+            <if test="warehouseSubId!=null">
+                and warehouse_sub_id = #{warehouseSubId}
+            </if>
+            <if test="productId!=null">
+                and product_id = #{productId}
+            </if>
+            <if test="status!=null">
+                and product_id = #{status}
+            </if>
+            <if test="warehouseProductType !=null">
+                and warehouse_product_type = #{warehouseProductType}
+            </if>
+            <if test="skuStockId!=null">
+                and sku_stock_id = #{skuStockId}
+            </if>
+            <if test="skuStockId ==null">
+                and sku_stock_id is null
+            </if>
+            and not exists (select 1 from shop_order_warehouse_products b where a.id = b.warehouse_products_id and
+            b.is_refund <![CDATA[ <>]]> 1)
+        </where>
+        order by
+        create_time asc
+    </select>
+
+
+    <update id="replaceActivityWarehouseProducts">
+        update shop_activity_sku_warehouse_products
+        set warehouse_products_id = #{replaceRfid}
+        where warehouse_products_id = #{toBeReplacedRfid}
+    </update>
+
+    <update id="replaceSeckillWarehouseProducts">
+        update shop_seckill_sku_warehouse_products
+        set warehouse_products_id = #{replaceRfid}
+        where warehouse_products_id = #{toBeReplacedRfid}
+    </update>
+</mapper>

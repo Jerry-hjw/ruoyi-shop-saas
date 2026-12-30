@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopHotKeywordsMapper">
+
+    <resultMap type="ShopHotKeywords" id="ShopHotKeywordsResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="keyword"    column="keyword"    />
+        <result property="totalNum"    column="total_num"    />
+        <result property="now"    column="now"    />
+        <result property="todayNum"    column="today_num"    />
+    </resultMap>
+
+
+    <select id="getKeywords" resultType="java.util.List">
+        select keyword
+        from shop_hot_keywords
+        order by #{orderByName} desc
+        limit #{num}
+    </select>
+
+</mapper>

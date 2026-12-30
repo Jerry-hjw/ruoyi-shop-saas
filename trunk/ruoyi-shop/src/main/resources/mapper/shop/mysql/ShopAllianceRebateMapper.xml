@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopAllianceRebateMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopAllianceRebate" id="ShopAllianceRebateResult">
+        <result property="id" column="id"/>
+        <result property="saleAmountFrom" column="sale_amount_from"/>
+        <result property="saleAmountTo" column="sale_amount_to"/>
+        <result property="baseProfitPercent" column="base_profit_percent"/>
+        <result property="superProfitPercent" column="super_profit_percent"/>
+        <result property="rank" column="rank"/>
+    </resultMap>
+
+    <select id="getList" resultMap="ShopAllianceRebateResult">
+        select * from shop_alliance_rebate
+    </select>
+
+</mapper>

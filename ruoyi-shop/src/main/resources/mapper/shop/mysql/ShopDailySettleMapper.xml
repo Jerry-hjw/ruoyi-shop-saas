@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopDailySettleMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopDailySettle" id="ShopDailySettleResult">
+        <result property="id" column="id"/>
+        <result property="settleSn" column="settle_sn"/>
+        <result property="onlineTradeAmountTotal" column="online_trade_amount_total"/>
+        <result property="onlineRefundAmountTotal" column="online_refund_amount_total"/>
+        <result property="offlineTradeAmountTotal" column="offline_trade_amount_total"/>
+        <result property="offlineDailyActualAmount" column="offline_daily_actual_amount"/>
+        <result property="offlineMonthlyReceiveAmount" column="offline_monthly_receive_amount"/>
+        <result property="allPayType" column="all_pay_type"/>
+        <result property="status" column="status"/>
+        <result property="settleTime" column="settle_time"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+</mapper>

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopKycInfoMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopKycInfo" id="ShopKycInfoResult">
+        <result property="id"    column="id"    />
+        <result property="realName"    column="real_name"    />
+        <result property="cardNumber"    column="card_number"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="defaultSelected"    column="default_selected"    />
+        <result property="memberId"    column="member_id"    />
+        <result property="bankType" column="bank_type"/>
+        <result property="bankName" column="bank_name"/>
+        <result property="bankAccount" column="bank_account"/>
+        <result property="cardType" column="card_type"/>
+        <result property="bankCode" column="bank_code"/>
+        <result property="binInfoId" column="bin_info_id"/>
+        <result property="bankCardType" column="bank_card_type"/>
+    </resultMap>
+
+    <update id="updateByDefaultSelected">
+        update shop_kyc_info set default_selected =${selected} where member_id=#{memberId}
+    </update>
+
+    <update id="updateAll" parameterType="com.ruoyi.shop.domain.ShopKycInfo">
+        update shop_kyc_info
+        <set>
+            <if test=" realName!=null and realName!='' ">
+                real_name=#{realName} ,
+            </if>
+            <if test=" cardNumber!=null and cardNumber!='' ">
+                card_number=#{cardNumber} ,
+            </if>
+            <if test=" identityPicPositive!=null and identityPicPositive!='' ">
+                identity_pic_positive=#{identityPicPositive},
+            </if>
+            <if test=" identityPicNegative!=null and identityPicNegative!='' ">
+                identity_pic_negative=#{identityPicNegative},
+            </if>
+            <if test=" bankType != null">
+                bank_type = #{bankType},
+            </if>
+            <if test=" bankName != null">
+                bank_name = #{bankName},
+            </if>
+            <if test=" bankAccount != null">
+                bank_account = #{bankAccount},
+            </if>
+            <if test="cardType != null">
+                card_type = #{cardType},
+            </if>
+            <if test="binInfoId != null">
+                bin_info_id = #{binInfoId},
+                bank_info_id = null ,
+            </if>
+            <if test="bankInfoId != null">
+                bank_info_id = #{bankInfoId},
+                bin_info_id = null ,
+            </if>
+            <if test="bankCardType != null" >
+                bank_card_type = #{bankCardType},
+            </if>
+            bank_code = #{bankCode}
+        </set>
+        where id=#{id}
+    </update>
+
+    <select id="getKYCInfoList" resultMap="ShopKycInfoResult">
+        select
+        id,
+        real_name,
+        card_number,
+        create_time,
+        default_selected,
+        member_id
+        from
+        shop_kyc_info
+        where member_id=#{memberId}
+        ORDER BY create_time DESC
+        limit #{pageSize}
+        OFFSET #{currentPage}
+    </select>
+
+    <select id="getKYCInfoByDefaultSelectedList" resultType="java.lang.Integer">
+        select
+        count(*)
+        from
+        shop_kyc_info
+        where member_id=#{memberId} and default_selected=1
+    </select>
+
+    <update id="modifyKYCInfoDefaultSetting">
+        update shop_kyc_info
+        set default_selected=#{defaultSelected}
+        where id=#{id}
+    </update>
+
+    <update id="updateRealNameByMemberId">
+        update shop_kyc_info
+        set real_name=#{realName},card_number=#{cardNumber}
+        where member_id=#{memberId}
+    </update>
+
+</mapper>

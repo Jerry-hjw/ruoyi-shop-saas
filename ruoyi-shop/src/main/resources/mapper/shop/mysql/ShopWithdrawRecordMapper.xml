@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopWithdrawRecordMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopWithdrawRecord" id="ShopWithdrawRecordResult">
+        <result property="id" column="id"/>
+        <result property="status" column="status"/>
+        <result property="withdrawAmount" column="withdraw_amount"/>
+        <result property="withdrawTime" column="withdraw_time"/>
+        <result property="withdrawCharge" column="withdraw_charge"/>
+        <result property="owerCard" column="ower_card"/>
+        <result property="bankCard" column="bank_card"/>
+        <result property="serialNo" column="serial_no"/>
+        <result property="arrivalAmount" column="arrival_amount"/>
+        <result property="distributorId" column="distributor_id"/>
+        <result property="distributorName" column="distributor_name"/>
+        <result property="bankName" column="bank_name"/>
+        <result property="franchiseeId" column="franchisee_id" />
+        <result property="memberId" column="member_id" />
+        <result property="accountName" column="account_name"/>
+        <result property="userName" column="user_name"/>
+        <result property="phone" column="phone"/>
+        <result property="voucherPic" column="voucher_pic" />
+    </resultMap>
+
+    <select id="selectShopWithdrawRecords" resultMap="ShopWithdrawRecordResult">
+        SELECT
+            r.*,
+            d.`name` AS distributor_name,
+            f.name AS account_name,
+            m.username AS user_name,
+            m.phone AS phone
+        FROM
+            shop_withdraw_record r
+            LEFT JOIN shop_distributor d ON r.distributor_id = d.id
+            LEFT JOIN shop_franchisee f ON r.franchisee_id = f.id
+            LEFT JOIN shop_member m ON r.member_id = m.id
+        <where>
+            <if test="distributorName != null and distributorName != ''">
+                AND d.name LIKE CONCAT('%',#{distributorName},'%')
+            </if>
+            <if test="status != null">
+                AND r.status = #{status}
+            </if>
+            <if test="owerCard != null and owerCard != ''">
+                AND r.ower_card LIKE CONCAT('%',#{owerCard},'%')
+            </if>
+            <if test="bankCard != null and bankCard != ''">
+                AND r.bank_card LIKE CONCAT('%',#{bankCard},'%')
+            </if>
+            <if test="beginTime != null and endTime != null and beginTime != '' and endTime != ''">
+                AND r.withdraw_time <![CDATA[>=]]> #{beginTime} AND r.withdraw_time <![CDATA[<=]]> #{endTime}
+            </if>
+            <if test="userName != null and userName !=''">
+                AND m.username LIKE CONCAT('%',#{userName},'%')
+            </if>
+            <if test="phone != null and phone != ''">
+                AND m.phone LIKE CONCAT('%',#{phone},'%')
+            </if>
+        </where>
+        ORDER BY r.withdraw_time DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpCapitalTransferMapper">
+
+    <resultMap type="ErpCapitalTransfer" id="ErpCapitalTransferResult">
+        <result property="id" column="id"/>
+        <result property="fromAccountId" column="from_account_id"/>
+        <result property="toAccountId" column="to_account_id"/>
+        <result property="currency" column="currency"/>
+        <result property="tranferAmount" column="tranfer_amount"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="creator" column="creator"/>
+        <result property="createTime" column="create_time"/>
+        <result property="approver" column="approver"/>
+        <result property="approveTime" column="approve_time"/>
+        <result property="rejectReason" column="reject_reason"/>
+        <result property="transferCertificate" column="transfer_certificate"/>
+    </resultMap>
+
+    <select id="getList" resultType="com.ruoyi.model.ErpCapitalTransferModel">
+        select
+        a.*,
+        b.account_name from_account_name,
+        b.account_id from_account_no ,
+        bi.name from_bank_name,
+        c.account_name to_account_name ,
+        c.account_id to_account_no ,
+        ci.name to_bank_name,
+        su1.user_name creator_name,
+        su2.user_name approve_name,
+        su3.user_name auditor_name ,
+        su4.user_name executor_name
+        from
+        erp_capital_transfer a
+        left join erp_capital_pool b on
+        a.from_account_id = b.id
+        left join tx_bank_info bi on bi.id = b.bank_id
+        left join erp_capital_pool c on
+        a.to_account_id = c.id
+        left join tx_bank_info ci on ci.id = c.bank_id
+        left join sys_user su1 on su1.id = a.creator
+        left join sys_user su2 on su2.id = a.approver
+        left join sys_user su3 on su3.id = a.auditor
+        left join sys_user su4 on su4.id = a.executor
+        <where>
+            1=1
+            <if test=" id!=null ">
+                AND a.id = #{id}
+            </if>
+            <if test=" fromAccountId!=null ">
+                AND a.from_account_id = #{fromAccountId}
+            </if>
+            <if test=" toAccountId !=null ">
+                AND a.to_account_id = #{toAccountId}
+            </if>
+            <if test="fromBankId!=null ">
+                AND b.bank_id = #{fromBankId}
+            </if>
+            <if test=" toBankId!=null ">
+                AND c.bank_id = #{toBankId}
+            </if>
+
+            <if test=" currency !=null ">
+                AND a.currency = #{currency}
+            </if>
+            <if test=" status !=null ">
+                AND a.status = #{status}
+            </if>
+            <if test=" createTimeBegin!=null and createTimeEnd != null">
+                AND a.create_time between
+                date_format(#{createTimeBegin}, '%Y-%m-%d 00:00:00' ) and date_format(#{createTimeEnd}, '%Y-%m-%d
+                23:59:59' )
+            </if>
+            <if test=" approveTimeBegin !=null and approveTimeEnd != null">
+                AND a.approve_time between
+                date_format(#{approveTimeBegin}, '%Y-%m-%d 00:00:00' ) and date_format(#{approveTimeEnd}, '%Y-%m-%d
+                23:59:59' )
+            </if>
+            <if test=" auditTimeBegin !=null and auditTimeEnd != null">
+                AND a.audit_time between
+                date_format(#{auditTimeBegin}, '%Y-%m-%d 00:00:00' ) and date_format(#{auditTimeEnd}, '%Y-%m-%d
+                23:59:59' )
+            </if>
+        </where>
+        order by a.create_time desc
+    </select>
+    <select id="getDetails" resultType="com.ruoyi.model.ErpCapitalTransferModel">
+        select a.*,
+               b.account_name from_account_name,
+               bi.name        from_bank_name,
+               b.account_id from_account_no ,
+               b.balance from_balance ,
+               c.account_name to_account_name,
+               c.account_id to_account_no ,
+               c.balance to_balance ,
+               ci.name        to_bank_name,
+               su1.user_name  creator_name,
+               su2.user_name  approve_name,
+               su3.user_name  auditor_name,
+               su4.user_name executor_name
+        from erp_capital_transfer a
+                 left join erp_capital_pool b on
+            a.from_account_id = b.id
+                 left join tx_bank_info bi on bi.id = b.bank_id
+                 left join erp_capital_pool c on
+            a.to_account_id = c.id
+                 left join tx_bank_info ci on ci.id = c.bank_id
+                 left join sys_user su1 on su1.id = a.creator
+                 left join sys_user su2 on su2.id = a.approver
+                 left join sys_user su3 on su3.id = a.auditor
+                 left join sys_user su4 on su4.id = a.executor
+        where a.id = #{id}
+    </select>
+
+
+</mapper>

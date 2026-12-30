@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.smc.mapper.SmcReportMapper">
+
+
+    <select id="getReportList" resultType="com.ruoyi.smc.model.SmcReportListModel">
+        SELECT
+            s.id,
+            s.settle_sn as settleSn,
+            s.settle_month as settleMonth,
+            s.amount_total as orderAmount,
+            s.settle_amount_total as settleAmount
+        FROM
+            shop_alliance_rebate_monthly_settle s
+        WHERE
+            s.status = 1
+            AND s.franchisee_id = #{franchiseeId}
+        <if test="beginTime != null and beginTime != ''">
+            AND s.settle_month &gt;= #{beginTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            AND s.settle_month &lt;= #{endTime}
+        </if>
+        ORDER BY s.settle_month DESC
+    </select>
+
+    <select id="getReportDetail" resultType="com.ruoyi.smc.model.SmcReportDetailModel">
+        SELECT
+        s.id,
+        s.settle_sn as settleSn,
+        s.settle_month as settleMonth,
+        f.type,
+        concat(IFNULL(a.name ,''), IFNULL(sa.name,'')) AS belongArea,
+        s.base_profit_percent as basicRatio,
+        s.super_profit_percent as superRatio,
+        s.amount_total as orderAmount,
+        s.settle_amount_total as settleAmount
+        FROM
+        shop_alliance_rebate_monthly_settle s
+        LEFT JOIN shop_franchisee f ON f.id = s.franchisee_id
+        LEFT JOIN shop_area a ON a.id = f.province_id
+        LEFT JOIN shop_area sa ON sa.id = f.urban_district_id
+        WHERE
+        s.id = #{id}
+    </select>
+
+    <select id="getOrderList" resultType="com.ruoyi.smc.model.SmcReportOrderModel">
+        SELECT
+            o.id,
+            o.order_sn as orderSn,
+            o.pay_amount as payAmount,
+            m.phone,
+            o.create_time as createTime
+        FROM
+            shop_alliance_rebate_monthly_settle_detail s
+        LEFT JOIN shop_order o on o.id = s.order_id
+        LEFT JOIN shop_member m on m.id = o.member_id
+        WHERE
+            s.alliance_rebate_monthly_settle_id = #{id}
+        ORDER BY o.create_time DESC
+    </select>
+
+</mapper>

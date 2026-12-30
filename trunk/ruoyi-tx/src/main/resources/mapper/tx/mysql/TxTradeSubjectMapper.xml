@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.tx.mapper.TxTradeSubjectMapper">
+
+    <resultMap type="TxTradeSubject" id="TxTradeSubjectResult">
+        <result property="id"    column="id"    />
+        <result property="name"    column="name"    />
+        <result property="description"    column="description"    />
+        <result property="commerceType"    column="commerce_type"    />
+        <result property="code"    column="code"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+    <sql id="selectTxTradeSubjectVo">
+      SELECT
+	t.id,
+	t.name,
+	t.description,
+	t.commerce_type,
+	t.code,
+	t.create_time,
+	t.update_time
+FROM
+	tx_trade t
+    </sql>
+    <select id="selectTradeSubjectsList"  resultMap="TxTradeSubjectResult">
+        <include refid="selectTxTradeSubjectVo"/>
+        where 1=1
+        <if test="code != null and code != ''">
+            AND t.code = #{code}
+        </if>
+        <if test="name != null and name != ''">
+            AND t.name LIKE CONCAT('%',#{name},'%')
+        </if>
+        <if test="commerceType != null and commerceType != ''">
+            AND t.commerce_type = #{commerceType}
+        </if>
+        <if test="beginTime != null and beginTime != ''">
+            AND date_format(t.create_time,'%y%m%d') <![CDATA[ >= ]]> date_format(#{beginTime},'%y%m%d') AND date_format(t.create_time,'%y%m%d') <![CDATA[ <= ]]> date_format(#{endTime},'%y%m%d')
+        </if>
+    </select>
+</mapper>

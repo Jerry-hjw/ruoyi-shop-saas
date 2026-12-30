@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpInventoryWarehouseTypeMapper">
+
+    <resultMap type="ErpInventoryWarehouseType" id="ErpInventoryWarehouseTypeResult">
+        <result property="id" column="id"/>
+        <result property="warehouseType" column="warehouse_type"/>
+        <result property="productId" column="product_id"/>
+        <result property="skuStockId" column="sku_stock_id"/>
+        <result property="stockQty" column="stock_qty"/>
+        <result property="unitCost" column="unit_cost"/>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.model.InventoryWarehouseTypeProductModel" id="ErpInventoryWarehouseTypeModelResult"
+               extends="ErpInventoryWarehouseTypeResult">
+        <result property="productName" column="product_name"/>
+        <result property="spData" column="sp_data"/>
+    </resultMap>
+
+    <select id="getInventoryWarehouseTypeByPage" resultMap="ErpInventoryWarehouseTypeModelResult">
+        select a.id, a.warehouse_type, a.product_id,
+        a.sku_stock_id, v.stock_qty, a.unit_cost,
+        b.name product_name,
+        c.sp_data
+        from erp_inventory_warehouse_type a
+        left join shop_product b on a.product_id=b.id
+        left join shop_sku_stock c on a.sku_stock_id=c.id
+        left join erp_inventory_total v ON a.warehouse_type=v.type and a.product_id=v.product_id and
+        a.sku_stock_id=v.sku_stock_id
+        <where>
+            <if test='warehouseType != null'>
+                and a.warehouse_type = #{warehouseType}
+            </if>
+            <if test='productId != null'>
+                and a.product_id = #{productId}
+            </if>
+            <if test='productName != null'>
+                and b.name like CONCAT('%', #{productName},'%')
+            </if>
+            <if test='spData != null'>
+                and c.sp_data like CONCAT('%', #{spData},'%')
+            </if>
+            <if test='skuStockId != null'>
+                and a.sku_stock_id = #{skuStockId}
+            </if>
+        </where>
+        order by a.id desc
+
+    </select>
+
+    <select id="getInventoryWarehouseType" resultMap="ErpInventoryWarehouseTypeResult">
+        select id, warehouse_type, product_id, sku_stock_id, stock_qty, unit_cost
+        from erp_inventory_warehouse_type
+        <where>
+            and warehouse_type = #{warehouseType}
+            and product_id = #{productId}
+            <if test="skuStockId != null">
+                and sku_stock_id = #{skuStockId}
+            </if>
+            <if test="skuStockId == null">
+                and sku_stock_id is null
+            </if>
+        </where>
+    </select>
+
+    <select id="selectInventoryWarehouseTypeProduct"
+            resultType="com.ruoyi.model.InventoryWarehouseTypeProductModel">
+        select a.id, a.warehouse_type warehouseType,
+        b.id productId, b.name productName,
+        b.pic, b.price
+        from erp_inventory_warehouse_type a
+        left join shop_product b on a.product_id=b.id
+        <where>
+            <if test='warehouseType != null'>
+                and a.warehouse_type = #{warehouseType, jdbcType=INTEGER}
+            </if>
+            <if test='productName != null'>
+                and b.name like CONCAT('%', #{productName, jdbcType=VARCHAR}, '%')
+            </if>
+        </where>
+    </select>
+
+    <select id="getRowNumInventoryWarehouseType" resultType="java.lang.Integer">
+        select count(a.id)
+        from erp_inventory_warehouse_type a
+        left join shop_product b on a.product_id=b.id
+        left join shop_sku_stock c on a.sku_stock_id=c.id
+        left join erp_inventory_total v ON a.warehouse_type=v.type and a.product_id=v.product_id and
+        a.sku_stock_id=v.sku_stock_id
+        <where>
+            <if test='warehouseType != null'>
+                and a.warehouse_type = #{warehouseType}
+            </if>
+            <if test='productId != null'>
+                and a.product_id = #{productId}
+            </if>
+            <if test='productName != null'>
+                and b.name like CONCAT('%', #{productName},'%')
+            </if>
+            <if test='spData != null'>
+                and c.sp_data like CONCAT('%', #{spData},'%')
+            </if>
+            <if test='skuStockId != null'>
+                and a.sku_stock_id = #{skuStockId}
+            </if>
+        </where>
+    </select>
+
+</mapper>

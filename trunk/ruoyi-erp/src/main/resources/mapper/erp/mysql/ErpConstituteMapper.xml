@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpConstituteMapper">
+
+    <resultMap type="com.ruoyi.model.domain.ErpConstitute" id="ErpConstituteResult">
+        <result property="id" column="id"/>
+        <result property="type" column="type"/>
+        <result property="combineId" column="combine_id"/>
+        <result property="constituteQty" column="constitute_qty"/>
+        <result property="uintId" column="uint_id"/>
+        <result property="constituteTime" column="constitute_time"/>
+        <result property="createOpt" column="create_opt"/>
+        <result property="warehouseId" column="warehouse_id"/>
+        <result property="warehouseSubId" column="warehouse_sub_id"/>
+        <result property="unitCost" column="unit_cost"/>
+        <result property="status" column="status"/>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.model.ProductCombinModel" id="ErpProductCombinResult">
+        <result property="productId" column="id"/>
+        <result property="productName" column="name"/>
+        <result property="stock" column="stock"/>
+        <result property="erpUnitId" column="erp_unit_id"/>
+        <result property="unitName" column="unitName"/>
+        <result property="pic" column="pic"/>
+        <result property="combinOriginalPrice" column="combin_original_price"/>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.model.ProductCombinDatailModel" id="ErpProductDatailCombinResult">
+        <result property="productId" column="product_combin_id"/>
+        <result property="productName" column="name"/>
+        <result property="skuId" column="product_combin_sku_id"/>
+        <result property="skuName" column="skuName"/>
+        <result property="erpUnitId" column="erp_unit_id"/>
+        <result property="unitName" column="unitName"/>
+        <result property="unitQty" column="product_combin_stock"/>
+        <result property="unitCost" column="price"/>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.model.CombinModel" id="ErpCombinResult" extends="ErpConstituteResult">
+        <result property="warehouseName" column="warehouseName"/>
+        <result property="warehouseSubName" column="warehouseSubName"/>
+        <result property="productName" column="productName"/>
+        <result property="unitName" column="unitName"/>
+        <result property="warehouseType" column="warehouseType"/>
+        <result property="oldQty" column="oldQty"/>
+    </resultMap>
+
+    <delete id="deleteByConstituteId">
+        delete
+        from erp_constitute_detail
+        where constitute_id = #{id}
+    </delete>
+
+    <select id="getConstitute" resultMap="ErpCombinResult">
+        select
+        a.id,
+        a.type,
+        a.combine_id,
+        a.constitute_qty,
+        a.uint_id,
+        a.constitute_time,
+        a.create_opt,
+        a.unit_cost,
+        a.warehouse_id,
+        a.warehouse_sub_id,
+        a.status,
+        b.name productName,
+        c.name unitName,
+        d.name warehouseName,
+        sub.name warehouseSubName ,
+        d.type warehouseType,
+        e.stock_quantity oldQty
+        from erp_constitute a
+        left join shop_product b on a.combine_id = b.id
+        left join erp_unit c on a.uint_id = c.id
+        left join erp_warehouse d on a.warehouse_id=d.id
+        left join erp_warehouse_sub sub on a.warehouse_sub_id = sub.id
+        left join erp_sub_inventory e on a.warehouse_id=e.warehouse_id and a.warehouse_sub_id = e.warehouse_sub_id and
+        a.combine_id = e.product_id
+        <where>
+            <if test="id != null">
+                a.id = #{id}
+            </if>
+            <if test="inBeginTime != null">
+                <![CDATA[  and DATE_FORMAT(a.constitute_time, '%Y-%m-%d') >= DATE_FORMAT(#{inBeginTime}, '%Y-%m-%d')    ]]>
+            </if>
+            <if test="inEndTime != null">
+                <![CDATA[  and DATE_FORMAT(a.constitute_time, '%Y-%m-%d') <= DATE_FORMAT(#{inEndTime}, '%Y-%m-%d')    ]]>
+            </if>
+            <if test="status != null ">
+                and a.status = #{status}
+            </if>
+            and a.type= #{type}
+        </where>
+        ORDER BY a.id desc
+    </select>
+
+    <select id="getByProductDatailCombin" resultMap="ErpProductDatailCombinResult">
+        select a.id,
+               a.product_combin_id,
+               a.product_combin_stock,
+               a.product_combin_sku_id,
+               b.name,
+               b.erp_unit_id,
+               b.price,
+               c.sp_data skuName,
+               d.name    unitName
+        from shop_product_combin a
+                 left join shop_product b on a.product_combin_id = b.id
+                 left join shop_sku_stock c on a.product_combin_sku_id = c.id
+                 left join erp_unit d on b.erp_unit_id = d.id
+        where product_main_id = #{productMainId}
+        ORDER BY a.id desc
+    </select>
+
+    <select id="getProductCombinByWarehouseId" resultMap="ErpProductCombinResult">
+        select
+        b.id,
+        b.name,
+        a.stock_quantity stock,
+        b.erp_unit_id,
+        b.pic,
+        b.combin_original_price,
+        c.name unitName
+        from erp_sub_inventory a
+        left join shop_product b on b.id = a.product_id
+        left join erp_unit c on b.erp_unit_id=c.id
+        <where>
+            and a.warehouse_id = #{warehouseId}
+            and a.warehouse_sub_id = #{warehouseSubId}
+            and b.delete_status = 0
+            and b.product_type = 1
+            <if test="productName != null ">
+                and b.name like concat('%', #{productName}, '%')
+            </if>
+        </where>
+        ORDER BY id desc
+    </select>
+
+
+    <select id="getByProductCombin" resultMap="ErpProductCombinResult">
+        select
+        a.id,
+        a.name,
+        a.stock,
+        a.erp_unit_id,
+        a.pic,
+        a.combin_original_price,
+        b.name unitName
+        from shop_product a
+        left join erp_unit b on a.erp_unit_id=b.id
+        <where>
+            and a.warehouse_type = #{warehouseType}
+            and a.product_type = 1
+            and a.delete_status = 0
+            <if test="name != null">
+                <![CDATA[  and a.name like concat('%', #{name}, '%')  ]]>
+            </if>
+        </where>
+        ORDER BY a.id desc
+    </select>
+
+    <select id="selectProductRfidModelList" resultType="com.ruoyi.model.ProductRfidModel"
+            parameterType="com.ruoyi.erp.form.ErpRfidForm">
+        SELECT
+        wp.rfid AS rfid,
+        wp.product_code AS productCode,
+        wp.stock_in_time AS stockInTime,
+        wp.stock_in_id AS stockInId,
+        wp.create_time AS createTime,
+        wp.update_time AS updateTime,
+        wp.`status` AS warehouseProductsStatus
+        FROM
+        erp_constitute_product_rfid dr
+        LEFT JOIN erp_warehouse_products wp ON dr.warehouse_product_id = wp.id
+        <where>
+            1 = 1
+            AND dr.constitute_detail_id = #{id}
+
+            <if test="warehouseProductsStatus != null">
+                AND wp.status = #{warehouseProductsStatus}
+            </if>
+
+            <if test="checkStatus != null">
+                AND dr.check_status = #{checkStatus}
+            </if>
+
+            <if test="rfid != null and rfid != ''">
+                AND wp.rfid LIKE CONCAT('%', #{rfid}, '%')
+            </if>
+
+            <if test="productCode != null and productCode != ''">
+                AND wp.product_code LIKE CONCAT('%', #{productCode}, '%')
+            </if>
+
+            <if test="stockInId != null">
+                AND wp.stock_in_id LIKE CONCAT('%', #{stockInId}, '%')
+            </if>
+
+            <if test="stockInBeginTime != null">
+                AND wp.stock_in_time <![CDATA[ >=]]> #{stockInBeginTime}
+            </if>
+            <if test="stockInEndTime != null">
+                AND wp.stock_in_time <![CDATA[ <]]> #{stockInEndTime}
+            </if>
+
+            <if test="createBeginTime != null">
+                AND wp.create_time <![CDATA[ >=]]> #{createBeginTime}
+            </if>
+            <if test="createEndTime != null">
+                AND wp.create_time <![CDATA[ <]]> #{createEndTime}
+            </if>
+
+            <if test="updateBeginTime != null">
+                AND wp.update_time <![CDATA[ >=]]> #{updateBeginTime}
+            </if>
+            <if test="updateEndTime != null">
+                AND wp.update_time <![CDATA[ <]]> #{updateEndTime}
+            </if>
+
+        </where>
+    </select>
+
+    <select id="selectConstituteRfidModelList" resultType="com.ruoyi.model.ProductRfidModel"
+            parameterType="com.ruoyi.erp.form.ErpRfidForm">
+        SELECT
+        wp.rfid AS rfid,
+        wp.product_code AS productCode,
+        wp.stock_in_time AS stockInTime,
+        wp.stock_in_id AS stockInId,
+        wp.create_time AS createTime,
+        wp.update_time AS updateTime,
+        wp.`status` AS warehouseProductsStatus,
+        wp.product_id AS productId,
+        wp.sku_stock_id AS skuStockId,
+        wp.sku_desc AS skuStockName,
+        p.name AS productName,
+        wp.product_id AS productId
+        FROM
+        erp_constitute_product_rfid dr
+        LEFT JOIN erp_warehouse_products wp ON dr.warehouse_product_id = wp.id
+        LEFT JOIN shop_product p ON p.id = wp.product_id
+        <where>
+            1 = 1
+            AND dr.constitute_id = #{constituteId}
+            AND dr.set_warehouse_product_id = #{constituteWarehouseProductsId}
+
+            <if test="warehouseProductsStatus != null">
+                AND wp.status = #{warehouseProductsStatus}
+            </if>
+
+            <if test="checkStatus != null">
+                AND dr.check_status = #{checkStatus}
+            </if>
+
+            <if test="rfid != null and rfid != ''">
+                AND wp.rfid LIKE CONCAT('%', #{rfid}, '%')
+            </if>
+
+            <if test="productCode != null and productCode != ''">
+                AND wp.product_code LIKE CONCAT('%', #{productCode}, '%')
+            </if>
+
+            <if test="stockInId != null">
+                AND wp.stock_in_id LIKE CONCAT('%', #{stockInId}, '%')
+            </if>
+
+            <if test="stockInBeginTime != null">
+                AND wp.stock_in_time <![CDATA[ >=]]> #{stockInBeginTime}
+            </if>
+            <if test="stockInEndTime != null">
+                AND wp.stock_in_time <![CDATA[ <]]> #{stockInEndTime}
+            </if>
+
+            <if test="createBeginTime != null">
+                AND wp.create_time <![CDATA[ >=]]> #{createBeginTime}
+            </if>
+            <if test="createEndTime != null">
+                AND wp.create_time <![CDATA[ <]]> #{createEndTime}
+            </if>
+
+            <if test="updateBeginTime != null">
+                AND wp.update_time <![CDATA[ >=]]> #{updateBeginTime}
+            </if>
+            <if test="updateEndTime != null">
+                AND wp.update_time <![CDATA[ <]]> #{updateEndTime}
+            </if>
+
+        </where>
+    </select>
+
+    <select id="selectListBySetRfid" resultType="com.ruoyi.model.ConstituteRfidModel">
+        SELECT wp.rfid
+        FROM erp_constitute c
+                 LEFT JOIN erp_constitute_product_rfid r ON r.constitute_id = c.id
+                 LEFT JOIN erp_warehouse_products wps ON wps.id = r.set_warehouse_product_id
+                 LEFT JOIN erp_warehouse_products wp ON wp.id = r.warehouse_product_id
+        WHERE 1 = 1
+          AND wps.rfid = #{setRfid}
+          AND c.`status` = 1
+          AND c.type = 1
+    </select>
+
+    <select id="selectCombineListBySingleRfid" resultMap="ErpConstituteResult">
+        SELECT c.*
+        FROM erp_constitute c
+                 LEFT JOIN erp_constitute_product_rfid r ON r.constitute_id = c.id
+        WHERE 1 = 1
+          AND r.warehouse_product_id = #{warehouseProductsId}
+          AND c.type = 1
+          AND c.status = 1
+        ORDER BY c.id DESC
+    </select>
+
+</mapper>

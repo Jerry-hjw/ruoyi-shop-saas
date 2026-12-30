@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpB2bPurchaseOrderDetailMapper">
+
+    <resultMap type="ErpB2bPurchaseOrderDetail" id="ErpB2bPurchaseOrderDetailResult">
+        <result property="id"    column="id"    />
+        <result property="purchaseId"    column="purchase_id"    />
+        <result property="productId"    column="product_id"    />
+        <result property="skuStockId"    column="sku_stock_id"    />
+        <result property="purchaseQuantity"    column="purchase_quantity"    />
+        <result property="price"    column="price"    />
+        <result property="unitId"    column="unit_id"    />
+        <result property="tariffAmount"    column="tariff_amount"    />
+        <result property="packingQty"    column="packing_qty"    />
+        <result property="productType"    column="product_type"    />
+        <result property="transactionPrice"    column="transaction_price"    />
+        <result property="incidental_amount"    column="incidentalAmount"    />
+        <result property="priceTemp"    column="price_temp"    />
+    </resultMap>
+    <select id="getDetailByPurchaseId" resultType="com.ruoyi.model.ErpB2bPurchaseOrderDetailModel">
+        select pod.id,
+               pod.purchase_id,
+               pod.product_id productId,
+               pod.sku_stock_id productSkuId,
+               pod.purchase_quantity quantity,
+               pod.price,
+               pod.unit_id unitId,
+               pod.tariff_amount tariffAmount,
+               pod.packing_qty packingQty,
+               pod.transaction_price transactionAmount,
+               pod.incidental_amount incidentalAmount,
+               b.is_removable isRemovable,
+               b.name    AS     productName,
+               c.sp_data AS     spData,
+               d.name    AS     unitName,
+               b.is_removable   productIsRemovable
+        from erp_b2b_purchase_order_detail pod
+                 left join shop_product b on pod.product_id = b.id
+                 left join shop_sku_stock c on pod.sku_stock_id = c.id
+                 left join erp_unit d on pod.unit_id = d.id
+        where pod.purchase_id = #{id}
+    </select>
+
+    <select id="getPurchaseDetail" resultType="com.ruoyi.model.domain.ErpB2bPurchaseOrderDetail">
+        select pod.*
+        from erp_b2b_purchase_order_detail pod
+        where pod.purchase_id = #{id}
+    </select>
+
+    <select id="getMinAndMAXPurchasePrice" resultType="com.ruoyi.model.PurchaseDtlPriceQuery">
+        select
+        ifnull(min(transaction_price),0) as minPrice,ifnull(max(transaction_price),0) as maxPrice
+        from
+        erp_b2b_purchase_order_detail a
+        left join erp_b2b_purchase_order epo on a.purchase_id = epo.id
+        where
+        epo.status not in (0,2)
+        and a.product_id = #{productId}
+        <if test="skuId !=null and skuId!=''">
+            and a.sku_stock_id = #{skuId}
+        </if>
+        <if test="skuId ==null or skuId ==''">
+            and a.sku_stock_id is null
+        </if>
+    </select>
+
+    <select id="getAllPurchaseRecode" resultType="com.ruoyi.model.ErpB2bPurchaseOrderDetailModel">
+        select
+        a.purchase_id purchaseId,
+        a.price ,
+        a.transaction_price transactionAmount,
+        b.exchange_rate exchangeRate,
+        b.currency ,
+        a.purchase_quantity quantity,
+        b.supplier_id supplierId,
+        b.create_time createTime,
+        sp.id productId,
+        sp.name productName ,
+        round( a.transaction_price / ifnull(re.product_combin_stock,1) , 2) single_price,
+        round( a.transaction_price / ifnull(re.product_combin_stock,1) * #{packingQty}  , 2) box_price
+        from
+        erp_b2b_purchase_order_detail a
+        left join erp_b2b_purchase_order b on a.purchase_id = b.id
+        left join shop_product sp on sp.id =a.product_id
+        left join shop_product_combin_removable re on
+        re.product_main_id = a.product_id
+        <where>
+            1=1
+            and b.status not in(0,2)
+            and a.product_id in
+            <foreach collection="queryProductIdList" item="item" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+            <if test="createBeginTime != null">
+                AND b.create_time  &gt;= date_format(#{createBeginTime}, '%y-%m-%d 00:00:00')
+            </if>
+            <if test="createEndTime != null">
+                AND b.create_time &lt;= date_format(#{createEndTime}, '%y-%m-%d 23:59:59')
+            </if>
+            <if test="productName!=null and productName!=''">
+                and sp.name like concat('%',#{productName},'%')
+            </if>
+            <if test="productSkuId == null">
+                and a.sku_stock_id is null
+            </if>
+            <if test="productSkuId != null">
+                and a.sku_stock_id = #{productSkuId}
+            </if>
+        </where>
+        order by b.create_time desc
+    </select>
+    <select id="getNewPurchasePrice" resultType="java.util.HashMap">
+        select
+        ifnull(a.transaction_price,0)price,
+        epo.approve_time approveTime
+        from
+        erp_b2b_purchase_order_detail a
+        left join erp_b2b_purchase_order epo on a.purchase_id = epo.id
+        where
+        epo.status not in (0,2)
+        and a.product_id = #{productId}
+        <if test="skuId !=null and skuId!=''">
+            and a.sku_stock_id = #{skuId}
+        </if>
+        <if test="skuId ==null or skuId ==''">
+            and a.sku_stock_id is null
+        </if>
+        order by epo.approve_time desc
+        limit 1
+    </select>
+</mapper>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopActivitySkuWarehouseProductsMapper">
+
+    <resultMap type="ShopActivitySkuWarehouseProducts" id="ShopActivitySkuWarehouseProductsResult">
+        <result property="id"    column="id"    />
+        <result property="activityProductId"    column="activity_product_id"    />
+        <result property="warehouseProductsId"    column="warehouse_products_id"    />
+        <result property="activitySkuId"    column="activity_sku_id"    />
+    </resultMap>
+
+    <select id="getNoOrderListByActivityId" resultMap="ShopActivitySkuWarehouseProductsResult">
+        SELECT a.*
+        FROM shop_activity_sku_warehouse_products a
+        WHERE a.status=0
+        AND a.activity_sku_id = #{activitySkuId}
+    </select>
+
+
+</mapper>

@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpStockCheckDetailRfidMapper">
+
+    <resultMap id="ErpStockCheckDetailRfid" type="com.ruoyi.model.domain.ErpStockCheckDetailRfid">
+        <result property="rfid" column="rfid"/>
+        <result property="checkStatus" column="check_status"/>
+        <result property="stockCheckDetailId" column="stock_check_detail_id"/>
+    </resultMap>
+
+    <resultMap id="ErpStockCheckDetailRfidModel" type="com.ruoyi.model.ErpStockCheckDetailRfidModel">
+        <result property="rfid" column="rfid"/>
+        <result property="checkStatus" column="check_status"/>
+        <result property="stockInTime" column="stock_in_time"/>
+        <result property="stockCheckDetailId" column="stock_check_detail_id"/>
+        <result property="productSn" column="product_code"/>
+        <result property="itemNo" column="item_no"/>
+    </resultMap>
+
+    <select id="selectListModelByCheckIdAndProductId" resultMap="ErpStockCheckDetailRfidModel"
+            parameterType="com.ruoyi.erp.form.ErpStockCheckDetailRfidForm">
+        SELECT
+        r.*,
+        wp.stock_in_time,
+        wp.product_code,
+        wp.item_no
+        FROM
+        erp_stock_check c
+        LEFT JOIN erp_stock_check_detail cd ON c.id = cd.stock_check_id
+        LEFT JOIN erp_stock_check_detail_rfid r ON r.stock_check_detail_id = cd.id
+        LEFT JOIN erp_warehouse_products wp ON wp.rfid = r.rfid
+        <where>
+            1 = 1
+            AND c.id = #{checkId}
+            AND cd.product_id = #{productId}
+            <if test="checkStatus != null">
+                AND r.check_status = #{checkStatus}
+            </if>
+            <if test="skuStockId != null">
+                AND cd.sku_stock_id = #{skuStockId}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectListByCheckIdAndRfidList" resultMap="ErpStockCheckDetailRfid">
+        SELECT
+        cdr.*
+        FROM
+        erp_stock_check_detail cd
+        LEFT JOIN erp_stock_check_detail_rfid cdr ON cd.id = cdr.stock_check_detail_id
+        <where>
+            1 = 1
+            <if test="checkId != null">
+                AND cd.stock_check_id = #{checkId}
+            </if>
+            <if test="checkStatus != null">
+                AND cdr.check_status = #{checkStatus}
+            </if>
+            <if test="rfidList != null">
+                AND cdr.rfid IN
+                <foreach collection="rfidList" item="rfid" index="index" open="(" separator="," close=")">
+                    #{rfid}
+                </foreach>
+            </if>
+        </where>
+    </select>
+
+    <select id="selectProductRfidModelList" resultType="com.ruoyi.model.ProductRfidModel"
+            parameterType="com.ruoyi.erp.form.ErpRfidForm">
+        SELECT
+        d.stock_check_id,
+        wp.product_id AS productId,
+        p.`name` AS productName,
+        wp.sku_desc AS skuStockName,
+        dr.rfid AS rfid,
+        wp.product_code AS productCode,
+        wp.stock_in_time AS stockInTime,
+        wp.stock_in_id AS stockInId,
+        wp.create_time AS createTime,
+        wp.update_time AS updateTime,
+        wp.`status` AS warehouseProductsStatus,
+        dr.check_status AS checkStatus,
+        wp.item_no AS itemNo
+        FROM
+        erp_stock_check_detail_rfid dr
+        LEFT JOIN erp_warehouse_products wp ON dr.rfid = wp.rfid
+        LEFT JOIN erp_stock_check_detail d ON d.id = dr.stock_check_detail_id
+        LEFT JOIN shop_product p ON p.id = wp.product_id
+        <where>
+            1 = 1
+
+            <if test="checkId != null">
+                AND d.stock_check_id = #{checkId}
+            </if>
+
+            <if test="id != null">
+                AND dr.stock_check_detail_id = #{id}
+            </if>
+
+            <if test="warehouseProductsStatus != null">
+                AND wp.status = #{warehouseProductsStatus}
+            </if>
+
+            <if test="checkStatus != null">
+                AND dr.check_status = #{checkStatus}
+            </if>
+
+            <if test="rfid != null and rfid != ''">
+                AND dr.rfid LIKE CONCAT('%', #{rfid}, '%')
+            </if>
+
+            <if test="productCode != null and productCode != ''">
+                AND wp.product_code LIKE CONCAT('%', #{productCode}, '%')
+            </if>
+
+            <if test="itemNo != null and itemNo != ''">
+                AND wp.item_no LIKE CONCAT('%', #{itemNo}, '%')
+            </if>
+
+            <if test="stockInId != null">
+                AND wp.stock_in_id LIKE CONCAT('%', #{stockInId}, '%')
+            </if>
+
+            <if test="stockInBeginTime != null">
+                AND wp.stock_in_time <![CDATA[ >=]]> #{stockInBeginTime}
+            </if>
+            <if test="stockInEndTime != null">
+                AND wp.stock_in_time <![CDATA[ <]]> #{stockInEndTime}
+            </if>
+
+            <if test="createBeginTime != null">
+                AND wp.create_time <![CDATA[ >=]]> #{createBeginTime}
+            </if>
+            <if test="createEndTime != null">
+                AND wp.create_time <![CDATA[ <]]> #{createEndTime}
+            </if>
+
+            <if test="updateBeginTime != null">
+                AND wp.update_time <![CDATA[ >=]]> #{updateBeginTime}
+            </if>
+            <if test="updateEndTime != null">
+                AND wp.update_time <![CDATA[ <]]> #{updateEndTime}
+            </if>
+
+        </where>
+        ORDER BY
+        wp.item_no DESC,
+        wp.product_id DESC
+    </select>
+
+    <select id="selectRfidListByCheckId" parameterType="long" resultType="com.ruoyi.model.domain.ErpStockCheckDetailRfid">
+        SELECT r.*
+        FROM erp_stock_check c
+                 LEFT JOIN erp_stock_check_detail d ON d.stock_check_id = c.id
+                 LEFT JOIN erp_stock_check_detail_rfid r ON r.stock_check_detail_id = d.id
+        WHERE c.id = #{checkId}
+    </select>
+
+    <select id="selectCheckedListByCheckId" parameterType="long"
+            resultType="com.ruoyi.model.ErpStockCheckDetailRfidModel">
+        SELECT r.stock_check_detail_id AS stockCheckDetailId,
+               COUNT(r.check_status)   AS checkedQuantity,
+               wp.`status`             AS warehouseProductsStatus
+        FROM erp_stock_check c
+                 LEFT JOIN erp_stock_check_detail d ON d.stock_check_id = c.id
+                 LEFT JOIN erp_stock_check_detail_rfid r ON r.stock_check_detail_id = d.id
+                 LEFT JOIN erp_warehouse_products wp ON wp.rfid = r.rfid
+        WHERE c.id = #{checkId}
+          AND r.check_status = 1
+        GROUP BY r.stock_check_detail_id,
+                 wp.`status`
+    </select>
+
+    <select id="selectNotCheckRfidListByCheckId" resultType="string" parameterType="long">
+        SELECT r.rfid
+        FROM erp_stock_check c
+                 LEFT JOIN erp_stock_check_detail d ON d.stock_check_id = c.id
+                 LEFT JOIN erp_stock_check_detail_rfid r ON r.stock_check_detail_id = d.id
+        WHERE c.id = #{checkId}
+          AND r.check_status = 0
+    </select>
+</mapper>

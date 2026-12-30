@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopChangeProductPriceMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopChangeProductPrice" id="ShopChangeProductPriceResult">
+        <result property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="status" column="status"/>
+        <result property="rejectReason" column="reject_reason"/>
+        <result property="remark" column="remark"/>
+        <result property="createTime" column="create_time"/>
+        <result property="creator" column="creator"/>
+        <result property="approveTime" column="approve_time"/>
+        <result property="approver" column="approver"/>
+    </resultMap>
+
+    <resultMap extends="ShopChangeProductPriceResult" type="com.ruoyi.shop.model.ShopChangeProductPriceIndexModel" id="ShopChangeProductPriceIndexModelResult">
+        <result property="creatorName" column="creator_name"/>
+        <result property="checkerName" column="checker_name"/>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.shop.model.ShopProductChangePriceDetailModel" id="ShopChangeProductPriceResultDetail">
+        <result property="id" column="shop_change_product_price_id"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="title" column="title"/>
+        <result property="changePriceType" column="change_price_type"/>
+    </resultMap>
+
+
+    <select id="getModelListByForm" resultMap="ShopChangeProductPriceIndexModelResult">
+        SELECT
+            c.*,
+            creator.user_name AS creator_name,
+            checker.user_name AS checker_name
+        FROM
+            shop_change_product_price c
+            LEFT JOIN sys_user creator ON creator.id = c.creator
+            LEFT JOIN sys_user checker ON checker.id = c.approver
+        <where>
+             <if test="id!=null and id !=''">
+                 AND c.id = #{id}
+             </if>
+            <if test="status != null">
+                AND c.`status` = #{status}
+            </if>
+            <if test="title != null and title != ''">
+                AND c.title LIKE CONCAT('%',#{title},'%')
+            </if>
+            <if test="remark != null and remark != ''">
+                AND c.remark LIKE CONCAT('%',#{remark},'%')
+            </if>
+            <if test="createTimeBegin != null">
+                AND c.create_time <![CDATA[ >=]]> #{createTimeBegin}
+            </if>
+            <if test="createTimeEnd != null">
+                AND c.create_time <![CDATA[ <]]> #{createTimeEnd}
+            </if>
+            <if test="approveTimeBegin != null">
+                AND c.approve_time <![CDATA[ >=]]> #{approveTimeBegin}
+            </if>
+            <if test="approveTimeEnd != null">
+                AND c.approve_time <![CDATA[ <]]> #{approveTimeEnd}
+            </if>
+        </where>
+        ORDER BY c.id DESC
+    </select>
+
+    <select id="getDetailModelByQuery" resultType="com.ruoyi.shop.model.ShopAloneProductChangePriceDetailModel">
+        SELECT
+            p.id AS product_id,
+            p.`name` AS product_name,
+            pd.warehouse_type   ,
+            ss.sp_data AS sp_data,
+            ss.id AS sku_stock_id,
+            ifnull(p.price,0) price,
+            ifnull(p.original_price,0) AS original_price,
+            ifnull(p.agent_price,0) AS agent_price,
+            ifnull(p.sec_agent_price,0) AS sec_agent_price,
+            ifnull(p.regional_agent_price,0) AS regional_agent_price,
+            ifnull(p.provincial_agent_price,0) AS provincial_agent_price
+        FROM
+            shop_product p
+                LEFT JOIN shop_product_detail pd ON pd.product_id = p.id
+                LEFT JOIN shop_sku_stock ss ON pd.product_id = ss.product_id
+        where 1= 1
+          and p.id = #{productId}
+        <if test="warehouseType!=null and warehouseType!=''">
+          AND pd.warehouse_type = #{warehouseType}
+        </if>
+        <if test="skuStockId!=null">
+            and ss.id = #{skuStockId}
+        </if>
+        <if test="skuStockId==null">
+            and ss.id is null
+        </if>
+    </select>
+    <select id="getChangePriceRecord" resultType="com.ruoyi.shop.model.ShopAloneProductChangePriceDetailModel">
+        select
+            a.scpp_id change_product_price_id,
+            a.original_price_before ,
+            a.original_price_after ,
+            a.price_before ,
+            a.price_after ,
+            a.agent_price_before ,
+            a.agent_price_after ,
+            a.sec_agent_price_before ,
+            a.sec_agent_price_after ,
+            a.regional_agent_price_before ,
+            a.regional_agent_price_after ,
+            a.provincial_agent_price_before ,
+            a.provincial_agent_price_after ,
+            a.total_profit_price_after  as  total_profit_price ,
+            a.total_profit_price_before  ,
+            a.total_profit_before ,
+            a.total_profit ,
+            a.exchange_currency as exchangeCurrency,
+            a.exchange_rate_before as exchangeRateBefore,
+            a.exchange_rate_after as exchangeRateAfter ,
+            b.approve_time	,
+            b.create_time
+        from
+            shop_change_product_price_history a
+                left join shop_change_product_price b on a.scpp_id = b.id
+        <where>
+            1 = 1
+         <if test="productId!=null">
+             and a.product_id = #{productId}
+         </if>
+            <if test="warehouseType!=null">
+                 and a.warehouse_type =#{warehouseType}
+            </if>
+            <if test="createTimeBegin!=null">
+                <![CDATA[and b.create_time >= DATE_FORMAT(#{createTimeBegin},'%Y-%m-%d %H:%i:%s')]]>
+            </if>
+            <if test="createTimeBegin!=null">
+                <![CDATA[and b.create_time <= DATE_FORMAT(#{createTimeEnd},'%Y-%m-%d %H:%i:%s')]]>
+            </if>
+        </where>
+            order by b.create_time desc
+    </select>
+
+    <select id="getPriceByQuery" resultType="java.math.BigDecimal">
+        select case when #{skuStockId} is null then pd.price
+                else ss.price end price
+            FROM
+            shop_product_detail pd
+                LEFT JOIN shop_product p ON pd.product_id = p.id
+                LEFT JOIN shop_sku_stock ss ON pd.product_id = ss.product_id
+         where p.id = #{productId}
+        AND p.delete_status = 0
+        AND pd.warehouse_type = #{warehouseType}
+        <if test="skuStockId !=null">
+               AND ss.id = #{skuStockId}
+        </if>
+        <if test="skuStockId == null">
+            AND ss.id is null
+        </if>
+
+    </select>
+    <select id="getExportChangeProductPrice"
+            resultType="com.ruoyi.shop.model.ShopProductChangePriceDetailExport">
+        select
+            p.id product_id ,
+            p.`name` as product_name,
+            ss.sp_data,
+            ifnull(if(p.spec_type = 0 , pd.price, ss.price), 0) price_before,
+            ifnull(pd.original_price , 0)as originalPriceBefore,
+            ifnull(if(p.spec_type = 0 , pd.agent_price, ss.agent_price), 0) agent_price_before,
+            ifnull(if(p.spec_type = 0 , pd.sec_agent_price, ss.sec_agent_price), 0) sec_agent_price_before,
+            ifnull(if(p.spec_type = 0 , pd.regional_agent_price, ss.regional_agent_price), 0) regional_agent_price_before,
+            ifnull(if(p.spec_type = 0 , pd.provincial_agent_price, ss.provincial_agent_price), 0) provincial_agent_price_before,
+            ifnull(scpph.total_profit_price_after, 0) total_profit_price_before,
+            ifnull(scpph.total_profit, 0) total_profit_before,
+            d.original_price ,
+            d.price ,
+            d.agent_price,
+            d.sec_agent_price,
+            d.regional_agent_price,
+            d.provincial_agent_price ,
+            d.total_profit ,
+            d.total_profit_price ,
+            d.exchange_currency ,
+            d.exchange_rate_before ,
+            d.exchange_rate_after ,
+            concat(round((round((d.exchange_rate_after-d.exchange_rate_before)/ d.exchange_rate_before, 6)* 100), 2), '%') exchange_rate_ratio
+        from
+            shop_change_product_price_detail d
+                left join shop_product p on
+                p.id = d.product_id
+                left join shop_product_detail pd on
+                        pd.product_id = p.id
+                    and pd.warehouse_type = d.warehouse_type
+                left join shop_sku_stock ss on
+                ss.product_id = d.product_id
+                left join (
+                select
+                    his.product_id,
+                    his.sku_stock_id,
+                    his.total_profit_price_after,
+                    his.total_profit,
+                    his.warehouse_type
+                from
+                    (
+                        select
+                            product_id,
+                            sku_stock_id,
+                            total_profit_price_after,
+                            warehouse_type ,
+                            total_profit
+                        from
+                            shop_change_product_price_history
+                        order by
+                            approve_time desc
+                            limit 999999) his
+                group by
+                    his.product_id ,
+                    ifnull( his.sku_stock_id, '')
+            ) scpph on
+                        scpph.product_id = p.id
+                    and d.warehouse_type = scpph.warehouse_type
+                    and ifnull(scpph.sku_stock_id, '') = ifnull(ss.id, '')
+        where
+            d.change_product_price_id = #{changePriceId}
+          and (d.sku_stock_id is null
+            or d.sku_stock_id = ss.id)
+    </select>
+
+</mapper>

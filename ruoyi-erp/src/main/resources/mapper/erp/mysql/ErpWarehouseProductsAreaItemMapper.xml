@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpWarehouseProductsAreaItemMapper">
+
+    <resultMap type="ErpWarehouseProductsAreaItem" id="ErpWarehouseProductsAreaItemResult">
+        <result property="id" column="id"/>
+        <result property="warehouseId" column="warehouse_id"/>
+        <result property="subWarehouseId" column="sub_warehouse_id"/>
+        <result property="name" column="name"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="sort" column="sort"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+    <select id="getList" resultType="com.ruoyi.model.domain.ErpWarehouseProductsAreaItem">
+        SELECT
+        ai.*
+        FROM erp_warehouse_products_area_item ai
+        <where>
+            <if test="query.warehouseId != null">
+                AND ai.warehouse_id = #{query.warehouseId}
+            </if>
+            <if test="query.subWarehouseId != null">
+                AND ai.sub_warehouse_id = #{query.subWarehouseId}
+            </if>
+            <if test="query.updateTime != null and query.updateTime != ''">
+                AND ai.update_time <![CDATA[ >]]> #{query.updateTime}
+            </if>
+        </where>
+        ORDER BY ai.id DESC
+        LIMIT #{query.pageSize} OFFSET #{query.offset}
+    </select>
+    <select id="countList" resultType="java.lang.Integer">
+        SELECT
+        COUNT(*)
+        FROM erp_warehouse_products_area_item ai
+        <where>
+            <if test="query.warehouseId != null">
+                AND ai.warehouse_id = #{query.warehouseId}
+            </if>
+            <if test="query.subWarehouseId != null">
+                AND ai.sub_warehouse_id = #{query.subWarehouseId}
+            </if>
+            <if test="query.updateTime != null and query.updateTime != ''">
+                AND ai.update_time <![CDATA[ >]]> #{query.updateTime}
+            </if>
+        </where>
+    </select>
+
+
+</mapper>

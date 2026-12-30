@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SysConfigMapper">
+
+    <resultMap type="com.ruoyi.system.domain.SysConfig" id="SysConfigResult">
+        <id property="id" column="id"/>
+        <result property="configName" column="config_name"/>
+        <result property="configKey" column="config_key"/>
+        <result property="configValue" column="config_value"/>
+        <result property="configType" column="config_type"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="sysConfigTypeId" column="sys_config_type_id"/>
+        <result property="language" column="language"/>
+    </resultMap>
+
+    <sql id="selectConfigVo_oracle">
+        select
+            id,
+            config_name,
+            config_key,
+            config_value,
+            config_type,
+            create_by,
+            create_time,
+            update_by,
+            update_time,
+            remark,
+            sys_config_type_id,
+            language,
+            default_unit
+		from
+            sys_config
+    </sql>
+
+    <!-- 查询条件 -->
+    <sql id="sqlWhereSearch_oracle">
+        <where>
+            1 = 1
+            <if test="id != null">
+                AND id = #{id}
+            </if>
+            <if test="configKey != null and configKey != ''">
+                AND config_key = #{configKey}
+            </if>
+            <if test="language != null and language != ''">
+                AND language = #{language}
+            </if>
+            <if test="defaultUnit != null and defaultUnit != ''">
+                AND default_unit = #{defaultUnit}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectConfig" parameterType="com.ruoyi.system.domain.SysConfig" resultMap="SysConfigResult">
+        <include refid="selectConfigVo_oracle"/>
+        <include refid="sqlWhereSearch_oracle"/>
+    </select>
+
+    <select id="selectConfigList" parameterType="com.ruoyi.system.domain.SysConfig" resultMap="SysConfigResult">
+        <include refid="selectConfigVo_oracle"/>
+        <where>
+            1 = 1
+			<if test="configName != null and configName != ''">
+				AND config_name LIKE concat(concat('%', #{configName}), '%')
+			</if>
+			<if test="configType != null and configType != ''">
+				AND config_type = #{configType}
+			</if>
+			<if test="configKey != null and configKey != ''">
+				AND config_key LIKE concat(concat('%', #{configKey}), '%')
+			</if>
+            <if test="configValue != null and configValue != ''">
+                AND config_value LIKE concat(concat('%', #{configValue}), '%')
+            </if>
+			<if test="beginTime != null and beginTime != ''"><!-- 开始时间检索 -->
+                AND create_time &gt;= to_date(#{beginTime},'yyyy-MM-dd')
+			</if>
+			<if test="endTime != null and endTime != ''"><!-- 结束时间检索 -->
+                AND create_time &lt;= to_date(#{endTime},'yyyy-MM-dd')
+			</if>
+            <if test="sysConfigTypeId != null">
+                AND sys_config_type_id = #{sysConfigTypeId}
+            </if>
+            <if test="language != null and language != ''">
+                AND language = #{language}
+            </if>
+            <if test="defaultUnit != null and defaultUnit != ''">
+                AND default_unit = #{defaultUnit}
+            </if>
+            <if test="isShow != null">
+                AND IS_SHOW = #{isShow}
+            </if>
+		</where>
+    </select>
+
+    <select id="checkConfigKeyUnique" parameterType="String" resultMap="SysConfigResult">
+        <include refid="selectConfigVo_oracle"/>
+        where config_key = #{configKey}
+    </select>
+
+    <insert id="insertConfig" parameterType="com.ruoyi.system.domain.SysConfig">
+        <selectKey keyProperty="id" resultType="long" order="BEFORE">
+            SELECT seq_sys_config.NEXTVAL as id FROM DUAL
+        </selectKey>
+        insert into sys_config (
+            <if test="id != null and id != 0 ">id,</if>
+			<if test="configName != null and configName != '' ">config_name,</if>
+			<if test="configKey != null and configKey != '' ">config_key,</if>
+			<if test="configValue != null and configValue != '' ">config_value,</if>
+			<if test="configType != null and configType != '' ">config_type,</if>
+			<if test="createBy != null and createBy != ''">create_by,</if>
+			<if test="remark != null and remark != ''">remark,</if>
+			<if test="sysConfigTypeId != null">sys_config_type_id,</if>
+ 			create_time
+        )values(
+            <if test="id != null and id != 0 ">#{id},</if>
+			<if test="configName != null and configName != ''">#{configName},</if>
+			<if test="configKey != null and configKey != ''">#{configKey},</if>
+			<if test="configValue != null and configValue != ''">#{configValue},</if>
+			<if test="configType != null and configType != ''">#{configType},</if>
+			<if test="createBy != null and createBy != ''">#{createBy},</if>
+			<if test="remark != null and remark != ''">#{remark},</if>
+			<if test="sysConfigTypeId != null">#{sysConfigTypeId},</if>
+ 			sysdate
+		)
+    </insert>
+
+    <update id="updateConfig" parameterType="com.ruoyi.system.domain.SysConfig">
+        update sys_config
+        <set>
+            <if test="configName != null and configName != ''">config_name = #{configName},</if>
+            <if test="configKey != null and configKey != ''">config_key = #{configKey},</if>
+            <if test="configValue != null and configValue != ''">config_value = #{configValue},</if>
+            <if test="configType != null and configType != ''">config_type = #{configType},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="sysConfigTypeId != null">sys_config_type_id = #{sysConfigTypeId},</if>
+            <if test="language != null and language != ''">language = #{language},</if>
+            <if test="defaultUnit != null and defaultUnit != ''">default_unit = #{defaultUnit},</if>
+ 			update_time = sysdate
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteConfigById" parameterType="Long">
+        delete from sys_config where id = #{id}
+    </delete>
+
+    <delete id="deleteConfigByIds" parameterType="Long">
+        delete from sys_config where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+        	#{id}
+        </foreach>
+    </delete>
+
+    <select id="selectConfigValueByTypeKeyAndConfigKey" resultType="string">
+SELECT
+	c.CONFIG_VALUE
+FROM
+	SYS_CONFIG c
+	INNER JOIN SYS_CONFIG_TYPE t ON t.ID = c.SYS_CONFIG_TYPE_ID
+WHERE
+	t.CONFIG_KEY = #{typeKey}
+	AND c.CONFIG_KEY = #{configKey}
+    </select>
+
+    <select id="getConfigValueByConfigKey" resultType="string">
+        SELECT c.CONFIG_VALUE FROM SYS_CONFIG c WHERE c.CONFIG_KEY = #{configKey}
+    </select>
+
+    <select id="getUnitList" parameterType="com.ruoyi.system.domain.SysConfig" resultMap="SysConfigResult">
+        select
+        id,
+        config_name,
+        config_key,
+        config_value,
+        config_type,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark,
+        sys_config_type_id,
+        language,
+        default_unit
+        from
+        sys_config
+        <where>
+            config_key LIKE concat(concat('%', #{configKey}), '%')
+            AND config_value = #{configValue}
+        </where>
+    </select>
+    <select id="getConfigValue" resultType="string">
+        select config_value
+            from sys_config
+        where config_key = #{configKey}
+    </select>
+
+</mapper>

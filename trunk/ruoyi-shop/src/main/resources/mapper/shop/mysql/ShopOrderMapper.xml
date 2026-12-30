@@ -1,0 +1,1689 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopOrderMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopOrder" id="ShopOrderResult">
+        <result property="id" column="id"/>
+        <result property="memberId" column="member_id"/>
+        <result property="couponId" column="coupon_id"/>
+        <result property="orderSn" column="order_sn"/>
+        <result property="createTime" column="create_time"/>
+        <result property="memberUsername" column="member_username"/>
+        <result property="totalAmount" column="total_amount"/>
+        <result property="payAmount" column="pay_amount"/>
+        <result property="chargeAmount" column="charge_amount"/>
+        <result property="freightAmount" column="freight_amount"/>
+        <result property="promotionAmount" column="promotion_amount"/>
+        <result property="integrationAmount" column="integration_amount"/>
+        <result property="couponAmount" column="coupon_amount"/>
+        <result property="discountAmount" column="discount_amount"/>
+        <result property="payType" column="pay_type"/>
+        <result property="sourceType" column="source_type"/>
+        <result property="status" column="status"/>
+        <result property="orderType" column="order_type"/>
+        <result property="deliveryCompany" column="delivery_company"/>
+        <result property="deliverySn" column="delivery_sn"/>
+        <result property="autoConfirmDay" column="auto_confirm_day"/>
+        <result property="integration" column="integration"/>
+        <result property="growth" column="growth"/>
+        <result property="promotionInfo" column="promotion_info"/>
+        <result property="billType" column="bill_type"/>
+        <result property="billHeader" column="bill_header"/>
+        <result property="billContent" column="bill_content"/>
+        <result property="billReceiverPhone" column="bill_receiver_phone"/>
+        <result property="billReceiverEmail" column="bill_receiver_email"/>
+        <result property="receiverName" column="receiver_name"/>
+        <result property="receiverPhone" column="receiver_phone"/>
+        <result property="receiverPostCode" column="receiver_post_code"/>
+        <result property="receiverProvince" column="receiver_province"/>
+        <result property="receiverCity" column="receiver_city"/>
+        <result property="receiverRegion" column="receiver_region"/>
+        <result property="receiverDetailAddress" column="receiver_detail_address"/>
+        <result property="note" column="note"/>
+        <result property="confirmStatus" column="confirm_status"/>
+        <result property="deleteStatus" column="delete_status"/>
+        <result property="gainIntegration" column="gain_integration"/>
+        <result property="paymentTime" column="payment_time"/>
+        <result property="deliveryTime" column="delivery_time"/>
+        <result property="receiveTime" column="receive_time"/>
+        <result property="commentTime" column="comment_time"/>
+        <result property="modifyTime" column="modify_time"/>
+        <result property="warehouseType" column="warehouse_type"/>
+        <result property="isPartDelivery" column="is_part_delivery"/>
+        <result property="receiptVoucher" column="receipt_voucher"/>
+        <result property="actualReceivedAmount" column="actual_received_amount"/>
+        <result property="channelOrderNo" column="channel_order_no"/>
+        <result property="distributorId" column="distributor_id"/>
+        <result property="tax" column="tax"/>
+        <result property="tariff" column="tariff"/>
+        <result property="valueAddedTax" column="value_added_tax"/>
+        <result property="exciseTax" column="excise_tax"/>
+        <result property="unitCost" column="unit_cost"/>
+        <result property="areaCode" column="area_code"/>
+        <result property="refundType" column="refund_type"/>
+        <result property="initalRequest" column="inital_request"/>
+        <result property="initalResponse" column="inital_response"/>
+        <result property="isPlaceOrder" column="is_place_order"/>
+        <result property="payUrl" column="pay_url"/>
+        <result property="applyToCustomsId" column="apply_to_customs_id"/>
+        <result property="applyToCustomsState" column="apply_to_customs_state"/>
+        <result property="applyToCustomsResponseMessage" column="apply_to_customs_response_message"/>
+        <result property="channelTransAmount" column="channel_trans_amount"/>
+        <result property="outOrderId" column="out_order_id"/>
+        <result property="refundMerReferenceId" column="refund_mer_reference_id"/>
+        <result property="isReturnFreight" column="is_return_freight"/>
+        <result property="returnFreightTime" column="return_freight_time"/>
+        <result property="subOrderId" column="sub_order_id"/>
+        <result property="merReferenceId" column="mer_reference_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="idCardNo" column="id_card_no"/>
+        <result property="distributorProfit" column="distributor_profit"/>
+        <result property="takeArea" column="take_area"/>
+        <result property="commentStatus" column="comment_status"/>
+        <result property="remittanceOrderNo" column="remittance_order_no"/>
+        <result property="remittanceBankAccount" column="remittance_bank_account"/>
+        <result property="remittanceAmount" column="remittance_amount"/>
+        <result property="remittanceCertificate" column="remittance_certificate"/>
+        <result property="warehouseId" column="warehouse_id" />
+        <result property="warehouseName" column="warehouseName" />
+        <result property="memberDiscountAmount" column="member_discount_amount" />
+        <result property="shippingCouponAmount" column="shipping_coupon_amount" />
+        <result property="signStatus" column="sign_status" />
+        <result property="shopKycInfoId" column="shop_kyc_info_id" />
+        <result property="bankType" column="bank_type" />
+        <result property="bankAccount" column="bank_account" />
+        <result property="cardType" column="card_type" />
+        <result property="secDistributorId" column="sec_distributor_id" />
+        <result property="secondDistributorProfit" column="second_distributor_profit" />
+        <result property="freightAmount" column="freight_amount" />
+        <result property="isDailySettlement" column="is_daily_settlement" />
+        <result property="posId" column="pos_id" />
+        <result property="operatorId" column="operator_id" />
+        <result property="receiptPic" column="receipt_pic" />
+        <result property="dailySettlementTime" column="daily_settlement_time" />
+        <result property="isPushWarehouse" column="is_push_warehouse" />
+        <result property="mopPrice" column="mop_price" />
+        <result property="hkdPrice" column="hkd_price" />
+        <result property="isPayAtTheStore" column="is_pay_at_the_store" />
+        <result property="completeTime" column="complete_time" />
+        <result property="settleTime" column="settle_time" />
+        <result property="allianceSettleStatus" column="alliance_settle_status" />
+        <result property="isMonthlySettlement" column="is_monthly_settlement" />
+        <result property="salespointId" column="salespoint_id" />
+        <result property="warehouseSubId" column="warehouse_sub_id" />
+        <result property="chargeAmount" column="charge_amount" />
+    </resultMap>
+
+    <resultMap type="com.ruoyi.shop.model.ShopOrderModel" id="ShopOrderModelResult">
+        <result property="id" column="id"/>
+        <result property="receiverName" column="receiverName"/>
+        <result property="memberPhone" column="memberPhone"/>
+        <result property="receiverPhone" column="receiverPhone"/>
+        <result property="orderSn" column="orderSn"/>
+        <result property="createTime" column="createTime"/>
+        <result property="memberUsername" column="memberUsername"/>
+        <result property="payAmount" column="payAmount"/>
+        <result property="totalAmount" column="totalAmount"/>
+        <result property="payType" column="payType"/>
+        <result property="sourceType" column="sourceType"/>
+        <result property="isAfterSaleServiceProcessing" column="isAfterSaleServiceProcessing"/>
+        <result property="status" column="orderStatus"/>
+        <result property="warehouseType" column="warehouseType"/>
+        <result property="warehouseName" column="warehouseName"/>
+        <result property="settlementStatus" column="settlementStatus"/>
+        <result property="warehouseSubName" column="warehouseSubName"/>
+        <result property="salesPointId" column="salespoint_id"/>
+        <result property="salesPointName" column="salesPointName"/>
+        <result property="warehouseSubId" column="warehouse_sub_id"/>
+        <result property="promoterName" column="promoterName"/>
+        <result property="chargeAmount" column="charge_amount"/>
+    </resultMap>
+
+    <resultMap id="orderDetailResultMap" type="com.ruoyi.shop.model.ShopOrderDetail" extends="ShopOrderResult">
+        <result property="distributorName" column="distributor_name"/>
+        <result property="secDistributorName" column="sec_distributor_name"/>
+        <result property="warehouseSubName" column="warehouse_sub_name"/>
+        <result property="promoterName" column="promoter_name"/>
+        <result property="salesPointName" column="sales_point_name"/>
+        <collection property="orderItemList" resultMap="com.ruoyi.shop.mapper.ShopOrderItemMapper.ShopOrderItemDeliveryResult" columnPrefix="item_"/>
+        <collection property="historyList" resultMap="com.ruoyi.shop.mapper.ShopOrderOperateHistoryMapper.ShopOrderOperateHistoryResult" columnPrefix="history_"/>
+        <collection property="orderReturnApplyList" resultMap="com.ruoyi.shop.mapper.ShopOrderReturnApplyMapper.ShopOrderReturnApplyResult" columnPrefix="refund_"/>
+        <collection property="takeDeliveryRecordList" resultMap="com.ruoyi.shop.mapper.ShopTakeDeliveryRecordMapper.ShopTakeDeliveryRecordResult" columnPrefix="take_"/>
+        <collection property="deliveryList" resultMap="com.ruoyi.shop.mapper.ShopOrderDeliveryMapper.ShopOrderDeliveryResult" columnPrefix="shipping_"/>
+    </resultMap>
+
+    <resultMap id="orderDetailResultMap2" type="com.ruoyi.shop.model.ShopOrderDetail" extends="ShopOrderResult">
+        <collection property="orderItemModelList" column="{orderId=id}" select="getOrderitemByOrderId"/>
+    </resultMap>
+
+    <resultMap id="orderDetailResultMap3" type="com.ruoyi.shop.model.ShopOrderDetail" extends="ShopOrderResult">
+        <result property="distributorName" column="distributor_name"/>
+        <collection property="orderItemModelList" column="{orderId=id}" select="getOrderitemByOrderId"/>
+        <collection property="historyList" resultMap="com.ruoyi.shop.mapper.ShopOrderOperateHistoryMapper.ShopOrderOperateHistoryResult" columnPrefix="history_"/>
+        <collection property="orderReturnApplyList" resultMap="com.ruoyi.shop.mapper.ShopOrderReturnApplyMapper.ShopOrderReturnApplyResult" columnPrefix="refund_"/>
+        <collection property="takeDeliveryRecordList" resultMap="com.ruoyi.shop.mapper.ShopTakeDeliveryRecordMapper.ShopTakeDeliveryRecordResult" columnPrefix="take_"/>
+        <collection property="deliveryList" resultMap="com.ruoyi.shop.mapper.ShopOrderDeliveryMapper.ShopOrderDeliveryResult" columnPrefix="shipping_"/>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.shop.domain.ShopOrder" id="ShopOrderSultMap">
+        <result property="id" column="id"/>
+        <result property="memberId" column="member_id"/>
+        <result property="couponId" column="coupon_id"/>
+        <result property="orderSn" column="order_sn"/>
+        <result property="createTime" column="create_time"/>
+        <result property="memberUsername" column="member_username"/>
+        <result property="totalAmount" column="total_amount"/>
+        <result property="payAmount" column="pay_amount"/>
+        <result property="freightAmount" column="freight_amount"/>
+        <result property="promotionAmount" column="promotion_amount"/>
+        <result property="integrationAmount" column="integration_amount"/>
+        <result property="couponAmount" column="coupon_amount"/>
+        <result property="discountAmount" column="discount_amount"/>
+        <result property="payType" column="pay_type"/>
+        <result property="sourceType" column="source_type"/>
+        <result property="status" column="status"/>
+        <result property="orderType" column="order_type"/>
+        <result property="deliveryCompany" column="delivery_company"/>
+        <result property="deliverySn" column="delivery_sn"/>
+        <result property="autoConfirmDay" column="auto_confirm_day"/>
+        <result property="integration" column="integration"/>
+        <result property="growth" column="growth"/>
+        <result property="promotionInfo" column="promotion_info"/>
+        <result property="billType" column="bill_type"/>
+        <result property="billHeader" column="bill_header"/>
+        <result property="billContent" column="bill_content"/>
+        <result property="billReceiverPhone" column="bill_receiver_phone"/>
+        <result property="billReceiverEmail" column="bill_receiver_email"/>
+        <result property="receiverName" column="receiver_name"/>
+        <result property="receiverPhone" column="receiver_phone"/>
+        <result property="receiverPostCode" column="receiver_post_code"/>
+        <result property="receiverProvince" column="receiver_province"/>
+        <result property="receiverCity" column="receiver_city"/>
+        <result property="receiverRegion" column="receiver_region"/>
+        <result property="receiverDetailAddress" column="receiver_detail_address"/>
+        <result property="note" column="note"/>
+        <result property="confirmStatus" column="confirm_status"/>
+        <result property="deleteStatus" column="delete_status"/>
+        <result property="gainIntegration" column="gain_integration"/>
+        <result property="paymentTime" column="payment_time"/>
+        <result property="deliveryTime" column="delivery_time"/>
+        <result property="receiveTime" column="receive_time"/>
+        <result property="commentTime" column="comment_time"/>
+        <result property="modifyTime" column="modify_time"/>
+        <result property="waybillNumber"    column="waybill_number"    />
+        <result property="warehouseType" column="warehouse_type"/>
+        <result property="receiptVoucher" column="receipt_voucher"/>
+        <result property="actualReceivedAmount" column="actual_received_amount"/>
+        <collection property="shopOrderDeliveryList" ofType="com.ruoyi.shop.domain.ShopOrderDelivery" column="order_id">
+            <result property="id"    column="delivery_id"    />
+            <result property="createTime"    column="delivery_create_time"    />
+            <result property="updateTime"    column="delivery_update_time"    />
+            <result property="waybillNumber"    column="delivery_waybill_number"    />
+            <result property="deliveryNo"    column="d_no"    />
+            <result property="deliveryStatus"    column="delivery_status"    />
+            <result property="userId"    column="user_id"    />
+            <result property="orderId"    column="order_id"    />
+            <result property="operator"    column="operator"    />
+            <result property="operatingTime"    column="operating_time"    />
+            <result property="orderRefundId"    column="order_refund_id"    />
+        </collection>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.shop.model.ShopOrderDeliveryModel" id="ShopOrderDeliveryModelResultMap">
+        <result property="orderId" column="orderId"/>
+        <result property="deliveryId" column="deliveryId"/>
+        <result property="orderSn" column="orderSn"/>
+        <result property="deliveryCompany" column="deliveryCompany"/>
+        <result property="deliverySn" column="deliverySn"/>
+        <result property="receiverName" column="receiverName"/>
+        <result property="receiverPhone" column="receiverPhone"/>
+        <result property="receiverPostCode" column="receiverPostCode"/>
+        <result property="receiverProvince" column="receiverProvince"/>
+        <result property="receiverCity" column="receiverCity"/>
+        <result property="receiverRegion" column="receiverRegion"/>
+        <result property="receiverDetailAddress" column="receiverDetailAddress"/>
+        <result property="deliveryStatus" column="deliveryStatus"/>
+        <result property="deliveryOrderCreateTime" column="deliveryOrderCreateTime"/>
+        <result property="orderCreateTime" column="orderCreateTime"/>
+        <result property="waybillNumber" column="waybillNumber"/>
+    </resultMap>
+
+    <resultMap id="OrderStaticModelResultMap" type="com.ruoyi.shop.model.OrderStaticModel">
+        <result property="date" column="date"/>
+        <result property="orderAmount" column="order_amount"/>
+        <result property="orderCount" column="order_count"/>
+    </resultMap>
+
+    <select id="getOrderAndDelivery" resultMap="ShopOrderDeliveryModelResultMap" parameterType="com.ruoyi.shop.model.WarehouseDeliveryReportModel">
+        SELECT
+            shop_order.id AS orderId,
+            d.id AS deliveryId,
+            shop_order.order_sn AS orderSn,
+            shop_order.delivery_company AS deliveryCompany,
+            shop_order.delivery_sn AS deliverySn,
+            shop_order.receiver_name AS receiverName,
+            shop_order.receiver_phone AS receiverPhone,
+            shop_order.receiver_post_code AS receiverPostCode,
+            shop_order.receiver_province AS receiverProvince,
+            shop_order.receiver_city AS receiverCity,
+            shop_order.receiver_region AS receiverRegion,
+            shop_order.receiver_detail_address AS receiverDetailAddress,
+            d.delivery_status AS deliveryStatus,
+            shop_order.create_time AS orderCreateTime,
+            d.create_time AS deliveryOrderCreateTime,
+            d.waybill_number AS waybillNumber
+        FROM
+            shop_order_delivery d
+            LEFT JOIN shop_order ON shop_order.id = d.order_id
+        <where>
+            1 = 1
+            AND shop_order.delete_status = 0
+            AND shop_order.warehouse_type = #{w.warehouseType}
+            <if test=" w.deliveryQueryId != null">
+                and d.id like concat('%', #{w.deliveryQueryId},'%')
+            </if>
+            <if test=" w.deliveryCompany != null">
+               and d.waybill_number like concat('%id":', #{w.deliveryCompany},'%')
+            </if>
+            <if test=" w.deliverySn != null">
+                and d.waybill_number like concat('%',#{w.deliverySn},'%')
+            </if>
+            <if test=" w.orderSn != null">
+                and shop_order.order_sn like concat('%',#{w.orderSn},'%')
+            </if>
+            <if test=" w.receiverPhone != null">
+                and shop_order.receiver_phone like concat('%',#{w.receiverPhone},'%')
+            </if>
+            <if test=" w.createTime !=null ">
+                and date_format(d.create_time, '%y%m%d') &gt;= date_format(#{w.createTime},'%y%m%d')
+            </if>
+            <if test=" w.createTimeEnd != null">
+                AND date_format(d.create_time,'%y%m%d') &lt;= concat(date_format(#{w.createTimeEnd},'%y%m%d'),' 23:59:59')
+            </if>
+            <if test=" w.warehouseId != null">
+                and d.warehouse_id = #{w.warehouseId}
+            </if>
+            <if test=" w.status != null ">
+                and d.delivery_status = #{w.status}
+            </if>
+             <if test=" w.deliveryId != null ">
+                and d.id = #{w.deliveryId}
+            </if>
+            order by d.create_time desc
+        </where>
+    </select>
+
+    <sql id="Update_By_Example_Where_Clause">
+        <where>
+            <foreach collection="example.oredCriteria" item="criteria" separator="or">
+                <if test="criteria.valid">
+                    <trim prefix="(" prefixOverrides="and" suffix=")">
+                        <foreach collection="criteria.criteria" item="criterion">
+                            <choose>
+                                <when test="criterion.noValue">
+                                    and ${criterion.condition}
+                                </when>
+                                <when test="criterion.singleValue">
+                                    and ${criterion.condition} #{criterion.value}
+                                </when>
+                                <when test="criterion.betweenValue">
+                                    and ${criterion.condition} #{criterion.value} and #{criterion.secondValue}
+                                </when>
+                                <when test="criterion.listValue">
+                                    and ${criterion.condition}
+                                    <foreach close=")" collection="criterion.value" item="listItem" open="("
+                                             separator=",">
+                                        #{listItem}
+                                    </foreach>
+                                </when>
+                            </choose>
+                        </foreach>
+                    </trim>
+                </if>
+            </foreach>
+        </where>
+    </sql>
+
+    <update id="delivery">
+        UPDATE shop_order
+        SET
+        delivery_sn = CASE id
+        <foreach collection="list" item="item">
+            WHEN #{item.orderId} THEN #{item.deliverySn}
+        </foreach>
+        END,
+        delivery_company = CASE id
+        <foreach collection="list" item="item">
+            WHEN #{item.orderId} THEN #{item.deliveryCompany}
+        </foreach>
+        END,
+        delivery_time = CASE id
+        <foreach collection="list" item="item">
+            WHEN #{item.orderId} THEN now()
+        </foreach>
+        END,
+        `status` = CASE id
+        <foreach collection="list" item="item">
+            WHEN #{item.orderId} THEN 2
+        </foreach>
+        END
+        WHERE
+        id IN
+        <foreach collection="list" item="item" separator="," open="(" close=")">
+            #{item.orderId}
+        </foreach>
+        AND `status` = 1
+    </update>
+
+    <update id="updateByExampleSelective" parameterType="map">
+        update shop_order
+        <set>
+            <if test="record.id != null">
+                id = #{record.id,jdbcType=BIGINT},
+            </if>
+            <if test="record.memberId != null">
+                member_id = #{record.memberId,jdbcType=BIGINT},
+            </if>
+            <if test="record.couponId != null">
+                coupon_id = #{record.couponId,jdbcType=BIGINT},
+            </if>
+            <if test="record.orderSn != null">
+                order_sn = #{record.orderSn,jdbcType=VARCHAR},
+            </if>
+            <if test="record.createTime != null">
+                create_time = #{record.createTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="record.memberUsername != null">
+                member_username = #{record.memberUsername,jdbcType=VARCHAR},
+            </if>
+            <if test="record.totalAmount != null">
+                total_amount = #{record.totalAmount,jdbcType=DECIMAL},
+            </if>
+            <if test="record.payAmount != null">
+                pay_amount = #{record.payAmount,jdbcType=DECIMAL},
+            </if>
+            <if test="record.freightAmount != null">
+                freight_amount = #{record.freightAmount,jdbcType=DECIMAL},
+            </if>
+            <if test="record.promotionAmount != null">
+                promotion_amount = #{record.promotionAmount,jdbcType=DECIMAL},
+            </if>
+            <if test="record.integrationAmount != null">
+                integration_amount = #{record.integrationAmount,jdbcType=DECIMAL},
+            </if>
+            <if test="record.couponAmount != null">
+                coupon_amount = #{record.couponAmount,jdbcType=DECIMAL},
+            </if>
+            <if test="record.discountAmount != null">
+                discount_amount = #{record.discountAmount,jdbcType=DECIMAL},
+            </if>
+            <if test="record.payType != null">
+                pay_type = #{record.payType,jdbcType=INTEGER},
+            </if>
+            <if test="record.sourceType != null">
+                source_type = #{record.sourceType,jdbcType=INTEGER},
+            </if>
+            <if test="record.status != null">
+                status = #{record.status,jdbcType=INTEGER},
+            </if>
+            <if test="record.orderType != null">
+                order_type = #{record.orderType,jdbcType=INTEGER},
+            </if>
+            <if test="record.deliveryCompany != null">
+                delivery_company = #{record.deliveryCompany,jdbcType=VARCHAR},
+            </if>
+            <if test="record.deliverySn != null">
+                delivery_sn = #{record.deliverySn,jdbcType=VARCHAR},
+            </if>
+            <if test="record.autoConfirmDay != null">
+                auto_confirm_day = #{record.autoConfirmDay,jdbcType=INTEGER},
+            </if>
+            <if test="record.integration != null">
+                integration = #{record.integration,jdbcType=INTEGER},
+            </if>
+            <if test="record.growth != null">
+                growth = #{record.growth,jdbcType=INTEGER},
+            </if>
+            <if test="record.promotionInfo != null">
+                promotion_info = #{record.promotionInfo,jdbcType=VARCHAR},
+            </if>
+            <if test="record.billType != null">
+                bill_type = #{record.billType,jdbcType=INTEGER},
+            </if>
+            <if test="record.billHeader != null">
+                bill_header = #{record.billHeader,jdbcType=VARCHAR},
+            </if>
+            <if test="record.billContent != null">
+                bill_content = #{record.billContent,jdbcType=VARCHAR},
+            </if>
+            <if test="record.billReceiverPhone != null">
+                bill_receiver_phone = #{record.billReceiverPhone,jdbcType=VARCHAR},
+            </if>
+            <if test="record.billReceiverEmail != null">
+                bill_receiver_email = #{record.billReceiverEmail,jdbcType=VARCHAR},
+            </if>
+            <if test="record.receiverName != null">
+                receiver_name = #{record.receiverName,jdbcType=VARCHAR},
+            </if>
+            <if test="record.receiverPhone != null">
+                receiver_phone = #{record.receiverPhone,jdbcType=VARCHAR},
+            </if>
+            <if test="record.receiverPostCode != null">
+                receiver_post_code = #{record.receiverPostCode,jdbcType=VARCHAR},
+            </if>
+            <if test="record.receiverProvince != null">
+                receiver_province = #{record.receiverProvince,jdbcType=VARCHAR},
+            </if>
+            <if test="record.receiverCity != null">
+                receiver_city = #{record.receiverCity,jdbcType=VARCHAR},
+            </if>
+            <if test="record.receiverRegion != null">
+                receiver_region = #{record.receiverRegion,jdbcType=VARCHAR},
+            </if>
+            <if test="record.receiverDetailAddress != null">
+                receiver_detail_address = #{record.receiverDetailAddress,jdbcType=VARCHAR},
+            </if>
+            <if test="record.note != null">
+                note = #{record.note,jdbcType=VARCHAR},
+            </if>
+            <if test="record.confirmStatus != null">
+                confirm_status = #{record.confirmStatus,jdbcType=INTEGER},
+            </if>
+            <if test="record.deleteStatus != null">
+                delete_status = #{record.deleteStatus,jdbcType=INTEGER},
+            </if>
+            <if test="record.gainIntegration != null">
+                gain_integration = #{record.gainIntegration,jdbcType=INTEGER},
+            </if>
+            <if test="record.paymentTime != null">
+                payment_time = #{record.paymentTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="record.deliveryTime != null">
+                delivery_time = #{record.deliveryTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="record.receiveTime != null">
+                receive_time = #{record.receiveTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="record.commentTime != null">
+                comment_time = #{record.commentTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="record.modifyTime != null">
+                modify_time = #{record.modifyTime,jdbcType=TIMESTAMP},
+            </if>
+        </set>
+        <if test="_parameter != null">
+            <include refid="Update_By_Example_Where_Clause"/>
+        </if>
+    </update>
+
+    <select id="getDetail" resultMap="orderDetailResultMap">
+        SELECT
+            o.*,
+            oi.id item_id,
+            oi.product_id item_product_id,
+            oi.product_sn item_product_sn,
+            oi.product_pic item_product_pic,
+            oi.product_name item_product_name,
+            oi.product_brand item_product_brand,
+            oi.product_price item_product_price,
+            oi.product_quantity item_product_quantity,
+            oi.product_attr item_product_attr,
+            oi.product_warehouse_id item_product_warehouse_id,
+            oi.erp_unit_id item_erp_unit_id,
+            oi.product_sku_id item_product_sku_id,
+            oi.unit_cost item_unit_cost,
+            oi.lock_quantity item_lock_qty,
+            oi.distributor_profit item_distributor_profit,
+            oi.second_distributor_profit item_second_distributor_profit,
+            prp.product_count item_refundCount,
+            prp.id item_shopPortionReturnProductId,
+            oh.id history_id,
+            oh.operate_man history_operate_man,
+            oh.create_time history_create_time,
+            oh.order_status history_order_status,
+            oh.note history_note,
+            d.NAME AS distributor_name,
+            sd.`name` AS sec_distributor_name,
+            w.NAME AS warehouseName,
+            tr.id AS take_id,
+            tr.order_sn AS take_order_sn,
+            tr.pick_up_point AS take_pick_up_point,
+            tr.`status` AS take_status,
+            tr.create_time AS take_create_time,
+            tr.pick_up_sn AS take_pick_up_sn,
+            r.id AS refund_id,
+            r.order_sn AS refund_order_sn,
+            r.`status` AS refund_status,
+            r.create_time AS refund_create_time,
+            r.handle_time AS refund_handle_time,
+            r.return_amount AS refund_return_amount,
+            od.create_time AS shipping_create_time,
+            od.waybill_number AS shipping_waybill_number,
+            od.delivery_status AS shipping_delivery_status,
+            od.id AS shipping_id,
+            sub.name as warehouse_sub_name  ,
+            sp.name as promoter_name    ,
+            stds.point_name as sales_point_name
+        FROM
+            shop_order o
+            LEFT JOIN (
+                        SELECT
+                            a.*,
+                            b.lock_quantity
+                        FROM
+                            shop_order_item a,
+                            erp_inventory b
+                        WHERE
+                            a.warehouse_id = b.warehouse_id
+                          AND a.product_id = b.product_id
+                          AND ifnull( a.product_sku_id, '' ) = ifnull( b.sku_stock_id, '' )) oi ON o.id = oi.order_id
+            LEFT JOIN shop_portion_return_product prp ON oi.id = prp.shop_item_id
+            LEFT JOIN shop_order_operate_history oh ON o.id = oh.order_id
+            LEFT JOIN shop_distributor d ON d.id = o.distributor_id
+            LEFT JOIN shop_distributor sd ON sd.id = o.sec_distributor_id
+            LEFT JOIN erp_warehouse w ON w.id = o.warehouse_id
+            LEFT JOIN erp_warehouse_sub sub ON sub.id = o.warehouse_sub_id
+            LEFT JOIN shop_take_delivery_record tr ON tr.order_id = o.id
+            LEFT JOIN shop_order_return_apply r ON r.order_id = o.id
+            LEFT JOIN shop_order_delivery od ON od.order_id = o.id
+            left join shop_promoter sp on o.promoter_id = sp.id
+            LEFT JOIN shop_take_delivery_salespoint stds ON stds.id = o.salespoint_id
+        WHERE
+            o.id = #{id}
+        ORDER BY
+            oi.id ASC, oh.create_time DESC
+    </select>
+
+    <select id="getDetailByApp" resultMap="orderDetailResultMap3">
+        SELECT
+            o.*,
+            oh.id history_id,
+            oh.operate_man history_operate_man,
+            oh.create_time history_create_time,
+            oh.order_status history_order_status,
+            oh.note history_note,
+            d.NAME AS distributor_name,
+            w.NAME AS warehouseName,
+            tr.id AS take_id,
+            tr.order_sn AS take_order_sn,
+            tr.pick_up_point AS take_pick_up_point,
+            tr.`status` AS take_status,
+            tr.create_time AS take_create_time,
+            tr.pick_up_sn AS take_pick_up_sn,
+            r.id AS refund_id,
+            r.order_sn AS refund_order_sn,
+            r.`status` AS refund_status,
+            r.create_time AS refund_create_time,
+            r.handle_time AS refund_handle_time,
+            r.return_amount AS refund_return_amount,
+            od.create_time AS shipping_create_time,
+            od.waybill_number AS shipping_waybill_number,
+            od.delivery_status AS shipping_delivery_status,
+            od.id AS shipping_id
+        FROM
+            shop_order o
+            LEFT JOIN (
+                        SELECT
+                            a.*,
+                            b.lock_quantity
+                        FROM
+                            shop_order_item a,
+                            erp_inventory b
+                        WHERE
+                            a.warehouse_id = b.warehouse_id
+                          AND a.product_id = b.product_id
+                          AND ifnull( a.product_sku_id, '' ) = ifnull( b.sku_stock_id, '' )) oi ON o.id = oi.order_id
+            LEFT JOIN shop_order_operate_history oh ON o.id = oh.order_id
+            LEFT JOIN shop_distributor d ON d.id = o.distributor_id
+            LEFT JOIN erp_warehouse w ON w.id = o.warehouse_id
+            LEFT JOIN shop_take_delivery_record tr ON tr.order_id = o.id
+            LEFT JOIN shop_order_return_apply r ON r.order_id = o.id and r.status != 3
+            LEFT JOIN shop_order_delivery od ON od.order_id = o.id
+        WHERE
+            o.id = #{id}
+        ORDER BY
+            oi.id ASC, oh.create_time DESC
+    </select>
+
+    <select id="getListByUserAndStatus" resultMap="orderDetailResultMap2">
+        SELECT o.*,if(r.status is null,-1,r.status) as refundStatus
+        FROM
+            shop_order o
+        LEFT JOIN shop_order_return_apply r ON r.order_id = o.id and r.status != 3
+        <where>
+            <if test="status != null">
+                AND o.status = #{status}
+            </if>
+            <if test="memberId != null">
+                AND o.member_id = #{memberId}
+            </if>
+            <if test="status != null and status == 5">
+                AND o.comment_status = 0
+            </if>
+        </where>
+        ORDER BY o.create_time DESC
+        LIMIT #{currentPage},#{pageSize}
+    </select>
+
+    <select id="getListByUserAndStatusOverseas" resultMap="orderDetailResultMap2">
+        SELECT o.*,if(r.status is null,-1,r.status) as refundStatus
+            ,max(t.id) as shopTakeDeliveryMaxId
+        FROM
+        shop_order o
+        LEFT JOIN shop_order_return_apply r ON r.order_id = o.id and r.status != 3
+        LEFT JOIN shop_take_delivery_record t ON t.order_id = o.id
+        <where>
+            <if test="status != null">
+                <choose>
+                    <when test="status == 1">
+                        AND t.id is null
+                        AND o.status = 1
+                    </when>
+                    <when test="status == 2">
+                        AND t.id is not null
+                        AND o.status = 1
+                    </when>
+                    <otherwise>
+                        AND o.status = #{status}
+                    </otherwise>
+                </choose>
+            </if>
+            <if test="memberId != null">
+                AND o.member_id = #{memberId}
+            </if>
+            <if test="status != null and status == 5">
+                AND o.comment_status = 0
+            </if>
+        </where>
+        GROUP BY o.id
+        ORDER BY o.create_time DESC
+        LIMIT #{currentPage},#{pageSize}
+    </select>
+
+    <select id="getListBySearchValue" resultMap="orderDetailResultMap2">
+        SELECT o.*,if(r.status is null,-1,r.status) as refundStatus
+        FROM
+        shop_order o
+        LEFT JOIN shop_order_return_apply r ON r.order_id = o.id
+        <where>
+            <foreach collection="orderIds" item="orderId" separator="," open="o.id IN (" close=")">
+                #{orderId}
+            </foreach>
+        </where>
+        ORDER BY o.create_time DESC
+        LIMIT #{currentPage},#{pageSize}
+    </select>
+
+    <select id="getOrderitemByOrderId" resultMap="com.ruoyi.shop.mapper.ShopOrderItemMapper.ShopOrderItemModelResult">
+        SELECT DISTINCT oi.*,pr.itemId as shopPortionReturnProductId,pr.refundCount as refundCount
+        FROM shop_order_item oi
+        LEFT JOIN (
+				SELECT pr.shop_item_id as itemId,pr.product_count as refundCount
+				FROM shop_order_return_apply ora
+				LEFT JOIN shop_portion_return_product pr on pr.return_apply_id=ora.id
+				WHERE ora.`status` = 1 OR ora.`status` = 5
+				) pr ON pr.itemId=oi.id
+        WHERE oi.order_id=#{orderId}
+    </select>
+
+    <select id="getObjByOrderId" resultMap="ShopOrderResult">
+        select * from shop_order where order_sn=#{orderId}
+    </select>
+
+    <update id="updateOrderStatus">
+        update shop_order w
+        set status=#{status},sign_status=2,
+        modify_time=now()
+        <if test="status == 1">
+            ,payment_time=now()
+        </if>
+        <if test="status == 2">
+            ,delivery_time=now()
+        </if>
+        <if test="status == 3">
+            ,receive_time=now()
+        </if>
+        where id=#{id}
+    </update>
+
+    <select id="getOrderStatusNumByMember" resultType="com.ruoyi.shop.model.order.GetOrderStatusNumByMemberModel">
+        SELECT count(*) as num,o.status as status
+        FROM shop_order o
+        WHERE o.member_id = #{memberId}
+        GROUP BY o.status
+    </select>
+
+    <select id="getOrderStatusNumByMemberOverseas" resultType="java.lang.Integer">
+        SELECT count(DISTINCT o.id)
+        FROM shop_order o
+		LEFT JOIN shop_take_delivery_record t on t.order_id=o.id
+        where
+        o.status = 1 AND
+        o.member_id = #{memberId} AND
+        <if test="status == 1">
+            t.id is null
+        </if>
+        <if test="status == 2">
+            t.id is not null
+        </if>
+    </select>
+
+    <select id="getTimeoutOrder" resultMap="ShopOrderResult">
+        SELECT * FROM `shop_order` o
+        WHERE o.create_time &lt; #{time}
+        AND `status` = 0
+        AND ((pay_type != 3 AND pay_type != 8 AND pay_type != 10) OR pay_type is null)
+    </select>
+
+    <update id="updateOrderToNull">
+            UPDATE shop_order
+    SET bill_enterprise_address = NULL,
+    bill_enterprise_telephone = NULL,
+    bill_deposit_bank = NULL,
+    bill_deposit_account = NULL,
+    bill_tax = NULL
+    WHERE
+        id = #{id}
+    </update>
+
+    <select id="selectOrderModelList" parameterType="com.ruoyi.shop.model.ShopOrderModel" resultMap="ShopOrderModelResult">
+        SELECT
+            o.id,
+            o.receiver_name AS receiverName,
+            o.receiver_phone AS receiverPhone,
+            o.order_sn AS orderSn,
+            o.create_time AS createTime,
+            o.payment_time AS paymentTime,
+            m.username AS memberUsername,
+            o.bill_amount AS billAmount,
+            o.pay_amount AS payAmount,
+            o.mop_price AS mopPrice,
+            o.hkd_price AS hkdPrice,
+            o.total_amount AS totalAmount,
+            o.member_discount_amount AS memberDiscountAmount,
+            o.integration_amount AS integrationAmount,
+            o.coupon_amount AS couponAmount,
+            o.pay_type AS payType,
+            o.source_type AS sourceType,
+            o.is_after_sale_service_processing AS isAfterSaleServiceProcessing,
+            o.`status` AS orderStatus,
+            o.warehouse_type AS warehouseType,
+            w.`name` AS warehouseName,
+            o.settlement_status AS settlementStatus,
+            o.apply_to_customs_state AS applyToCustomsState,
+            o.remittance_order_no AS remittanceOrderNo,
+            sum(oi.product_quantity) AS productCount,
+            o.is_push_warehouse AS isPushWarehouse,
+            o.is_pay_at_the_store AS isPayAtTheStore,
+            m.phone AS memberPhone,
+            o.member_id AS memberId,
+            o.distributor_profit as distributorProfit,
+            d.name as distributorName,
+            secd.name as secDistributorName,
+            o.refund_type AS refundType,
+            o.out_order_id As outOrderId,
+            o.warehouse_sub_id,
+            sub.name as warehouseSubName,
+            o.salespoint_id ,
+            sp.point_name as salesPointName ,
+            pro.name  as promoterName,
+            ifnull(o.charge_amount,0) charge_amount
+        FROM
+            shop_order o
+            LEFT JOIN erp_warehouse w ON w.id = o.warehouse_id
+            LEFT JOIN erp_warehouse_sub sub ON sub.id = o.warehouse_sub_id
+            LEFT JOIN shop_take_delivery_salespoint sp ON sp.id = o.salespoint_id
+            LEFT JOIN shop_order_item oi ON oi.order_id = o.id
+            LEFT JOIN shop_member m ON m.id = o.member_id
+            LEFT JOIN shop_distributor d ON d.id = o.distributor_id
+            LEFT JOIN shop_distributor secd ON secd.id = o.sec_distributor_id
+            LEFT JOIN shop_promoter pro on o.promoter_id = pro.id
+        <where>
+            o.delete_status = 0
+            <if test="memberId != null">
+                and o.member_id = #{memberId}
+            </if>
+            <if test="settlementStatus != null">
+                and o.settlement_status = #{settlementStatus}
+            </if>
+            <if test="status != null">
+                and o.status = #{status}
+            </if>
+            <if test="statuss != null">
+                and o.status in
+                <foreach collection="statuss" item="item" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="sourceType != null">
+                and o.source_type = #{sourceType}
+            </if>
+            <if test="sourceTypes != null">
+                and o.source_type in
+                <foreach collection="sourceTypes" item="item" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="payType != null">
+                and o.pay_type = #{payType}
+            </if>
+            <if test="warehouseType != null">
+                and o.warehouse_type = #{warehouseType}
+            </if>
+            <if test="isAfterSaleServiceProcessing != null">
+                and o.is_after_sale_service_processing = #{isAfterSaleServiceProcessing}
+            </if>
+            <if test="orderSn != null and orderSn != ''">
+                and o.order_sn like concat('%', #{orderSn}, '%')
+            </if>
+            <if test="receiverName != null and receiverName != ''">
+                and o.receiver_name like concat('%', #{receiverName}, '%')
+            </if>
+            <if test="receiverPhone != null and receiverPhone != ''">
+                and o.receiver_phone like concat('%', #{receiverPhone}, '%')
+            </if>
+            <if test="memberUsername != null and memberUsername != ''">
+                and o.member_username like concat('%', #{memberUsername}, '%')
+            </if>
+            <if test="beginTime != null and endTime != null">
+                AND o.create_time <![CDATA[ >=]]> #{beginTime}
+                AND o.create_time <![CDATA[ <]]> #{endTime}
+            </if>
+            <if test="beginPayTime != null and endPayTime != null">
+                AND o.payment_time <![CDATA[ >=]]> #{beginPayTime}
+                AND o.payment_time <![CDATA[ <]]> #{endPayTime}
+            </if>
+            <if test="isBankCertificateUploaded == 0" >
+                AND o.remittance_order_no is null
+            </if>
+            <if test="isBankCertificateUploaded == 1">
+                AND o.remittance_order_no is not null
+            </if>
+            <if test="memberPhone != null and memberPhone != ''">
+                and m.phone like concat('%', #{memberPhone}, '%')
+            </if>
+            <if test="posId != null">
+                and o.pos_id = #{posId}
+            </if>
+            <if test="operatorId != null">
+                and o.operator_id = #{operatorId}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                and (m.phone like concat('%', #{keyword}, '%')
+                or o.order_sn like concat('%', #{keyword}, '%') )
+            </if>
+            <if test="isPayAtTheStore != null">
+                and o.is_pay_at_the_store = #{isPayAtTheStore}
+            </if>
+            <if test="isDailySettlement != null">
+                and o.is_daily_settlement != 1
+            </if>
+            <if test="distributorId != null">
+                and o.distributor_id = #{distributorId}
+            </if>
+            <if test="secDistributorId != null">
+                and o.sec_distributor_id = #{secDistributorId}
+            </if>
+            <if test="franchiseeId != null">
+                and o.franchisee_id = #{franchiseeId}
+            </if>
+            <if test="warehouseSubId != null">
+                and o.warehouse_sub_id = #{warehouseSubId}
+            </if>
+            <if test="salesPointId != null">
+                and o.salespoint_id = #{salesPointId}
+            </if>
+            <if test="promoterId != null">
+                and o.promoter_id = #{promoterId}
+            </if>
+        <if test="skipType!=null">
+            and o.status in (1,2,3,5)
+        </if>
+        </where>
+        GROUP BY o.id
+        <choose>
+            <when test="orderBy != null and orderBy != ''">
+                ORDER BY
+                ${orderBy} DESC
+            </when>
+            <otherwise>
+                ORDER BY
+                o.create_time DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="selectOrderStaticModel" resultMap="OrderStaticModelResultMap">
+        <trim suffixOverrides="UNION ALL">
+            <foreach collection="dates" item="date">
+                SELECT
+                #{date} AS `date`,
+                COUNT( 0 ) AS 'order_count',
+                (IFNULL( SUM(o.pay_amount ), 0 ) -IFNULL(sum(so.return_amount), 0))  AS order_amount
+                FROM
+                shop_order o
+                LEFT JOIN
+                shop_order_return_apply so
+                ON o.id = so.order_id
+                WHERE
+                o.create_time LIKE CONCAT('%',#{date},'%')
+                AND o.delete_status = 0
+                AND o.status  in (1,2,3,5)
+                UNION ALL
+            </foreach>
+        </trim>
+    </select>
+
+    <update id="resetRefundType" parameterType="com.ruoyi.shop.domain.ShopOrder">
+        UPDATE shop_order
+        <set>
+            refund_type = NULL
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <select id="getShopOrderProductExModel" resultType="com.ruoyi.shop.model.ex.ShopOrderProductExModel">
+        SELECT
+        o.order_sn as orderSn,
+        oi.product_name as productName,
+        oi.product_quantity as productQuantity,
+        o.source_type as sourceType,
+        o.channel_order_no as channelOrderNo,
+        o.`status` as status,
+        o.pay_type as payType,
+        ota.`status` as refundStatus,
+        o.settlement_status as settlementStatus,
+        od.delivery_status as deliveryStatus,
+        m.username as memberUsername,
+        m.phone as memberPhone,
+        o.receiver_name as receiverName,
+        o.receiver_phone as receiverPhone,
+        o.receiver_city as receiverCity,
+        o.receiver_province as receiverProvince,
+        o.receiver_region as receiverRegion,
+        o.receiver_detail_address as receiverDetailAddress,
+        o.note as note,
+        oi.product_quantity*oi.product_price as totalAmount,
+        oi.real_amount as realAmount,
+        ifnull(oi.coupon_amount,0) as couponAmount,
+        ifnull(oi.integration_amount,0) as integrationAmount,
+        o.freight_amount as freightAmount,
+        ifnull(oi.promotion_amount,0) as memberDiscountAmount,
+        oi.tax as tax,
+        oi.member_price as memberPrice,
+        o.pay_amount as payAmount,
+        ota.return_amount as returnAmount,
+        oi.distributor_profit as distributorProfit,
+        oi.distributor_profit-ifnull(oi.return_distributor_profit,0) as distributorActualProfit,
+        oi.second_distributor_profit as secDistributorProfit,
+        oi.second_distributor_profit-ifnull(oi.return_second_distributor_profit,0) as secDistributorActualProfit,
+        o.create_time as createTime,
+        o.payment_time as paymentTime,
+        o.delivery_time as deliveryTime,
+        o.complete_time as completeTime,
+        o.comment_time as commentTime,
+        d1.name as distributorName,
+        d2.name as secDistributorName,
+        sp.name as promoterName,
+        f.name as franchiseeName,
+        oi.activity_type as activityType,
+        ifnull(o.charge_amount,0) charge_amount
+        FROM shop_order_item oi
+        LEFT JOIN shop_order o on o.id= oi.order_id
+        LEFT JOIN shop_order_return_apply ota on ota.order_id = oi.order_id and ota.status = 5
+        LEFT JOIN shop_order_delivery od on od.order_id = oi.order_id
+        LEFT JOIN shop_member m on m.id = o.member_id
+        LEFT JOIN shop_distributor d1 on d1.id = o.distributor_id
+        LEFT JOIN shop_distributor d2 on d2.id = o.sec_distributor_id
+        LEFT JOIN shop_franchisee f on f.id = o.franchisee_id
+        LEFT JOIN shop_promoter sp on ifnull(o.promoter_id,'') = ifnull(sp.id,'')
+        <where>
+            o.delete_status = 0
+            <if test="memberId != null">
+                and o.member_id = #{memberId}
+            </if>
+            <if test="settlementStatus != null">
+                and o.settlement_status = #{settlementStatus}
+            </if>
+            <if test="status != null">
+                and o.status = #{status}
+            </if>
+            <if test="sourceType != null">
+                and o.source_type = #{sourceType}
+            </if>
+            <if test="payType != null">
+                and o.pay_type = #{payType}
+            </if>
+            <if test="warehouseType != null">
+                and o.warehouse_type = #{warehouseType}
+            </if>
+            <if test="isAfterSaleServiceProcessing != null">
+                and o.is_after_sale_service_processing = #{isAfterSaleServiceProcessing}
+            </if>
+            <if test="orderSn != null and orderSn != ''">
+                and o.order_sn like concat('%', #{orderSn}, '%')
+            </if>
+            <if test="receiverName != null and receiverName != ''">
+                and o.receiver_name like concat('%', #{receiverName}, '%')
+            </if>
+            <if test="receiverPhone != null and receiverPhone != ''">
+                and o.receiver_phone like concat('%', #{receiverPhone}, '%')
+            </if>
+            <if test="memberUsername != null and memberUsername != ''">
+                and o.member_username like concat('%', #{memberUsername}, '%')
+            </if>
+            <if test="beginTime != null and endTime != null">
+                AND o.create_time <![CDATA[ >=]]> #{beginTime}
+                AND o.create_time <![CDATA[ <]]> #{endTime}
+            </if>
+            <if test="settleTimeBegin != null and settleTimeEnd != null">
+                AND o.settle_time <![CDATA[ >=]]> #{settleTimeBegin}
+                AND o.settle_time <![CDATA[ <]]> #{settleTimeEnd}
+            </if>
+            <if test="isBankCertificateUploaded == 0" >
+                AND o.remittance_order_no is null
+            </if>
+            <if test="isBankCertificateUploaded == 1">
+                AND o.remittance_order_no is not null
+            </if>
+            <if test="memberPhone != null and memberPhone != ''">
+                and m.phone like concat('%', #{memberPhone}, '%')
+            </if>
+            <if test="distributorId != null">
+                and o.distributor_id = #{distributorId}
+            </if>
+            <if test="franchiseeId != null">
+                and o.franchisee_id = #{franchiseeId}
+            </if>
+            <if test="promoterId != null">
+                and o.promoter_id = #{promoterId}
+            </if>
+        </where>
+        GROUP BY oi.id
+        ORDER BY o.create_time DESC, oi.id
+    </select>
+
+    <select id="getShopOrderExModel" resultType="com.ruoyi.shop.model.ex.ShopOrderExModel">
+        SELECT
+        o.order_sn as orderSn,
+        sum(oi.product_quantity) as productQuantity,
+        o.source_type as sourceType,
+        o.warehouse_type as warehouseType,
+        w.name as warehouseName,
+        o.channel_order_no as channelOrderNo,
+        o.`status` as status,
+        o.pay_type as payType,
+        ota.`status` as refundStatus,
+        o.settlement_status as settlementStatus,
+        od.delivery_status as deliveryStatus,
+        m.username as memberUsername,
+        m.phone as memberPhone,
+        o.receiver_name as receiverName,
+        o.receiver_phone as receiverPhone,
+        o.receiver_city as receiverCity,
+        o.receiver_province as receiverProvince,
+        o.receiver_region as receiverRegion,
+        o.receiver_detail_address as receiverDetailAddress,
+        o.note as note,
+        o.total_amount as totalAmount,
+        o.coupon_amount as couponAmount,
+        o.member_discount_amount as memberDiscountAmount,
+        o.integration_amount as integrationAmount,
+        o.freight_amount as freightAmount,
+        oi.tax as tax,
+        ifnull(o.charge_amount,0) as chargeAmount,
+        o.pay_amount as payAmount,
+        ota.return_amount as returnAmount,
+        o.distributor_profit as distributorProfit,
+        convert(o.distributor_profit*(1-IFNULL(ota.return_amount,0)/o.pay_amount),decimal(15,2)) as distributorActualProfit,
+        o.second_distributor_profit  secDistributorProfit,
+        convert(o.second_distributor_profit  *(1-IFNULL(ota.return_amount, 0)/ o.pay_amount),
+        decimal(15,2)) as secDistributorActualProfit,
+        o.create_time as createTime,
+        o.payment_time as paymentTime,
+        o.delivery_time as deliveryTime,
+        d1.name as distributorName,
+        d2.name as secDistributorName,
+        o.complete_time as commentTime,
+        sub.name as warehouseSubName ,
+        pro.name  as promoterName   ,
+        stds.point_name as salesPointName
+        FROM shop_order o
+        LEFT JOIN shop_order_item oi on o.id= oi.order_id
+        LEFT JOIN shop_order_return_apply ota on ota.order_id = o.id and ota.status = 5
+        LEFT JOIN shop_order_delivery od on od.order_id = o.id
+        LEFT JOIN erp_warehouse w on w.id = o.warehouse_id
+        LEFT JOIN erp_warehouse_sub sub on sub.id = o.warehouse_sub_id
+        LEFT JOIN shop_member m on m.id = o.member_id
+        LEFT JOIN shop_distributor d1 on d1.id = o.distributor_id
+        LEFT JOIN shop_distributor d2 on d2.id = o.sec_distributor_id
+        LEFT JOIN shop_promoter pro on o.promoter_id = pro.id
+        LEFT JOIN shop_take_delivery_salespoint stds ON stds.id = o.salespoint_id
+        <where>
+            o.delete_status = 0
+            <if test="memberId != null">
+                and o.member_id = #{memberId}
+            </if>
+            <if test="settlementStatus != null">
+                and o.settlement_status = #{settlementStatus}
+            </if>
+            <if test="status != null">
+                and o.status = #{status}
+            </if>
+            <if test="sourceType != null">
+                and o.source_type = #{sourceType}
+            </if>
+            <if test="payType != null">
+                and o.pay_type = #{payType}
+            </if>
+            <if test="warehouseType != null">
+                and o.warehouse_type = #{warehouseType}
+            </if>
+            <if test="isAfterSaleServiceProcessing != null">
+                and o.is_after_sale_service_processing = #{isAfterSaleServiceProcessing}
+            </if>
+            <if test="orderSn != null and orderSn != ''">
+                and o.order_sn like concat('%', #{orderSn}, '%')
+            </if>
+            <if test="receiverName != null and receiverName != ''">
+                and o.receiver_name like concat('%', #{receiverName}, '%')
+            </if>
+            <if test="receiverPhone != null and receiverPhone != ''">
+                and o.receiver_phone like concat('%', #{receiverPhone}, '%')
+            </if>
+            <if test="memberUsername != null and memberUsername != ''">
+                and o.member_username like concat('%', #{memberUsername}, '%')
+            </if>
+            <if test="beginTime != null and endTime != null">
+                AND o.create_time <![CDATA[ >=]]> #{beginTime}
+                AND o.create_time <![CDATA[ <]]> #{endTime}
+            </if>
+            <if test="isBankCertificateUploaded == 0" >
+                AND o.remittance_order_no is null
+            </if>
+            <if test="isBankCertificateUploaded == 1">
+                AND o.remittance_order_no is not null
+            </if>
+            <if test="memberPhone != null and memberPhone != ''">
+                and m.phone like concat('%', #{memberPhone}, '%')
+            </if>
+            <if test="distributorId != null">
+                and o.distributor_id = #{distributorId}
+            </if>
+            <if test="franchiseeId != null">
+                and o.franchisee_id = #{franchiseeId}
+            </if>
+            <if test="promoterId != null">
+                and o.promoter_id = #{promoterId}
+            </if>
+        </where>
+        GROUP BY
+        o.id
+        ORDER BY
+        o.create_time DESC
+    </select>
+
+    <select id="getTotalCountBySearchValue" resultType="java.lang.Integer">
+        SELECT count(DISTINCT o.id)
+        FROM
+        shop_order o
+        LEFT JOIN shop_order_return_apply r ON r.order_id = o.id
+        <where>
+            <foreach collection="orderIds" item="orderId" separator="," open="o.id IN (" close=")">
+                #{orderId}
+            </foreach>
+        </where>
+    </select>
+
+    <select id="getTotalCountByUserAndStatusOverseas" resultType="java.lang.Integer">
+        SELECT count(DISTINCT o.id)
+        FROM
+        shop_order o
+        LEFT JOIN shop_order_return_apply r ON r.order_id = o.id and r.status != 3
+        LEFT JOIN shop_take_delivery_record t ON t.order_id = o.id
+        <where>
+            <if test="status != null">
+                <choose>
+                    <when test="status == 1">
+                        AND t.id is null
+                        AND o.status = 1
+                    </when>
+                    <when test="status == 2">
+                        AND t.id is not null
+                        AND o.status = 1
+                    </when>
+                    <otherwise>
+                        AND o.status = #{status}
+                    </otherwise>
+                </choose>
+            </if>
+            <if test="memberId != null">
+                AND o.member_id = #{memberId}
+            </if>
+            <if test="status != null and status == 5">
+                AND o.comment_status = 0
+            </if>
+        </where>
+    </select>
+
+    <select id="getTotalCountByUserAndStatus" resultType="java.lang.Integer">
+        SELECT count(DISTINCT o.id)
+        FROM
+        shop_order o
+        LEFT JOIN shop_order_return_apply r ON r.order_id = o.id and r.status != 3
+        <where>
+            <if test="status != null">
+                AND o.status = #{status}
+            </if>
+            <if test="memberId != null">
+                AND o.member_id = #{memberId}
+            </if>
+            <if test="status != null and status == 5">
+                AND o.comment_status = 0
+            </if>
+        </where>
+    </select>
+
+    <select id="getPayTypeReportList" resultType="com.ruoyi.shop.model.ShopPayTypeReportModel">
+        SELECT o.pay_type AS payType, SUM(o.pay_amount) - IFNULL(SUM(a.return_amount),0) AS totalAmount
+        FROM shop_order o
+        LEFT JOIN shop_order_return_apply a ON a.order_id = o.id AND a.status = 5
+        <where>
+            <if test="type == 'online'">
+                o.status IN(1,2,3,5)
+                AND o.source_type IN(0,1)
+            </if>
+            <if test="type == 'offline'">
+                o.status IN(1,2,3,5)
+                AND o.source_type = 2
+            </if>
+            <if test="model.timeLimitBeginTime != null and model.timeLimitEndTime != null">
+                AND o.create_time <![CDATA[ >=]]> #{model.timeLimitBeginTime}
+                AND o.create_time <![CDATA[ <]]> #{model.timeLimitEndTime}
+            </if>
+        </where>
+        GROUP BY o.pay_type
+    </select>
+
+    <select id="getPointSaleOrderProductList" resultType="com.ruoyi.shop.model.ex.ShopOrderProductExModel">
+        SELECT
+        o.order_sn as orderSn,
+        oi.product_name as productName,
+        oi.product_quantity as productQuantity,
+        oi.product_price as productPrice,
+        oi.product_sn as productSn,
+        o.source_type as sourceType,
+        o.channel_order_no as channelOrderNo,
+        o.`status` as status,
+        o.pay_type as payType,
+        ota.`status` as refundStatus,
+        o.settlement_status as settlementStatus,
+        od.delivery_status as deliveryStatus,
+        m.username as memberUsername,
+        m.phone as memberPhone,
+        o.receiver_name as receiverName,
+        o.receiver_phone as receiverPhone,
+        o.receiver_city as receiverCity,
+        o.receiver_province as receiverProvince,
+        o.receiver_region as receiverRegion,
+        o.receiver_detail_address as receiverDetailAddress,
+        o.note as note,
+        oi.product_quantity*oi.product_price as totalAmount,
+        oi.real_amount as realAmount,
+        oi.promotion_amount as promotionAmount,
+        o.coupon_amount as couponAmount,
+        o.integration_amount as integrationAmount,
+        o.freight_amount as freightAmount,
+        o.member_discount_amount as memberDiscountAmount,
+        oi.tax as tax,
+        o.pay_amount as payAmount,
+        ota.return_amount as returnAmount,
+        o.distributor_profit as distributorProfit,
+        convert(o.distributor_profit*(1-ota.return_amount/o.pay_amount),decimal(15,2)) as distributorActualProfit,
+        o.create_time as createTime,
+        o.payment_time as paymentTime,
+        o.delivery_time as deliveryTime,
+        o.comment_time as commentTime,
+        oi.activity_type as activityType
+        FROM shop_order_item oi
+        LEFT JOIN shop_order o on o.id= oi.order_id
+        LEFT JOIN shop_order_return_apply ota on ota.order_id = oi.order_id and ota.status = 5
+        LEFT JOIN shop_order_delivery od on od.order_id = oi.order_id
+        LEFT JOIN shop_member m on m.id = o.member_id
+        <where>
+            o.delete_status = 0
+            AND o.status IN(1,2,3,5)
+            <if test="model.sourceTypes != null">
+                AND o.source_type in
+                <foreach collection="model.sourceTypes" item="item" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="model.payTypes != null">
+                AND o.pay_type in
+                <foreach collection="model.payTypes" item="item" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="model.timeLimitBeginTime != null and model.timeLimitEndTime != null">
+                AND o.create_time <![CDATA[ >=]]> #{model.timeLimitBeginTime}
+                AND o.create_time <![CDATA[ <]]> #{model.timeLimitEndTime}
+            </if>
+            <if test="model.isPayAtTheStore != null">
+                AND o.is_pay_at_the_store = #{model.isPayAtTheStore}
+            </if>
+        </where>
+        ORDER BY
+        o.create_time DESC
+    </select>
+    <select id="getPointSalePayTypeReportList" resultType="com.ruoyi.shop.model.ShopPayTypeReportModel">
+        SELECT
+        o.pay_type AS payType,
+        SUM( o.pay_amount ) AS totalAmount,
+        SUM( o.mop_price ) AS mopPrice,
+        SUM( o.hkd_price ) AS hkdPrice
+        FROM
+        shop_order o
+        <where>
+            o.status IN(1,2,3,5)
+            <if test="model.sourceTypes != null">
+                AND o.source_type in
+                <foreach collection="model.sourceTypes" item="item" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="model.payTypes != null">
+                AND o.pay_type in
+                <foreach collection="model.payTypes" item="item" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="model.timeLimitBeginTime != null and model.timeLimitEndTime != null">
+                AND o.create_time <![CDATA[ >=]]> #{model.timeLimitBeginTime}
+                AND o.create_time <![CDATA[ <]]> #{model.timeLimitEndTime}
+            </if>
+            <if test="model.isPayAtTheStore != null">
+                AND o.is_pay_at_the_store = #{model.isPayAtTheStore}
+            </if>
+        </where>
+        GROUP BY o.pay_type
+    </select>
+    <select id="getProductSalesOrderDetailList" resultType="com.ruoyi.shop.model.ex.ShopCommoditySalesDetailExModel">
+        SELECT
+            o.order_sn AS orderSn,
+            o.warehouse_type AS warehouseType,
+            pc.name as productCategoryName,
+            oi.product_name as productName,
+            oi.product_attr AS productSku,
+            u.name AS unitName,
+            p.product_sn AS productSn,
+            oi.product_price AS productPrice,
+            wp.product_code AS productCode,
+            wp.in_price AS inPrice,
+            1 as productQuantity,
+            ei.unit_cost as averagePrice
+        FROM shop_order_warehouse_products owp
+        LEFT JOIN shop_order_item oi on owp.order_item_id = oi.id
+        LEFT JOIN shop_order o on o.id = oi.order_id
+        LEFT JOIN erp_warehouse_products wp ON owp.warehouse_products_id = wp.id
+        LEFT JOIN shop_product p ON p.id = oi.product_id
+        LEFT JOIN shop_product_category pc ON pc.id = p.product_category_id
+        LEFT JOIN erp_unit u ON oi.erp_unit_id = u.id
+        LEFT JOIN erp_inventory ei ON ei.product_id = oi.product_id AND IFNULL(ei.sku_stock_id,'') = IFNULL(oi.product_sku_id,'') AND ei.warehouse_id = wp.warehouse_id
+
+        <where>
+            o.status IN(1,2,3,5)
+            AND owp.is_refund = 0
+            <if test="model.timeLimitBeginTime != null and model.timeLimitEndTime != null">
+                AND o.create_time <![CDATA[ >=]]> #{model.timeLimitBeginTime}
+                AND o.create_time <![CDATA[ <]]> #{model.timeLimitEndTime}
+            </if>
+        </where>
+        order by o.create_time
+    </select>
+
+    <update id="updateIsPushWarehouse">
+        update shop_order w
+        set is_push_warehouse=#{isPushWarehouse}
+        where id=#{id}
+    </update>
+
+    <select id="getOfflineOrCashOrderList" resultType="com.ruoyi.shop.model.ex.ShopOrderProductExModel">
+        SELECT
+        o.order_sn as orderSn,
+        oi.product_id as productId,
+        oi.product_name as productName,
+        oi.product_quantity as productQuantity,
+        oi.product_price as productPrice,
+        oi.product_sn as productSn,
+        o.source_type as sourceType,
+        o.channel_order_no as channelOrderNo,
+        o.`status` as status,
+        o.pay_type as payType,
+        ota.`status` as refundStatus,
+        o.settlement_status as settlementStatus,
+        od.delivery_status as deliveryStatus,
+        m.username as memberUsername,
+        m.phone as memberPhone,
+        o.receiver_name as receiverName,
+        o.receiver_phone as receiverPhone,
+        o.receiver_city as receiverCity,
+        o.receiver_province as receiverProvince,
+        o.receiver_region as receiverRegion,
+        o.receiver_detail_address as receiverDetailAddress,
+        o.note as note,
+        oi.product_quantity*oi.product_price as totalAmount,
+        oi.real_amount as realAmount,
+        oi.promotion_amount as promotionAmount,
+        o.coupon_amount as couponAmount,
+        o.integration_amount as integrationAmount,
+        o.freight_amount as freightAmount,
+        o.member_discount_amount as memberDiscountAmount,
+        oi.tax as tax,
+        o.pay_amount as payAmount,
+        ota.return_amount as returnAmount,
+        o.distributor_profit as distributorProfit,
+        convert(o.distributor_profit*(1-ota.return_amount/o.pay_amount),decimal(15,2)) as distributorActualProfit,
+        o.create_time as createTime,
+        o.payment_time as paymentTime,
+        o.delivery_time as deliveryTime,
+        o.comment_time as commentTime,
+        oi.activity_type as activityType,
+        o.salespoint_id as salespointId,
+        o.warehouse_sub_id as warehouseSubId
+        FROM shop_order_item oi
+        LEFT JOIN shop_order o on o.id= oi.order_id
+        LEFT JOIN shop_order_return_apply ota on ota.order_id = oi.order_id and ota.status = 5
+        LEFT JOIN shop_order_delivery od on od.order_id = oi.order_id
+        LEFT JOIN shop_member m on m.id = o.member_id
+        <where>
+            o.delete_status = 0
+            AND o.status IN(1,2,3,5)
+            <if test="model.sourceTypes != null">
+                AND o.source_type in
+                <foreach collection="model.sourceTypes" item="item" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="model.payTypes != null">
+                AND o.pay_type in
+                <foreach collection="model.payTypes" item="item" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="model.timeLimitBeginTime != null and model.timeLimitEndTime != null">
+                AND o.daily_settlement_time <![CDATA[ >]]> #{model.timeLimitBeginTime}
+                AND o.daily_settlement_time <![CDATA[ <=]]> #{model.timeLimitEndTime}
+            </if>
+            <if test="model.isPayAtTheStore != null">
+                AND o.is_pay_at_the_store = #{model.isPayAtTheStore}
+            </if>
+        </where>
+        ORDER BY
+        o.create_time DESC
+    </select>
+    <select id="getOfflineOrCashOrderPayTypeList" resultType="com.ruoyi.shop.model.ShopPayTypeReportModel">
+        SELECT
+        o.pay_type AS payType, o.salespoint_id as salespointId,
+        SUM( o.pay_amount ) AS totalAmount,
+        SUM( o.mop_price ) AS mopPrice,
+        SUM( o.hkd_price ) AS hkdPrice
+        FROM
+        shop_order o
+        <where>
+            o.status IN(1,2,3,5)
+            <if test="model.sourceTypes != null">
+                AND o.source_type in
+                <foreach collection="model.sourceTypes" item="item" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="model.payTypes != null">
+                AND o.pay_type in
+                <foreach collection="model.payTypes" item="item" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="model.timeLimitBeginTime != null and model.timeLimitEndTime != null">
+                AND o.daily_settlement_time <![CDATA[ >]]> #{model.timeLimitBeginTime}
+                AND o.daily_settlement_time <![CDATA[ <=]]> #{model.timeLimitEndTime}
+            </if>
+            <if test="model.isPayAtTheStore != null">
+                AND o.is_pay_at_the_store = #{model.isPayAtTheStore}
+            </if>
+        </where>
+        GROUP BY o.pay_type, o.salespoint_id
+    </select>
+
+    <select id="getDetailByIdAndWarehouseSubId" resultMap="orderDetailResultMap">
+        SELECT
+        o.*,
+        oi.id item_id,
+        oi.product_id item_product_id,
+        oi.product_sn item_product_sn,
+        oi.product_pic item_product_pic,
+        oi.product_name item_product_name,
+        oi.product_brand item_product_brand,
+        oi.product_price item_product_price,
+        oi.product_quantity item_product_quantity,
+        oi.product_attr item_product_attr,
+        oi.product_warehouse_id item_product_warehouse_id,
+        oi.erp_unit_id item_erp_unit_id,
+        oi.product_sku_id item_product_sku_id,
+        oi.unit_cost item_unit_cost,
+        oi.lock_quantity item_lock_qty,
+        oi.stock_quantity item_stock_quantity,
+        oi.deliveryProductQuantity item_deliveryProductQuantity,
+        oi.to_out_qty item_to_out_qty,
+        oi.out_qty item_out_qty,
+        oi.distributor_profit item_distributor_profit,
+        oi.second_distributor_profit item_second_distributor_profit,
+        prp.product_count item_refundCount,
+        prp.id item_shopPortionReturnProductId,
+        oh.id history_id,
+        oh.operate_man history_operate_man,
+        oh.create_time history_create_time,
+        oh.order_status history_order_status,
+        oh.note history_note,
+        d.NAME AS distributor_name,
+        sd.`name` AS sec_distributor_name,
+        w.NAME AS warehouseName,
+        tr.id AS take_id,
+        tr.order_sn AS take_order_sn,
+        tr.pick_up_point AS take_pick_up_point,
+        tr.`status` AS take_status,
+        tr.create_time AS take_create_time,
+        tr.pick_up_sn AS take_pick_up_sn,
+        r.id AS refund_id,
+        r.order_sn AS refund_order_sn,
+        r.`status` AS refund_status,
+        r.create_time AS refund_create_time,
+        r.handle_time AS refund_handle_time,
+        r.return_amount AS refund_return_amount,
+        od.create_time AS shipping_create_time,
+        od.waybill_number AS shipping_waybill_number,
+        od.delivery_status AS shipping_delivery_status,
+        od.id AS shipping_id,
+        sub.NAME AS warehouse_sub_name
+        FROM
+        shop_order o
+        LEFT JOIN (
+        SELECT
+        a.*,
+        b.lock_quantity,
+        b.stock_quantity,
+        c.product_quantity deliveryProductQuantity,
+        c.to_out_qty,
+        c.out_qty
+        FROM
+        shop_order_item a
+        LEFT JOIN (
+        SELECT
+        order_id,
+        product_id,
+        product_sku_id,
+        SUM( to_out_qty ) to_out_qty,
+        SUM( product_quantity ) product_quantity,
+        SUM( out_qty ) out_qty
+        FROM
+        shop_order_delivery_item
+        GROUP BY
+        order_id,
+        product_id,
+        product_sku_id
+        ) c ON a.order_id = c.order_id
+        AND a.product_id = c.product_id
+        AND ifnull( a.product_sku_id, '' ) = ifnull( c.product_sku_id, '' )
+        LEFT JOIN erp_sub_inventory b ON a.warehouse_id = b.warehouse_id
+        <if test="warehouseSubId!=null">
+            AND b.warehouse_sub_id = #{warehouseSubId}
+        </if>
+        AND a.product_id = b.product_id
+        AND ifnull( a.product_sku_id, '' ) = ifnull( b.sku_stock_id, '' )
+        ) oi ON o.id = oi.order_id
+        LEFT JOIN shop_portion_return_product prp ON oi.id = prp.shop_item_id
+        LEFT JOIN shop_order_operate_history oh ON o.id = oh.order_id
+        LEFT JOIN shop_distributor d ON d.id = o.distributor_id
+        LEFT JOIN shop_distributor sd ON sd.id = o.sec_distributor_id
+        LEFT JOIN erp_warehouse w ON w.id = o.warehouse_id
+        LEFT JOIN erp_warehouse_sub sub ON sub.id = o.warehouse_sub_id
+        LEFT JOIN shop_take_delivery_record tr ON tr.order_id = o.id
+        LEFT JOIN shop_order_return_apply r ON r.order_id = o.id
+        LEFT JOIN shop_order_delivery od ON od.order_id = o.id
+        WHERE
+        o.id = #{id}
+        GROUP BY
+        oi.product_id,
+        oi.product_sku_id
+        ORDER BY
+        oi.id ASC,
+        oh.create_time DESC
+    </select>
+    <select id="getOrderAmountTotal" resultType="java.util.Map">
+        select
+            IFNULL(sum(pay_amount), 0)- IFNULL(sum(sor.return_amount), 0) as todayAmount
+        from
+            shop_order so
+                left join
+            shop_order_return_apply sor
+            on so.id = sor.order_id
+        <where>
+            so.delete_status = 0
+        <if test="beginTime!=null and beginTime!=''">
+            and so.create_time <![CDATA[ >= ]]> #{beginTime}
+        </if>
+            <if test="endTime!=null and endTime!=''">
+                and so.create_time <![CDATA[ <= ]]> #{endTime}
+            </if>
+        and so.status in
+        <foreach collection="statusList" separator="," open="(" close=")" item="item">
+            #{item}
+        </foreach>
+        </where>
+    </select>
+    <select id="SelectOrderByLock" resultType="com.ruoyi.shop.domain.ShopOrder">
+        select * from shop_order where id=#{id} FOR UPDATE
+    </select>
+</mapper>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopOrderWarehouseProductsMapper">
+
+    <resultMap type="ShopOrderWarehouseProducts" id="ShopOrderWarehouseProductsResult">
+        <result property="id"    column="id"    />
+        <result property="orderId"    column="order_id"    />
+        <result property="warehouseProductsId"    column="warehouse_products_id"    />
+        <result property="orderItemId"    column="order_item_id"    />
+        <result property="isRefund"    column="is_refund"    />
+    </resultMap>
+
+    <update id="saveOrderWarehouseProducts">
+        INSERT INTO shop_order_warehouse_products
+        (order_id,warehouse_products_id,order_item_id,is_refund)
+        VALUES (#{orderId},#{warehouseProductsId},#{orderItemId},0)
+    </update>
+
+    <select id="getListByOrderItemIdAndStatus" resultMap="ShopOrderWarehouseProductsResult">
+        SELECT owp.*
+        FROM shop_order_warehouse_products owp,erp_warehouse_products ewp
+        WHERE owp.warehouse_products_id = ewp.id
+        AND owp.is_refund != 1
+        AND owp.order_item_id = #{orderItemId}
+        AND ewp.status = #{status}
+    </select>
+
+    <select id="getListAndRfidByOrderItemId" resultMap="ShopOrderWarehouseProductsResult">
+        SELECT owp.*,ewp.rfid
+        FROM shop_order_warehouse_products owp left join erp_warehouse_products ewp on owp.warehouse_products_id = ewp.id
+        WHERE owp.order_item_id = #{orderItemId} and ewp.status=3 and owp.is_refund != 1
+    </select>
+    <select id="getListByOrderItemIdWithNoRefundTwo" resultMap="ShopOrderWarehouseProductsResult">
+        SELECT owp.*,ewp.rfid
+        FROM shop_order_warehouse_products owp left join erp_warehouse_products ewp on owp.warehouse_products_id = ewp.id
+        WHERE owp.order_item_id = #{orderItemId}  and owp.is_refund = 0
+    </select>
+
+    <select id="getOrderRfidListByOrderItemId" resultMap="ShopOrderWarehouseProductsResult">
+        SELECT owp.*,ewp.rfid
+        FROM shop_order_warehouse_products owp left join erp_warehouse_products ewp on owp.warehouse_products_id = ewp.id
+        WHERE owp.order_item_id = #{orderItemId}
+    </select>
+</mapper>

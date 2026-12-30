@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopTakeDeliveryRecordMapper">
+
+    <resultMap type="com.ruoyi.model.domain.ErpTakeDeliveryRecord" id="ShopTakeDeliveryRecordResult">
+        <result property="id" column="id"/>
+        <result property="orderId" column="order_id"/>
+        <result property="orderSn" column="order_sn"/>
+        <result property="totalCount" column="total_count"/>
+        <result property="totalAmount" column="total_amount"/>
+        <result property="memberId" column="member_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="operatorId" column="operator_id"/>
+        <result property="idType" column="id_type"/>
+        <result property="idNumber" column="id_number"/>
+        <result property="idName" column="id_name"/>
+        <result property="status" column="status"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="posId" column="pos_id"/>
+        <result property="pickUpPhone" column="pick_up_phone"/>
+        <result property="pickUpAreaCode" column="pick_up_area_code"/>
+        <result property="pickUpPoint" column="pick_up_point"/>
+        <result property="pickUpSn" column="pick_up_sn"/>
+        <result property="qrcodeTime" column="qrcode_time"/>
+        <result property="stockOutStatus" column="stock_out_status"/>
+        <result property="pickUpSalesPointId" column="pick_up_sales_point_id"/>
+    </resultMap>
+    <select id="getList" resultType="com.ruoyi.model.domain.ErpTakeDeliveryRecord">
+        SELECT record.*
+        FROM shop_take_delivery_record record
+        <where>
+            <if test="starTime != null and starTime != ''">
+                AND record.update_time &gt;= #{starTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND record.update_time &lt;= #{endTime}
+            </if>
+            <if test="salePointId != null ">
+                AND record.pick_up_sales_point_id = #{salePointId}
+            </if>
+            AND record.status = 1
+        </where>
+        ORDER BY record.create_time DESC
+        LIMIT #{currentPage},#{pageSize}
+    </select>
+    <select id="getRecordList" resultType="com.ruoyi.model.ErpTakeDeliveryRecordModel">
+        SELECT
+        record.*,
+        m.username as memberName,
+        o.status as orderStatus,
+        o.take_area as point
+        FROM
+        shop_take_delivery_record record
+        LEFT JOIN shop_member m ON m.id = record.member_id
+        LEFT JOIN shop_order o ON o.id = record.order_id
+        <where>
+            1 = 1
+            <if test="record.queryId != null and record.queryId !=''">
+                AND record.id LIKE concat('%', #{record.queryId}, '%')
+            </if>
+            <if test="record.orderSn != null and record.orderSn !=''">
+                AND record.order_sn LIKE concat('%', #{record.orderSn}, '%')
+            </if>
+            <if test="record.pickUpSn != null and record.pickUpSn !=''">
+                AND record.pick_up_sn LIKE concat('%', #{record.pickUpSn}, '%')
+            </if>
+            <if test="record.orderStatus != null">
+                AND o.status = #{record.orderStatus}
+            </if>
+            <if test="record.status != null">
+                AND record.status = #{record.status}
+            </if>
+            <if test="record.beginTime != null">
+                AND record.expect_delivery_time <![CDATA[ >=]]> #{record.beginTime}
+                AND record.expect_delivery_time <![CDATA[ <]]> #{record.endTime}
+            </if>
+            <if test="record.warehouseId != null">
+                AND record.warehouse_id = #{record.warehouseId}
+            </if>
+            <if test="record.stockOutStatus != null">
+                AND ifnull(record.stock_out_status,0) = #{record.stockOutStatus}
+            </if>
+            <if test="record.stockOutStatusList != null ">
+                AND record.stock_out_status in
+                <foreach collection="record.stockOutStatusList" item="index" open="(" close=")" separator=",">
+                    #{index}
+                </foreach>
+            </if>
+        </where>
+        ORDER BY record.create_time DESC
+    </select>
+    <select id="getRecordsList" resultType="com.ruoyi.model.domain.ErpTakeDeliveryRecord">
+        SELECT
+        record.*,
+        m.username as memberName,
+        o.status as orderStatus,
+        o.take_area as point
+        FROM
+        shop_take_delivery_record record
+        LEFT JOIN shop_member m ON m.id = record.member_id
+        LEFT JOIN shop_order o ON o.id = record.order_id
+        <where>
+            1 = 1
+            <if test="record.queryId != null and record.queryId !=''">
+                AND record.id LIKE concat('%', #{record.queryId}, '%')
+            </if>
+            <if test="record.orderSn != null and record.orderSn !=''">
+                AND record.order_sn LIKE concat('%', #{record.orderSn}, '%')
+            </if>
+            <if test="record.pickUpSn != null and record.pickUpSn !=''">
+                AND record.pick_up_sn LIKE concat('%', #{record.pickUpSn}, '%')
+            </if>
+            <if test="record.orderStatus != null">
+                AND o.status = #{record.orderStatus}
+            </if>
+            <if test="record.status != null">
+                AND record.status = #{record.status}
+            </if>
+            <if test="record.beginTime != null">
+                AND record.create_time <![CDATA[ >=]]> #{record.beginTime}
+                AND record.create_time <![CDATA[ <]]> #{record.endTime}
+            </if>
+            <if test="record.warehouseId != null">
+                AND record.warehouse_id = #{record.warehouseId}
+            </if>
+            <if test="record.stockOutStatus != null">
+                AND record.stock_out_status = #{record.stockOutStatus}
+            </if>
+        </where>
+        ORDER BY record.create_time DESC
+    </select>
+    <select id="getBean" resultType="com.ruoyi.model.domain.ErpTakeDeliveryRecord">
+        SELECT record.*,
+               m.username  as memberName,
+               o.status    as orderStatus,
+               o.take_area as point,
+               o.pay_type  AS payType
+        FROM shop_take_delivery_record record
+                 LEFT JOIN shop_member m ON m.id = record.member_id
+                 LEFT JOIN shop_order o ON o.id = record.order_id
+        WHERE record.id = #{id}
+    </select>
+    <select id="getTotalCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM shop_take_delivery_record record
+        <where>
+            <if test="starTime != null and starTime != ''">
+                AND record.update_time &gt;= #{starTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND record.update_time &lt;= #{endTime}
+            </if>
+            <if test="salePointId != null ">
+                AND record.pick_up_sales_point_id = #{salePointId}
+            </if>
+            AND record.status = 1
+        </where>
+    </select>
+    <select id="getListByOrderId" resultMap="ShopTakeDeliveryRecordResult">
+        select *
+        from shop_take_delivery_record
+        where order_id = #{orderId}
+    </select>
+
+</mapper>

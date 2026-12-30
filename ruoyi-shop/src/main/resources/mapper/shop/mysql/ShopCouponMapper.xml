@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopCouponMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopCoupon" id="ShopCouponResult">
+        <result property="id" column="id"/>
+        <result property="type" column="type"/>
+        <result property="gainType" column="gain_type"/>
+        <result property="name" column="name"/>
+        <result property="platform" column="platform"/>
+        <result property="count" column="count"/>
+        <result property="amount" column="amount"/>
+        <result property="perLimit" column="per_limit"/>
+        <result property="minPoint" column="min_point"/>
+        <result property="startTime" column="start_time"/>
+        <result property="endTime" column="end_time"/>
+        <result property="discountType" column="discount_type"/>
+        <result property="useType" column="use_type"/>
+        <result property="note" column="note"/>
+        <result property="publishCount" column="publish_count"/>
+        <result property="useCount" column="use_count"/>
+        <result property="receiveCount" column="receive_count"/>
+        <result property="enableTime" column="enable_time"/>
+        <result property="code" column="code"/>
+        <result property="memberLevel" column="member_level"/>
+    </resultMap>
+
+    <resultMap id="ShopCouponModel" type="com.ruoyi.shop.model.ShopCouponModel" extends="ShopCouponResult">
+        <collection property="shopCouponProductRelationList" columnPrefix="product_" resultMap="com.ruoyi.shop.mapper.ShopCouponProductRelationMapper.ShopCouponProductRelationResult">
+        </collection>
+        <collection property="shopCouponProductCategoryRelationList" columnPrefix="category_" resultMap="com.ruoyi.shop.mapper.ShopCouponProductCategoryRelationMapper.ShopCouponProductCategoryRelationResult">
+        </collection>
+    </resultMap>
+
+    <select id="getListByMember" resultType="com.ruoyi.shop.model.ShopCouponAndHistoryModel">
+        SELECT h.id as id,
+        h.use_status as useStatus,
+        c.type as type,
+        c.amount as amount,
+        c.min_point as minPoint,
+        c.`name` as name,
+        c.note as note,
+        c.start_time as startTime,
+        c.end_time as endTime
+        FROM shop_coupon_history h
+        LEFT JOIN shop_coupon c on c.id = h.coupon_id
+        <where>
+            <if test="memberId != null">
+                AND h.member_id = #{memberId}
+            </if>
+            <if test="useStatus != null">
+                AND h.use_status = #{useStatus}
+            </if>
+        </where>
+        ORDER BY h.create_time ASC
+        limit #{pageSize}
+        OFFSET #{currentPage}
+    </select>
+
+    <select id="getShopCouponAndHistoryModel" resultType="com.ruoyi.shop.model.ShopCouponAndHistoryModel">
+        SELECT h.id as id,
+        h.use_status as useStatus,
+        c.type as type,
+        c.amount as amount,
+        c.min_point as minPoint,
+        c.`name` as name,
+        c.note as note,
+        c.start_time as startTime,
+        c.end_time as endTime
+        FROM shop_coupon_history h
+        LEFT JOIN shop_coupon c on c.id = h.coupon_id
+        WHERE h.id = #{id}
+    </select>
+
+    <select id="getCouponListCommon" resultMap="ShopCouponModel">
+        SELECT c.*
+        FROM shop_coupon c
+        WHERE
+        now() &lt; DATE_ADD(c.end_time,INTERVAL 1 DAY)
+        AND c.status = 1
+        AND c.audit_status = 1
+        AND c.count > 0
+        AND now() &gt;= c.start_time
+        AND c.gain_type = #{gainType}
+        AND c.platform in (0,#{platform})
+        AND c.use_type = #{useType}
+    </select>
+
+    <select id="getCouponListByCategory" resultMap="ShopCouponModel">
+        SELECT c.*,cc.product_category_name as productCategoryName
+        FROM shop_coupon c
+        LEFT JOIN shop_coupon_product_category_relation cc ON cc.coupon_id = c.id
+        WHERE
+        now() &lt; DATE_ADD(c.end_time,INTERVAL 1 DAY)
+        AND c.status = 1
+        AND c.audit_status = 1
+        AND c.count > 0
+        AND now() &gt;= c.start_time
+        AND c.gain_type = #{gainType}
+        AND c.platform in (0,#{platform})
+        AND c.use_type = #{useType}
+        AND cc.product_category_id = #{categoryId}
+    </select>
+
+    <select id="getCouponListByProduct" resultMap="ShopCouponModel">
+        SELECT c.*,cc.product_name as productName
+        FROM shop_coupon c
+        LEFT JOIN shop_coupon_product_relation cc ON cc.coupon_id = c.id
+        WHERE
+        now() &lt; DATE_ADD(c.end_time,INTERVAL 1 DAY)
+        AND c.status = 1
+        AND c.audit_status = 1
+        AND c.count > 0
+        AND now() &gt;= c.start_time
+        AND c.gain_type = #{gainType}
+        AND c.platform in (0,#{platform})
+        AND c.use_type = #{useType}
+        AND cc.product_id = #{productId}
+    </select>
+
+    <select id="getCouponListByBrand" resultMap="ShopCouponModel">
+        SELECT c.*
+        FROM shop_coupon c
+        LEFT JOIN shop_coupon_brand_relation cc ON cc.coupon_id = c.id
+        WHERE
+        now() &lt; DATE_ADD(c.end_time,INTERVAL 1 DAY)
+        AND c.status = 1
+        AND c.audit_status = 1
+        AND c.count > 0
+        AND now() &gt;= c.start_time
+        AND c.gain_type = #{gainType}
+        AND c.platform in (0,#{platform})
+        AND c.use_type = #{useType}
+        AND cc.brand_id = #{brandId}
+    </select>
+
+</mapper>

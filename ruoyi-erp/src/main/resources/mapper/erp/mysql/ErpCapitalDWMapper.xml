@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpCapitalDWMapper">
+
+    <resultMap type="ErpCapitalDW" id="ErpCapitalDWResult">
+        <result property="id" column="id"/>
+        <result property="settleDay" column="settle_day"/>
+        <result property="adjustType" column="adjust_type"/>
+        <result property="accountId" column="account_id"/>
+        <result property="currency" column="currency"/>
+        <result property="amount" column="amount"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="creator" column="creator"/>
+        <result property="createTime" column="create_time"/>
+        <result property="approver" column="approver"/>
+        <result property="approveTime" column="approve_time"/>
+        <result property="rejectReason" column="reject_reason"/>
+        <result property="transferCertificate" column="transfer_certificate"/>
+        <result property="exchangeRateHkd" column="exchange_rate_hkd"/>
+        <result property="amountHkd" column="amount_hkd"/>
+    </resultMap>
+    <select id="getDetails" resultType="com.ruoyi.model.ErpCapitalDWModel">
+        select a.*,
+               b.account_name,
+               b.account_id  account_no,
+               b.balance ,
+               c.name bank_name,
+               su1.user_name  creator_name,
+               su2.user_name  approve_name,
+               su3.user_name  auditor_name,
+               su4.user_name executor_name
+        from erp_capital_dw a
+                 left join erp_capital_pool b on
+            a.account_id = b.id
+                 left join tx_bank_info c on
+            b.bank_id = c.id
+                 left join sys_user su1 on su1.id = a.creator
+                 left join sys_user su2 on su2.id = a.approver
+                 left join sys_user su3 on su3.id = a.auditor
+                 left join sys_user su4 on su4.id = a.executor
+        where a.id = #{id}
+    </select>
+    <select id="getListByQuery" resultType="com.ruoyi.model.ErpCapitalDWModel">
+        select
+        a.* ,
+        b.account_name ,
+        b.account_id  account_no,
+        c.name bank_name ,
+        su1.user_name  creator_name
+        from
+        erp_capital_dw a
+        left join erp_capital_pool b on
+        a.account_id  = b.id
+        left join tx_bank_info c on
+        b.bank_id = c.id
+        left join sys_user su1 on su1.id = a.creator
+        <where>
+            1 = 1
+            <if test=" id!=null ">
+                AND a.id = #{id}
+            </if>
+            <if test=" adjustType!=null ">
+                AND a.adjust_type = #{adjustType}
+            </if>
+            <if test=" accountId!=null ">
+                AND a.account_id = #{accountId}
+            </if>
+
+            <if test=" bankId !=null ">
+                AND c.id = #{bankId}
+            </if>
+
+            <if test=" sourceOrderId !=null and sourceOrderId !=''">
+                AND a.source_order_id = #{sourceOrderId}
+            </if>
+
+            <if test=" currency !=null and currency != '' ">
+                AND a.currency = #{currency}
+            </if>
+            <if test=" status !=null ">
+                AND a.status = #{status}
+            </if>
+            <if test=" createTimeBegin!=null and createTimeEnd != null">
+                AND a.create_time between
+                date_format(#{createTimeBegin}, '%Y-%m-%d 00:00:00' ) and date_format(#{createTimeEnd}, '%Y-%m-%d
+                23:59:59' )
+            </if>
+        </where>
+        order by a.create_time desc
+    </select>
+    <select id="getListOutlay" resultType="com.ruoyi.model.ErpCapitalOutlayModel">
+        select
+        a.* ,
+        b.account_name ,
+        b.account_id  account_no,
+        c.name bank_name ,
+        su1.user_name  creator_name
+        from
+        erp_capital_dw a
+        left join erp_capital_pool b on
+        a.account_id  = b.id
+        left join tx_bank_info c on
+        b.bank_id = c.id
+        left join sys_user su1 on su1.id = a.creator
+        <where>
+            1 = 1
+            <if test=" id!=null ">
+                AND a.id = #{id}
+            </if>
+            <if test=" adjustType!=null ">
+                AND a.adjust_type = #{adjustType}
+            </if>
+            <if test=" accountId!=null ">
+                AND a.account_id = #{accountId}
+            </if>
+
+            <if test=" bankId !=null ">
+                AND c.id = #{bankId}
+            </if>
+
+            <if test=" currency !=null and currency != '' ">
+                AND a.currency = #{currency}
+            </if>
+            <if test=" status !=null ">
+                AND a.status = #{status}
+            </if>
+            <if test=" createTimeBegin!=null and createTimeEnd != null">
+                AND a.create_time between
+                date_format(#{createTimeBegin}, '%Y-%m-%d 00:00:00' ) and date_format(#{createTimeEnd}, '%Y-%m-%d
+                23:59:59' )
+            </if>
+
+        </where>
+        order by a.create_time desc
+    </select>
+
+
+</mapper>

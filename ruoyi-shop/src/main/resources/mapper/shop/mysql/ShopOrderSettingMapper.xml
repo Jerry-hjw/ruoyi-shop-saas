@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopOrderSettingMapper">
+    
+    <resultMap type="com.ruoyi.shop.domain.ShopOrderSetting" id="ShopOrderSettingResult">
+        <result property="id"    column="id"    />
+        <result property="configName"    column="config_name"    />
+        <result property="configKey"    column="config_key"    />
+        <result property="configValue"    column="config_value"    />
+        <result property="configType"    column="config_type"    />
+    </resultMap>
+
+
+    <select id="getAdList" resultMap="ShopOrderSettingResult">
+        SELECT
+        id,
+        config_name,
+        config_key,
+        config_value,
+        config_type
+        FROM
+        `sys_config`
+        WHERE
+        `sys_config_type_id` = 247
+    </select>
+
+    <update id="updateByPrimaryKeySelective" parameterType="java.lang.String">
+        update sys_config
+        <set>
+            <if test="configValue != null">
+                config_value = ${configValue},
+            </if>
+        </set>
+        where `sys_config_type_id` = 247 and config_key = ${configKey}
+    </update>
+
+</mapper>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopProductAttributeMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopProductAttribute" id="ShopProductAttributeResult">
+        <result property="id"    column="id"    />
+        <result property="productAttributeCategoryId"    column="product_attribute_category_id"    />
+        <result property="name"    column="name"    />
+        <result property="selectType"    column="select_type"    />
+        <result property="inputType"    column="input_type"    />
+        <result property="inputList"    column="input_list"    />
+        <result property="sort"    column="sort"    />
+        <result property="filterType"    column="filter_type"    />
+        <result property="searchType"    column="search_type"    />
+        <result property="relatedStatus"    column="related_status"    />
+        <result property="handAddStatus"    column="hand_add_status"    />
+        <result property="type"    column="type"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+    <resultMap type="com.ruoyi.shop.model.ShopProductAttributeModel" id="ShopProductAttributeResultModel">
+        <result property="id"    column="id"    />
+        <result property="productAttributeCategoryId"    column="product_attribute_category_id" />
+        <result property="attributeTypeName"    column="attribute_type_name"    />
+        <result property="name"    column="name"    />
+        <result property="selectType"    column="select_type"    />
+        <result property="inputType"    column="input_type"    />
+        <result property="inputList"    column="input_list"    />
+        <result property="sort"    column="sort"    />
+        <result property="filterType"    column="filter_type"    />
+        <result property="searchType"    column="search_type"    />
+        <result property="relatedStatus"    column="related_status"    />
+        <result property="handAddStatus"    column="hand_add_status"    />
+        <result property="type"    column="type"    />
+    </resultMap>
+    <select id="getList"  resultMap="ShopProductAttributeResultModel">
+        SELECT
+        a.ID,
+        t.NAME AS attribute_type_name,
+        a.NAME,
+        a.SELECT_TYPE,
+        a.INPUT_TYPE,
+        a.INPUT_LIST,
+        a.SORT,
+        a.SEARCH_TYPE,
+        a.FILTER_TYPE,
+        a.RELATED_STATUS,
+        a.HAND_ADD_STATUS,
+        a.TYPE
+        FROM
+        SHOP_PRODUCT_ATTRIBUTE a
+        LEFT JOIN SHOP_PRODUCT_ATTRIBUTETYPE t ON a.product_attribute_category_id = t.id
+        <where>
+            <if test="shopProductAttributeModel.id != null">
+                a.id = #{shopProductAttributeModel.id}
+            </if>
+            <if test="shopProductAttributeModel.productAttributeCategoryId != null">
+                t.id = #{shopProductAttributeModel.productAttributeCategoryId}
+            </if>
+            <if test="shopProductAttributeModel.attributeTypeName != null and hopProductAttributeModel.attributeTypeName!=''">
+                AND t.name LIKE CONCAT(CONCAT('%',#{shopProductAttributeModel.attributeTypeName}),'%')
+            </if>
+            <if test="shopProductAttributeModel.filterType !=null and hopProductAttributeModel.filterType !=''">
+                AND a.filter_type = #{shopProductAttributeModel.filterType}
+            </if>
+            <if test="shopProductAttributeModel.searchType !=null and shopProductAttributeModel.searchType !=''">
+                AND a.search_type = #{shopProductAttributeModel.searchType}
+            </if>
+            <if test="shopProductAttributeModel.type !=null and shopProductAttributeModel.type !=''">
+                AND a.type = #{shopProductAttributeModel.type}
+            </if>
+        </where>
+    </select>
+
+</mapper>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.tx.mapper.TxMccMapper">
+    
+    <resultMap type="TxMcc" id="TxMccResult">
+        <result property="id"    column="id"    />
+        <result property="mccCode"    column="mcc_code"    />
+        <result property="mccName"    column="mcc_name"    />
+        <result property="mccNameEn"    column="mcc_name_en"    />
+        <result property="mccType"    column="mcc_type"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+    <sql id="selectMccVo">
+        select
+        m.id,
+        m.mcc_code,
+        m.mcc_name,
+        m.mcc_name_en,
+        m.mcc_type,
+        m.create_time
+        from tx_mcc m
+    </sql>
+    <select id="selectMccList" parameterType="TxMcc" resultMap="TxMccResult">
+        <include refid="selectMccVo"/>
+        where 1=1
+        <if test="mccCode != null and mccCode != ''">
+            AND m.mcc_code = #{mccCode}
+        </if>
+        <if test="mccName != null and mccName != ''">
+            AND m.mcc_name LIKE concat('%', #{mccName}, '%')
+        </if>
+        <if test="mccNameEn != null and mccNameEn != ''">
+            AND m.mcc_name_en LIKE concat('%', #{mccNameEn}, '%')
+        </if>
+        <if test="mccType != null and mccType != ''">
+            AND m.mcc_type = #{mccType}
+        </if>
+    </select>
+
+
+</mapper>

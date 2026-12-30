@@ -1,0 +1,486 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpInventoryMapper">
+
+    <resultMap type="com.ruoyi.model.domain.ErpInventory" id="ErpInventoryResult">
+        <result property="id" column="id"/>
+        <result property="warehouseId" column="warehouse_id"/>
+        <result property="productId" column="product_id"/>
+        <result property="skuStockId" column="sku_stock_id"/>
+        <result property="stockQuantity" column="stock_quantity"/>
+        <result property="lockQuantity" column="lock_quantity"/>
+        <result property="lastCheckQuantity" column="last_check_quantity"/>
+        <result property="unitId" column="unit_id"/>
+        <result property="unitCost" column="unit_cost"/>
+        <result property="productType" column="product_type"/>
+        <result property="lastCheckLockQuantity" column="last_check_lock_quantity"/>
+        <result property="constituteQuantity" column="constitute_quantity"/>
+        <result property="lastCheckConstituteQuantity" column="last_check_constitute_quantity"/>
+        <result property="salesInventory" column="sales_inventory"/>
+        <result property="purchaseQuantity" column="purchase_quantity"/>
+        <result property="deliveryQuantity" column="delivery_quantity"/>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.model.ErpInventoryModel" id="ErpInventoryByPageResult" extends="ErpInventoryResult">
+        <result property="warehouseName" column="warehouseName"/>
+        <result property="productName" column="productName"/>
+        <result property="productSku" column="productSku"/>
+        <result property="unitName" column="unitName"/>
+        <result property="productSn" column="product_sn"/>
+        <result property="productPrice" column="price"/>
+        <result property="productCategoryName" column="productCategoryName"/>
+    </resultMap>
+
+    <!-- , e.agent_price, e.sec_agent_price -->
+    <select id="selectInventoryList" resultMap="ErpInventoryByPageResult"
+            parameterType="com.ruoyi.model.ErpInventoryModel">
+        SELECT
+        a.id,
+        a.warehouse_id,
+        a.product_id,
+        a.product_type,
+        a.sku_stock_id,
+        a.stock_quantity,
+        a.lock_quantity,
+        a.constitute_quantity,
+        a.last_check_quantity,
+        a.last_check_lock_quantity,
+        a.last_check_constitute_quantity,
+        a.unit_id,
+        round(a.unit_cost,2) unit_cost,
+        a.sales_inventory,
+        a.purchase_quantity ,
+        a.delivery_quantity ,
+        b.NAME warehouseName,
+        c.NAME productName,
+        c.product_sn,
+        spa.name productCategoryName,
+        d.sp_data productSku,
+        erp_unit.NAME unitName,
+        e.price,
+        e.agent_price,
+        e.sec_agent_price,
+        e.regional_agent_price,
+        e.provincial_agent_price,
+        pd.status AS onSaleStatus,
+        cr.product_combin_stock AS combineStock
+        FROM
+        erp_inventory a
+        LEFT JOIN erp_warehouse b ON a.warehouse_id = b.id
+        LEFT JOIN shop_product c ON a.product_id = c.id
+        LEFT JOIN shop_sku_stock d ON a.sku_stock_id = d.id
+        LEFT JOIN shop_product_detail e ON ( a.product_id = e.product_id AND a.sku_stock_id IS NULL AND b.type =
+        e.warehouse_type )
+        LEFT JOIN shop_product_detail pd ON pd.product_id = a.product_id AND pd.warehouse_type = b.type
+        LEFT JOIN erp_unit ON a.unit_id = erp_unit.id
+        LEFT JOIN shop_product_combin_removable cr ON a.product_id = cr.product_main_id AND IFNULL(a.sku_stock_id, '') =
+        IFNULL(cr.product_combin_sku_id, '')
+        LEFT JOIN shop_product_attribute_value v1 on a.product_id=v1.product_id and v1.product_attribute_id = 236
+        LEFT JOIN shop_product_attribute_value v2 on a.product_id=v2.product_id and v2.product_attribute_id = 237
+        LEFT JOIN shop_product_category spa ON c.product_category_id = spa.id
+        WHERE
+        1 = 1
+        <trim prefix="" suffix="" suffixOverrides="and">
+            <if test="all == null">
+                and a.product_type = 0
+            </if>
+            <if test="warehouseId != null">
+                and a.warehouse_id = #{warehouseId,jdbcType=INTEGER}
+            </if>
+            <if test="productId != null">
+                and a.product_id = #{productId,jdbcType=INTEGER}
+            </if>
+            <if test="productName != null">
+                and c.name like CONCAT('%', #{productName,jdbcType=VARCHAR}, '%')
+            </if>
+            <if test="productSkuName != null">
+                and d.sp_data like CONCAT('%', #{productSkuName,jdbcType=VARCHAR}, '%')
+            </if>
+            <if test="productSn != null">
+                and c.product_sn like CONCAT('%', #{productSn,jdbcType=VARCHAR}, '%')
+            </if>
+            <if test="skuStockId != null">
+                and a.sku_stock_id = #{skuStockId,jdbcType=INTEGER}
+            </if>
+            <if test="unitId != null">
+                and a.unit_id = #{unitId,jdbcType=INTEGER}
+            </if>
+            <if test="productType != null">
+                and a.product_type = #{productType, jdbcType=INTEGER}
+            </if>
+            <if test="onSaleStatus != null">
+                and pd.status = #{onSaleStatus}
+            </if>
+            <if test="inventoryMin != null">
+                and
+                <![CDATA[ ifnull(a.stock_quantity, 0) + ifnull(a.lock_quantity, 0) + ifnull(a.constitute_quantity, 0) >= #{inventoryMin} ]]>
+            </if>
+            <if test="inventoryMax != null">
+                and
+                <![CDATA[ ifnull(a.stock_quantity, 0) + ifnull(a.lock_quantity, 0) + ifnull(a.constitute_quantity, 0) <= #{inventoryMax} ]]>
+            </if>
+            <if test="costMin != null">
+                and a.unit_cost &gt;= #{costMin}
+            </if>
+            <if test="costMax != null">
+                and a.unit_cost &lt;= #{costMax}
+            </if>
+            <if test="productCategoryId != null">
+                and c.product_category_id = #{productCategoryId,jdbcType=INTEGER}
+            </if>
+            <if test="years != null">
+                and v1.value like CONCAT('%', #{years,jdbcType=VARCHAR}, '%')
+            </if>
+            <if test="origin != null">
+                and v2.value like CONCAT('%', #{origin,jdbcType=VARCHAR}, '%')
+            </if>
+        </trim>
+        GROUP BY a.id
+        ORDER BY a.id desc
+    </select>
+
+    <select id="unSaleInventoryList" resultMap="ErpInventoryByPageResult">
+        SELECT
+        a.id,
+        a.warehouse_id,
+        a.product_id,
+        a.product_type,
+        a.sku_stock_id,
+        a.stock_quantity,
+        a.lock_quantity,
+        a.constitute_quantity,
+        a.last_check_quantity,
+        a.last_check_lock_quantity,
+        a.last_check_constitute_quantity,
+        a.unit_id,
+        round( a.unit_cost, 2 ) unit_cost,
+        a.sales_inventory,
+        a.purchase_quantity,
+        a.delivery_quantity,
+        b.NAME warehouseName,
+        c.NAME productName,
+        c.product_sn,
+        spa.NAME productCategoryName,
+        d.sp_data productSku,
+        erp_unit.NAME unitName,
+        e.price,
+        e.agent_price,
+        e.sec_agent_price,
+        e.regional_agent_price,
+        e.provincial_agent_price,
+        pd.STATUS AS onSaleStatus,
+        cr.product_combin_stock AS combineStock
+        FROM
+        erp_inventory a
+        LEFT JOIN erp_warehouse b ON a.warehouse_id = b.id
+        LEFT JOIN shop_product c ON a.product_id = c.id
+        LEFT JOIN shop_sku_stock d ON a.sku_stock_id = d.id
+        LEFT JOIN shop_product_detail e ON (a.product_id = e.product_id AND a.sku_stock_id IS NULL AND b.type =
+        e.warehouse_type)
+        LEFT JOIN shop_product_detail pd ON pd.product_id = a.product_id AND pd.warehouse_type = b.type
+        LEFT JOIN erp_unit ON a.unit_id = erp_unit.id
+        LEFT JOIN shop_product_combin_removable cr ON a.product_id = cr.product_main_id AND IFNULL( a.sku_stock_id, '' )
+        = IFNULL( cr.product_combin_sku_id, '' )
+        LEFT JOIN shop_product_attribute_value v1 ON a.product_id = v1.product_id AND v1.product_attribute_id = 236
+        LEFT JOIN shop_product_attribute_value v2 ON a.product_id = v2.product_id AND v2.product_attribute_id = 237
+        LEFT JOIN shop_product_category spa ON c.product_category_id = spa.id
+        WHERE
+            a.product_id + IFNULL(a.sku_stock_id, '') NOT IN
+            (SELECT product_id + IFNULL(product_sku_id, '') FROM shop_order_item
+            WHERE order_id IN (SELECT so.id FROM shop_order so WHERE so.status IN (1, 2, 3, 5)
+            <if test="createBeginTime != null">
+                <![CDATA[  AND (DATE_FORMAT(so.create_time, '%Y-%m-%d') >= DATE_FORMAT(#{createBeginTime}, '%Y-%m-%d')    ]]>
+            </if>
+            <if test="createEndTime != null">
+                <![CDATA[  AND DATE_FORMAT(so.create_time, '%Y-%m-%d') <= DATE_FORMAT(#{createEndTime}, '%Y-%m-%d 23:59:59'))]]>
+            </if>
+            ) GROUP BY product_id)
+            AND (a.stock_quantity > 0 OR a.lock_quantity > 0 OR a.constitute_quantity > 0)
+        GROUP BY a.id
+        ORDER BY a.id desc
+    </select>
+
+    <select id="getInventory" resultMap="ErpInventoryResult">
+        SELECT
+        *
+        FROM
+        erp_inventory
+        <where>
+            1 = 1
+            and warehouse_id = #{warehouseId}
+            and product_id = #{productId}
+            <if test="skuStockId != null">
+                and sku_stock_id = #{skuStockId}
+            </if>
+            <if test="skuStockId == null">
+                and sku_stock_id is #{skuStockId}
+            </if>
+        </where>
+    </select>
+
+    <select id="getInventoryByWarehouseId" resultMap="ErpInventoryResult">
+        select *
+        from erp_inventory
+        where warehouse_id = #{warehouseId}
+          and product_type = 0
+    </select>
+
+    <select id="getStockByProductIdAndWarehouseType" resultType="java.lang.Long">
+        SELECT SUM(i.stock_quantity)
+        FROM erp_inventory i,
+             erp_warehouse w
+        WHERE i.warehouse_id = w.id
+          AND w.type = #{warehouseType}
+          AND i.product_id = #{productId}
+    </select>
+
+    <select id="getSaleStockByProductIdAndWarehouseType" resultType="java.lang.Long">
+        SELECT SUM(i.sales_inventory)
+        FROM erp_inventory i,
+             erp_warehouse w
+        WHERE i.warehouse_id = w.id
+          AND w.type = #{warehouseType}
+          AND i.product_id = #{productId}
+    </select>
+
+    <select id="getInventoryByWarehouseType" resultMap="ErpInventoryResult">
+        select a.*
+        from erp_inventory a
+        LEFT JOIN erp_warehouse b ON a.warehouse_id=b.id
+        <where>
+            and b.type = #{warehouseType}
+            and a.product_id = #{productId}
+            <if test="skuStockId != null">
+                and a.sku_stock_id = #{skuStockId}
+            </if>
+            <if test="skuStockId == null">
+                and a.sku_stock_id is null
+            </if>
+        </where>
+    </select>
+
+    <select id="overseasGetStock" resultType="java.lang.Long">
+        SELECT SUM(i.sales_inventory)
+        FROM (erp_inventory i,erp_warehouse w)
+                 LEFT JOIN erp_warehouse_area_interm m ON m.warehouse_id = w.id
+        WHERE i.warehouse_id = w.id
+          AND w.type = #{warehouseType}
+          AND i.product_id = #{id}
+          AND m.is_main_warehouse = 1
+    </select>
+    <select id="getOverseasInventory" resultMap="ErpInventoryResult">
+        select i.*
+        from erp_inventory i
+        LEFT JOIN erp_warehouse w ON i.warehouse_id=w.id
+        LEFT JOIN erp_warehouse_area_interm m ON m.warehouse_id = w.id
+        <where>
+            and w.type = #{warehouseType}
+            and i.product_id = #{productId}
+            and m.is_main_warehouse = 1
+            <if test="skuId != null">
+                and i.sku_stock_id = #{skuId}
+            </if>
+            <if test="skuId == null">
+                and i.sku_stock_id is null
+            </if>
+        </where>
+    </select>
+
+    <select id="getInventorySkuPrice" resultType="map">
+        select id,
+        product_id  ,
+        price,
+        agent_price,
+        sec_agent_price,
+        regional_agent_price,
+        provincial_agent_price
+        from shop_sku_stock
+        <where>
+            and id = #{skuId}
+        </where>
+        ORDER BY id
+    </select>
+
+    <select id="selectInventoryListForPos" resultMap="ErpInventoryByPageResult"
+            parameterType="com.ruoyi.model.ErpInventoryModel">
+        SELECT DISTINCT
+        a.id,
+        a.warehouse_id,
+        a.product_id,
+        a.sku_stock_id,
+        a.stock_quantity,
+        a.sales_inventory,
+        a.lock_quantity,
+        a.constitute_quantity,
+        a.last_check_quantity,
+        a.last_check_lock_quantity,
+        a.last_check_constitute_quantity,
+        a.unit_id,
+        a.unit_cost,
+        a.product_type,
+        b.NAME warehouseName,
+        c.NAME productName,
+        c.product_sn,
+        d.sp_data productSku,
+        erp_unit.NAME unitName,
+        e.price,
+        e.agent_price,
+        e.sec_agent_price
+        FROM
+        erp_inventory a
+        LEFT JOIN erp_warehouse b ON a.warehouse_id = b.id
+        LEFT JOIN shop_product c ON a.product_id = c.id
+        LEFT JOIN shop_sku_stock d ON a.sku_stock_id = d.id
+        LEFT JOIN erp_warehouse w ON a.warehouse_id = w.id
+        LEFT JOIN shop_product_detail e ON ( a.product_id = e.product_id AND a.sku_stock_id IS NULL AND w.type =
+        e.warehouse_type )
+        LEFT JOIN erp_unit ON a.unit_id = erp_unit.id,
+        erp_inventory_history h
+        WHERE
+        1 = 1
+        AND a.warehouse_id=h.warehouse_id
+        AND a.product_id=h.product_id
+        AND IFNULL(a.sku_stock_id, '') = IFNULL(h.sku_stock_id, '')
+        <trim prefix="" suffix="" suffixOverrides="and">
+            <if test="warehouseId != null">
+                and a.warehouse_id = #{warehouseId,jdbcType=INTEGER}
+            </if>
+            <if test="productId != null">
+                and a.product_id = #{productId,jdbcType=INTEGER}
+            </if>
+            <if test="productName != null">
+                and c.name like CONCAT('%', #{productName,jdbcType=VARCHAR}, '%')
+            </if>
+            <if test="productSkuName != null">
+                and d.sp_data like CONCAT('%', #{productSkuName,jdbcType=VARCHAR}, '%')
+            </if>
+            <if test="productSn != null">
+                and c.product_sn like CONCAT('%', #{productSn,jdbcType=VARCHAR}, '%')
+            </if>
+            <if test="skuStockId != null">
+                and a.sku_stock_id = #{skuStockId,jdbcType=INTEGER}
+            </if>
+            <if test="unitId != null">
+                and a.unit_id = #{unitId,jdbcType=INTEGER}
+            </if>
+            <if test="updateItmeStr !=null and updateItmeStr !=''">
+                <![CDATA[ and h.create_time >= date_format( #{updateItmeStr} , '%Y-%m-%d %H:%i:%S' ) ]]>
+            </if>
+        </trim>
+        ORDER BY h.create_time desc
+    </select>
+
+    <select id="getOrderCountByWarehouseProductId" resultType="java.lang.Integer">
+        SELECT count(*)
+        FROM shop_order_warehouse_products
+        WHERE is_refund != 1
+        AND warehouse_products_id = #{id}
+    </select>
+
+    <select id="getErpInventory" resultType="com.ruoyi.model.ErpInventoryModel">
+        select
+        a.*
+        from
+        erp_inventory a
+        LEFT JOIN erp_warehouse b ON a.warehouse_id=b.id
+        <where>
+            1 = 1
+            <if test="productId!=null">
+                and a.product_id = #{productId}
+            </if>
+            <if test="warehouseType!=null">
+                and b.warehouse_type =#{warehouseType}
+            </if>
+            <if test="skuStockId!=null">
+                and a.sku_stock_id = #{skuStockId}
+            </if>
+            <if test="skuStockId == null">
+                and a.sku_stock_id is #{skuStockId}
+            </if>
+            and a.warehouse_id in
+            <foreach collection="warehouseList" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+
+        </where>
+    </select>
+    <select id="getErpInventoryById" resultType="com.ruoyi.model.domain.ErpInventory">
+        select
+        sum(ifnull(stock_quantity,0)) stock_quantity,
+        sum(ifnull(lock_quantity ,0)) lock_quantity ,
+        sum(ifnull(constitute_quantity ,0)) constitute_quantity
+        from
+        erp_inventory a
+        LEFT JOIN erp_warehouse b ON a.warehouse_id=b.id
+        <where>
+            1 = 1
+            <if test="productId!=null">
+                and a.product_id = #{productId}
+            </if>
+            <if test="warehouseType!=null">
+                and b.type =#{warehouseType}
+            </if>
+            <if test="skuStockId!=null">
+                and a.sku_stock_id = #{skuStockId}
+            </if>
+            <if test="skuStockId == null">
+                and a.sku_stock_id is #{skuStockId}
+            </if>
+        </where>
+    </select>
+    <select id="getStockByProductIdAndWarehouseTypeAndSkuId" resultType="java.lang.Long">
+        select
+        ifnull(a.stock_quantity,0) + ifnull(a.lock_quantity,0) +ifnull(a.constitute_quantity,0) sum_stock_qty
+        from
+        erp_inventory a
+        LEFT JOIN erp_warehouse b ON a.warehouse_id=b.id
+        <where>
+            1 = 1
+            <if test="productId!=null">
+                and a.product_id = #{productId}
+            </if>
+            <if test="warehouseType!=null">
+                and b.type =#{warehouseType}
+            </if>
+            <if test="skuStockId!=null">
+                and a.sku_stock_id = #{skuStockId}
+            </if>
+            <if test="skuStockId == null">
+                and a.sku_stock_id is #{skuStockId}
+            </if>
+        </where>
+        group by
+        a.product_id ,
+        b.type ,
+        a.sku_stock_id
+    </select>
+    <select id="getUnitCost" resultType="java.math.BigDecimal">
+        select
+        ifnull(a.unit_cost,0)
+        from
+        erp_inventory a
+        LEFT JOIN erp_warehouse b ON a.warehouse_id=b.id
+        <where>
+            1 = 1
+            <if test="productId!=null">
+                and a.product_id = #{productId}
+            </if>
+            <if test="warehouseType!=null">
+                and b.type =#{warehouseType}
+            </if>
+            <if test="skuStockId!=null">
+                and a.sku_stock_id = #{skuStockId}
+            </if>
+            <if test="skuStockId == null">
+                and a.sku_stock_id is #{skuStockId}
+            </if>
+        </where>
+        group by
+        a.product_id ,
+        b.type ,
+        a.sku_stock_id
+    </select>
+
+</mapper>

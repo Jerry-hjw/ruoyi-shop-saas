@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.smc.mapper.SmcErpAccountMapper">
+
+    <resultMap type="com.ruoyi.model.domain.ErpAccount" id="ErpAccountResult">
+        <result property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="accountNo" column="account_no"/>
+        <result property="type" column="type"/>
+        <result property="availableBalance" column="available_balance"/>
+        <result property="frozenBalance" column="frozen_balance"/>
+        <result property="createTime" column="create_time"/>
+        <result property="distributorId" column="distributor_id"/>
+        <result property="franchiseeId" column="franchisee_id"/>
+        <result property="memberId" column="member_id"/>
+    </resultMap>
+
+    <select id="getByMemberId" resultMap="ErpAccountResult">
+        SELECT
+            a.*
+        FROM
+            erp_account a
+                LEFT JOIN shop_distributor d ON d.id = a.distributor_id
+                LEFT JOIN shop_franchisee f ON f.id = a.franchisee_id
+        WHERE
+            a.member_id = #{memberId} OR d.member_id = #{memberId}  OR f.member_id = #{memberId}
+    </select>
+
+</mapper>

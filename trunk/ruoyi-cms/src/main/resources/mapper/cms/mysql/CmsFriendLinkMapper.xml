@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cms.mapper.CmsFriendLinkMapper">
+    
+    <resultMap type="CmsFriendLink" id="CmsFriendLinkResult">
+        <result property="id"    column="id"    />
+        <result property="name"    column="name"    />
+        <result property="link"    column="link"    />
+        <result property="description"    column="description"    />
+        <result property="logo"    column="logo"    />
+        <result property="status"    column="status"    />
+        <result property="sort"    column="sort"    />
+    </resultMap>
+
+    <sql id="selectFriendLinkVo">
+        SELECT
+        f.id,
+        f.name,
+        f.link,
+        f.description,
+        f.logo,
+        f.status,
+        f.sort
+        FROM
+        cms_friend_link f
+    </sql>
+    <select id="selectFriendLinkList" parameterType="CmsFriendLink" resultMap="CmsFriendLinkResult">
+        <include refid="selectFriendLinkVo"/>
+        where 1=1
+        <if test="name != null and name != ''">
+            AND f.name LIKE concat(concat('%', #{name}), '%')
+        </if>
+        <if test="link != null and link != ''">
+            AND f.link LIKE concat(concat('%', #{link}), '%')
+        </if>
+        <if test="description != null and description != ''">
+            AND f.description  LIKE concat(concat('%', #{description}), '%')
+        </if>
+        <if test="status != null and status != ''">
+            AND f.status = #{status}
+        </if>
+        order by f.sort
+    </select>
+
+
+</mapper>

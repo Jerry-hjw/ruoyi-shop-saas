@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpWarehouseAreaIntermMapper">
+
+    <resultMap type="ErpWarehouseAreaInterm" id="ErpWarehouseAreaIntermResult">
+        <result property="id" column="id"/>
+        <result property="warehouseId" column="warehouse_id"/>
+        <result property="takeAreaId" column="take_area_id"/>
+        <result property="isMainWarehouse" column="is_main_warehouse"/>
+    </resultMap>
+
+
+</mapper>

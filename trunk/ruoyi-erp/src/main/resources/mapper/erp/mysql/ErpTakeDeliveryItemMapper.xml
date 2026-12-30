@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopTakeDeliveryItemMapper">
+
+    <resultMap type="com.ruoyi.model.domain.ErpTakeDeliveryItem" id="ShopTakeDeliveryItemResult">
+        <result property="id" column="id"/>
+        <result property="pickUpId" column="pick_up_id"/>
+        <result property="productId" column="product_id"/>
+        <result property="productName" column="product_name"/>
+        <result property="productAttr" column="product_attr"/>
+        <result property="productAmount" column="product_amount"/>
+        <result property="count" column="count"/>
+        <result property="productPic" column="product_pic"/>
+        <result property="takeCount" column="take_count"/>
+        <result property="orderId" column="order_id"/>
+        <result property="orderItemId" column="order_item_id"/>
+        <result property="status" column="status"/>
+        <result property="stockOutStatus" column="stock_out_status"/>
+    </resultMap>
+    <select id="getList" resultType="com.ruoyi.model.domain.ErpTakeDeliveryItem">
+        SELECT *,
+               (SELECT SUM(take_count)
+                FROM shop_take_delivery_item
+                WHERE order_item_id = item.order_item_id
+                  AND status != 2)AS totalCount
+        FROM shop_take_delivery_item item
+        WHERE
+            item.order_id = #{orderId}
+          AND item.status != 2
+        GROUP BY order_item_id
+    </select>
+    <select id="getPickList" resultType="com.ruoyi.model.domain.ErpTakeDeliveryItem">
+        SELECT *,
+               (SELECT SUM(take_count)
+                FROM shop_take_delivery_item
+                WHERE order_item_id = item.order_item_id
+                  AND pick_up_id != #{pickUpId} AND status != 2 )AS totalCount
+        FROM shop_take_delivery_item item
+        WHERE
+            item.order_id = #{orderId}
+          AND item.pick_up_id != #{pickUpId}
+          AND item.status != 2
+        GROUP BY order_item_id
+    </select>
+    <select id="getRecordItemList" resultType="com.ruoyi.model.domain.ErpTakeDeliveryItem">
+        SELECT item.*,
+               oi.product_quantity as totalCount,
+               oi.product_sku_id   as productSkuId,
+               oi.unit_cost        as unitCost,
+               oi.lock_quantity    as lockQty,
+               oi.erp_unit_id      as erpUnitId,
+               oi.product_sn       as productSn
+        FROM shop_take_delivery_item item
+                 LEFT JOIN (select a.*, b.lock_quantity
+                            from shop_order_item a,
+                                 erp_inventory b
+                            where a.warehouse_id = b.warehouse_id
+                              and a.product_id = b.product_id
+                              and ifnull(a.product_sku_id, '') = ifnull(b.sku_stock_id, '')) oi
+                           ON oi.id = item.order_item_id
+        WHERE item.pick_up_id = #{id}
+    </select>
+    <select id="getTakeCount" resultType="java.lang.Integer">
+        SELECT SUM(take_count)
+        FROM shop_take_delivery_item
+        WHERE order_id = #{orderId}
+          AND status = 1
+    </select>
+    <select id="getCount" resultType="java.lang.Integer">
+        SELECT SUM(take_count)
+        FROM shop_take_delivery_item
+        WHERE order_id = #{id}
+          AND status = 1
+    </select>
+    <select id="getSuccessItemList" resultType="com.ruoyi.model.domain.ErpTakeDeliveryItem">
+        SELECT *,
+               (SELECT SUM(take_count)
+                FROM shop_take_delivery_item
+                WHERE order_item_id = item.order_item_id
+                  AND status = 1) AS totalCount
+        FROM shop_take_delivery_item item
+        WHERE 1 = 1
+          AND item.order_id = #{orderId}
+          AND item.status = 1
+        GROUP BY order_item_id
+    </select>
+    <select id="getSuccessItemByItemId" resultType="com.ruoyi.model.domain.ErpTakeDeliveryItem">
+        SELECT *,
+               (SELECT SUM(take_count)
+                FROM shop_take_delivery_item
+                WHERE order_item_id = item.order_item_id
+                  AND status = 1) AS totalCount
+        FROM shop_take_delivery_item item
+        WHERE 1 = 1
+          AND item.order_id = #{orderId}
+          AND item.status = 1
+          AND stock_out_status = 1
+          AND order_item_id = #{orderItemId}
+        GROUP BY order_item_id
+    </select>
+    <select id="getStockOutList" resultType="com.ruoyi.model.domain.ErpTakeDeliveryItem">
+        SELECT *,
+               (SELECT SUM(take_count)
+                FROM shop_take_delivery_item
+                WHERE order_item_id = item.order_item_id
+                  AND status = 2
+                  AND stock_out_status = 1) AS totalCount
+        FROM shop_take_delivery_item item
+        WHERE 1 = 1
+          AND item.order_id = #{orderId}
+          AND item.status = 2
+          AND item.stock_out_status = 1
+        GROUP BY order_item_id
+    </select>
+
+    <select id="getWaitList" resultType="com.ruoyi.model.domain.ErpTakeDeliveryItem">
+        SELECT *,
+               (SELECT SUM(take_count)
+                FROM shop_take_delivery_item
+                WHERE order_item_id = item.order_item_id
+                  AND status != 2)AS totalCount
+        FROM
+            shop_take_delivery_item item
+        WHERE
+            1 = 1
+          AND item.order_id = #{orderId}
+          AND item.status != 2
+        GROUP BY
+            order_item_id
+    </select>
+
+    <update id="updateByPickUpId">
+        UPDATE
+            shop_take_delivery_item
+        SET status = #{status}
+        WHERE pick_up_id = #{pickUpId}
+    </update>
+
+    <select id="getListByPickUpId" resultType="com.ruoyi.model.domain.ErpTakeDeliveryItem">
+        SELECT *,
+               oi.product_sku_id as productSkuId,
+               oi.activity_type  as activityType
+        FROM shop_take_delivery_item item
+                 LEFT JOIN shop_order_item oi ON oi.id = item.order_item_id
+        WHERE pick_up_id = #{pickUpId}
+    </select>
+    <select id="getRecordItemListSub" resultType="com.ruoyi.model.domain.ErpTakeDeliveryItem">
+        select item.*,
+        oi.product_quantity as totalCount,
+        oi.unit_cost as unitCost,
+        b.stock_quantity as stockQty ,
+        b.lock_quantity as lockQty,
+        oi.erp_unit_id as erpUnitId,
+        oi.product_sn as productSn
+        from shop_take_delivery_item item
+        left join shop_order_item oi on
+        item.order_item_id = oi.id
+        left join (
+        select a.*
+        from erp_sub_inventory a
+        where
+        1=1
+        <if test="warehouseId!=null">
+            and a.warehouse_id = #{warehouseId}
+        </if>
+        <if test="warehouseSubId!=null">
+            and a.warehouse_sub_id = #{warehouseSubId}
+        </if>
+        ) b on
+        item.product_id = b.product_id
+        and ifnull(oi.product_sku_id, "") = ifnull(b.sku_stock_id, "")
+        where item.pick_up_id = #{id}
+    </select>
+    <select id="getOrderItemByOrderId" resultType="com.ruoyi.model.domain.ErpTakeDeliveryItem">
+        SELECT s.product_id       AS productId,
+               s.product_sku_id   AS productSkuId,
+               s.product_name     AS productName,
+               s.product_quantity AS productQuantity,
+               u.name             AS unionName,
+               s.to_out_qty       AS toOutQty,
+               s.out_qty          AS outQty
+        FROM shop_order_delivery_item AS s
+                 LEFT JOIN
+             erp_unit AS u on s.erp_unit_id = u.id
+        WHERE s.order_id = #{orderId}
+
+
+    </select>
+
+
+</mapper>

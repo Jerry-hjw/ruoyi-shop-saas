@@ -1,0 +1,27 @@
+商城项目：
+
+Open-shop：
+
+github : https://gitee.com/old-peanut/wechat_applet__open_source?_from=gitee_search
+本地地址： http://__REDACTED_IP__:8666/shop/ admin admin
+本地数据库：mysql __REDACTED_IP__ platform-shop root 123456
+
+
+mall:
+github : https://github.com/macrozheng/mall
+本地地址：http://__REDACTED_IP__/mall/ admin macro123
+本地数据库：mysql __REDACTED_IP__ mall root 123456
+
+亚米：
+
+github : https://gitee.com/gz-yami/mall4j/
+演示地址 ： http://mall4j-admin.gz-yami.com/ admin 123456
+
+
+一品会:
+svn : https://__REDACTED_IP__/svn/java/shopping
+本地地址：http://__REDACTED_IP__:8081/shopping-admin/admin/login.htm admin1221 123456
+本地数据库：mysql __REDACTED_IP__ yipinhui_db01_20191230 root 1q2w3e4R!
+
+酒微仓：
+UI设计 ： https://www.chainco.cn/run/gNkFNTYxHAyZYczY 酒微仓商城H5UI设计初版

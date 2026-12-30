@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopOrderItemMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopOrderItem" id="ShopOrderItemResult">
+        <result property="id"    column="id"    />
+        <result property="orderId"    column="order_id"    />
+        <result property="orderSn"    column="order_sn"    />
+        <result property="productId"    column="product_id"    />
+        <result property="productPic"    column="product_pic"    />
+        <result property="productName"    column="product_name"    />
+        <result property="productBrand"    column="product_brand"    />
+        <result property="productSn"    column="product_sn"    />
+        <result property="productPrice"    column="product_price"    />
+        <result property="productQuantity"    column="product_quantity"    />
+        <result property="productSkuId"    column="product_sku_id"    />
+        <result property="productSkuCode"    column="product_sku_code"    />
+        <result property="productCategoryId"    column="product_category_id"    />
+        <result property="promotionName"    column="promotion_name"    />
+        <result property="promotionAmount"    column="promotion_amount"    />
+        <result property="couponAmount"    column="coupon_amount"    />
+        <result property="integrationAmount"    column="integration_amount"    />
+        <result property="realAmount"    column="real_amount"    />
+        <result property="giftIntegration"    column="gift_integration"    />
+        <result property="giftGrowth"    column="gift_growth"    />
+        <result property="productAttr"    column="product_attr"    />
+        <result property="warehouseType"    column="warehouse_type"    />
+        <result property="productWarehouseId"    column="product_warehouse_id"    />
+        <result property="activityProductId"    column="activity_product_id"    />
+        <result property="seckillProductId"    column="seckill_product_id"    />
+        <result property="activityType"    column="activity_type"    />
+        <result property="productType"    column="product_type"    />
+        <result property="tax" column="tax"/>
+        <result property="tariff" column="tariff"/>
+        <result property="valueAddedTax" column="value_added_tax"/>
+        <result property="exciseTax" column="excise_tax"/>
+        <result property="unitCost" column="unit_cost"/>
+        <result property="erpUnitId" column="erp_unit_id"/>
+		<result property="lockQty" column="lock_qty"/>
+        <result property="warehouseId" column="warehouse_id" />
+        <result property="distributorProfit" column="distributor_profit"/>
+        <result property="secondDistributorProfit" column="second_distributor_profit"/>
+        <result property="memberPrice" column="member_price"/>
+        <result property="franchiseePrice" column="franchisee_price"/>
+        <result property="productDeliveryQty" column="product_delivery_qty"/>
+        <result property="productReturnQty" column="product_return_qty"/>
+    </resultMap>
+
+    <resultMap type="ShopOrderItem" id="ShopOrderItemDeliveryResult" extends="ShopOrderItemResult">
+        <result property="stockQuantity"    column="stock_quantity"    />
+        <result property="deliveryProductQuantity"    column="deliveryProductQuantity"    />
+        <result property="toOutQty"    column="to_out_qty"    />
+        <result property="outQty"    column="out_qty"    />
+    </resultMap>
+
+    <resultMap id="ShopOrderItemRfidModel" type="com.ruoyi.shop.model.ShopOrderItemRfidModel">
+        <result property="orderId" column="orderId"/>
+        <result property="orderItemId" column="orderItemId"/>
+        <result property="productId" column="productId"/>
+        <result property="productSkuId" column="productSkuId"/>
+        <result property="productQuantity" column="productQuantity"/>
+        <collection property="warehouseProductsList" ofType="com.ruoyi.model.domain.ErpWarehouseProducts">
+            <result property="rfid" column="rfid"/>
+            <result property="supplierId" column="supplierId"/>
+            <result property="inPrice" column="inPrice"/>
+        </collection>
+    </resultMap>
+
+    <resultMap id="ShopOrderItemModelResult" type="com.ruoyi.shop.model.order.ShopOrderItemModel" extends="ShopOrderItemResult">
+        <result property="shopPortionReturnProductId"    column="shopPortionReturnProductId"    />
+        <result property="refundCount"    column="refundCount"    />
+    </resultMap>
+    <select id="getBuyCount" resultType="java.lang.Integer">
+        SELECT
+            SUM(product_quantity)
+        FROM shop_order_item
+        WHERE order_id = #{orderId}
+    </select>
+
+    <select id="getLimitProductItem" resultMap="ShopOrderItemResult">
+        SELECT oi.*
+        FROM shop_order_item oi,shop_order o
+        WHERE o.member_id = #{memberId}
+        AND o.status != 4
+        AND o.id = oi.order_id
+        <if test="skuId != null">
+            AND oi.product_sku_id = #{skuId}
+        </if>
+        <if test="activityType == 1">
+            AND oi.activity_product_id = #{activityProductId}
+        </if>
+        <if test="activityType == 2">
+            AND oi.seckill_product_id = #{activityProductId}
+        </if>
+    </select>
+
+    <select id="getShopOrderItemByProductName" resultMap="ShopOrderItemResult">
+            SELECT
+        i.*
+    FROM
+        shop_order_item i
+        LEFT JOIN shop_order o ON i.order_id = o.id
+    WHERE
+        product_name LIKE CONCAT('%',#{productName},'%')
+        AND o.member_id = #{memberId}
+    ORDER BY
+        o.create_time DESC
+    </select>
+
+    <select id="selectOrderItemRfidModelList" parameterType="long" resultMap="ShopOrderItemRfidModel">
+        SELECT
+            oi.id AS orderItemId,
+            oi.order_id AS orderId,
+            oi.product_id AS productId,
+            oi.product_name AS productName,
+            oi.product_sku_id AS productSkuId,
+            oi.product_quantity AS productQuantity,
+            wp.in_price AS inPrice,
+            wp.supplier_id AS supplierId,
+            wp.rfid
+        FROM
+            shop_order_item oi
+            LEFT JOIN shop_order_warehouse_products oir ON oi.id = oir.order_item_id
+            LEFT JOIN erp_warehouse_products wp ON wp.id = oir.warehouse_products_id
+            LEFT JOIN shop_sku_stock ss ON ss.id = oi.product_sku_id
+        WHERE
+            oi.order_id = #{orderId}
+    </select>
+    <select id="getShopOrderItemByQuery" resultMap="ShopOrderItemResult">
+        select
+            id ,
+            order_sn ,
+            promotion_amount ,
+            coupon_amount ,
+            integration_amount
+        from
+            shop_order_item
+        where
+            product_id = #{productId}
+            and order_sn = #{orderSn}
+    </select>
+    <select id="findAll" resultType="com.ruoyi.shop.model.order.ShopOrderItemModel">
+
+        select
+            DATE_FORMAT(so.create_time,'%Y-%m-%d') create_time ,
+            round((sum(soi.member_price)/count(1)),0)member_price,
+               sum(soi.product_quantity) product_quantity
+        from  shop_order_item soi
+                  left join shop_order so on soi.order_id =so.id
+        <where>
+                1=1
+                <![CDATA[ and so.status <>6]]>
+        <if test="productId!=null">
+            and soi.product_id = #{productId}
+        </if>
+        <if test="warehouseType!=null">
+            and so.warehouse_type =#{warehouseType}
+        </if>
+        <if test="productSkuId!=null and productSkuId!='' ">
+           and soi.product_sku_id = #{productSkuId}
+        </if>
+            <if test="productSkuId ==null or productSkuId =='' ">
+              and   soi.product_sku_id is null
+            </if>
+            <if test="createBeginTime!=null ">
+                <![CDATA[and so.create_time >= DATE_FORMAT(#{createBeginTime}, '%Y-%m-%d %H:%i:%s')]]>
+            </if>
+            <if test="createEndTime!=null">
+                <![CDATA[and so.create_time <= DATE_FORMAT(#{createEndTime}, '%Y-%m-%d %H:%i:%s')]]>
+            </if>
+        </where>
+    group by
+        DATE_FORMAT(so.create_time,'%Y-%m-%d')
+    order by create_time desc
+    </select>
+
+</mapper>

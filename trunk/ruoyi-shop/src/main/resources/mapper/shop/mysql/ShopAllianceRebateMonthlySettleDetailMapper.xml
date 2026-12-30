@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopAllianceRebateMonthlySettleDetailMapper">
+
+    <select id="selectModelListByForm" resultType="com.ruoyi.shop.model.ShopAllianceRebateMonthlySettleDetailModel">
+        SELECT
+            o.order_sn AS orderSn,
+            o.source_type AS sourceType,
+            o.pay_type AS payType,
+            o.`status`,
+            o.total_amount AS totalAmount,
+            ml.discount_rate AS discountRate,
+            o.coupon_amount AS couponAmount,
+            o.integration_amount AS integrationAmount,
+            o.pay_amount AS payAmount,
+            o.refund_type AS refundType,
+            ro.return_amount AS returnAmount,
+            o.create_time AS createTime,
+            o.complete_time AS completeTime
+        FROM
+            shop_alliance_rebate_monthly_settle_detail d
+            LEFT JOIN shop_order o ON o.id = d.order_id
+            LEFT JOIN shop_member m ON m.id = o.member_id
+            LEFT JOIN shop_member_level ml ON ml.id = m.member_level_id
+            LEFT JOIN shop_order_return_apply ro ON ro.order_id = o.id
+        <where>
+            1 = 1
+            AND d.alliance_rebate_monthly_settle_id = #{settleId}
+            <if test="orderSn != null and orderSn != ''">
+                AND o.order_sn LIKE CONCAT('%', #{orderSn}, '%')
+            </if>
+        </where>
+        ORDER BY
+            d.id DESC
+    </select>
+
+</mapper>

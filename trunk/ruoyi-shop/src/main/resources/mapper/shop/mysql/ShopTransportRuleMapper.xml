@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopTransportRuleMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopTransportRule" id="ShopTransportRuleResult">
+        <result property="id"    column="id"    />
+        <result property="templateId"    column="template_id"    />
+        <result property="firstPiece"    column="first_piece"    />
+        <result property="continuousPiece"    column="continuous_piece"    />
+        <result property="firstFee"    column="first_fee"    />
+        <result property="continuousFee"    column="continuous_fee"    />
+        <result property="minAmount"    column="min_amount"    />
+        <result property="maxAmount"    column="max_amount"    />
+        <result property="amountFee"    column="amount_fee"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <select id="getByTemId" resultMap="ShopTransportRuleResult">
+        SELECT tr.*
+        FROM shop_transport_rule tr
+        LEFT JOIN shop_transport_rule_area tra on tra.transport_rule_id = tr.id
+        LEFT JOIN shop_area a on a.id = tra.area_id
+        where tr.template_id = #{templateId}
+        AND a.`name` = #{name}
+        AND tr.min_amount &lt;= #{price}
+        AND
+        (tr.max_amount &gt;= #{price} OR tr.max_amount=-1)
+
+    </select>
+
+    <select id="getCountryByTemId" resultMap="ShopTransportRuleResult">
+        SELECT tr.*
+        FROM shop_transport_rule tr
+        LEFT JOIN shop_transport_rule_area tra on tra.transport_rule_id = tr.id
+        LEFT JOIN shop_area a on a.id = tra.area_id
+        where tr.template_id = #{templateId}
+        AND tra.area_id = -1
+        AND tr.min_amount &lt;= #{price}
+        AND
+        (tr.max_amount &gt;= #{price} OR tr.max_amount=-1)
+    </select>
+
+
+</mapper>

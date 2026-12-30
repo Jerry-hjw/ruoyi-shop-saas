@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.MerchantConfigMapper">
+
+  <resultMap type="MerchantConfig" id="MerchantConfigResult">
+    <id     property="id"     column="id"     />
+    <result property="name"   column="name"   />
+    <result property="domainName"   column="domain_name"   />
+    <result property="dbName"     column="db_name"      />
+    <result property="dbHost"   column="db_host"   />
+    <result property="dbPort" column="db_port" />
+    <result property="dbUser"   column="db_user"   />
+    <result property="dbPwd" column="db_pwd" />
+    <result property="redisHost" column="redis_host" />
+    <result property="redisPort" column="redis_port" />
+    <result property="redisPwd" column="redis_pwd" />
+    <result property="redisDbIndex" column="redis_db_index" />
+    <result property="remark" column="remark" />
+    <result property="createDbStatus" column="create_db_status" />
+    <result property="createTime" column="create_time" />
+    <result property="updateTime" column="update_time" />
+  </resultMap>
+
+  <sql id="selectMerchantConfigVo">
+    select *
+    from merchant_config
+  </sql>
+
+  <select id="selectMerchantConfigList" parameterType="MerchantConfig" resultMap="MerchantConfigResult">
+    <include refid="selectMerchantConfigVo"/>
+    <where>
+      <if test="name != null and name != ''">
+        AND name like concat('%', #{name}, '%')
+      </if>
+      <if test="domainName != null and domainName != ''">
+        AND domain_name like concat('%', #{domainName}, '%')
+      </if>
+      <if test="createDbStatus != null and createDbStatus != ''">
+        AND create_db_status = #{createDbStatus}
+      </if>
+    </where>
+    ORDER BY update_time DESC
+  </select>
+
+  <select id="selectMerchantConfigAll" resultMap="MerchantConfigResult">
+    <include refid="selectMerchantConfigVo"/>
+  </select>
+
+  <select id="selectMerchantConfigById" parameterType="Long" resultMap="MerchantConfigResult">
+    <include refid="selectMerchantConfigVo"/>
+    where id = #{id}
+  </select>
+
+  <select id="selectMerchantConfigByDomainName" parameterType="String" resultMap="MerchantConfigResult">
+    <include refid="selectMerchantConfigVo"/>
+    where domain_name = #{domainName} and create_db_status = '2'
+  </select>
+
+  <select id="checkDomainName" parameterType="String" resultMap="MerchantConfigResult">
+    <include refid="selectMerchantConfigVo"/>
+    where domain_name = #{domainName}
+  </select>
+
+  <select id="checkDbName" parameterType="String" resultMap="MerchantConfigResult">
+    <include refid="selectMerchantConfigVo"/>
+    where db_name = #{dbName}
+  </select>
+
+  <delete id="deleteMerchantConfigById" parameterType="Long">
+    delete from merchant_config where id = #{id}
+  </delete>
+
+  <delete id="deleteMerchantConfigByIds" parameterType="Long">
+    delete from merchant_config where id in
+    <foreach collection="array" item="id" open="(" separator="," close=")">
+      #{id}
+    </foreach>
+  </delete>
+
+  <update id="updateMerchantConfig" parameterType="MerchantConfig">
+    update merchant_config
+    <set>
+      <if test="name != null and name != ''">name = #{name},</if>
+      <if test="domainName != null">domain_name = #{domainName},</if>
+      <if test="dbName != null">db_name = #{dbName},</if>
+      <if test="dbHost != null">db_host = #{dbHost},</if>
+      <if test="dbPort != null">db_port = #{dbPort},</if>
+      <if test="dbUser != null">db_user = #{dbUser},</if>
+      <if test="dbPwd != null">db_pwd = #{dbPwd},</if>
+      <if test="redisHost != null">redis_host = #{redisHost},</if>
+      <if test="redisPort != null">redis_port = #{redisPort},</if>
+      <if test="redisPwd != null">redis_pwd = #{redisPwd},</if>
+      <if test="redisDbIndex != null">redis_db_index = #{redisDbIndex},</if>
+      <if test="remark != null">remark = #{remark},</if>
+      update_time = sysdate()
+    </set>
+    where id = #{id}
+  </update>
+
+  <insert id="insertMerchantConfig" parameterType="MerchantConfig">
+    insert into merchant_config(
+    <if test="name != null and name != ''">name,</if>
+    <if test="domainName != null">domain_name,</if>
+    <if test="dbName != null">db_name,</if>
+    <if test="dbHost != null">db_host,</if>
+    <if test="dbPort != null">db_port,</if>
+    <if test="dbUser != null">db_user,</if>
+    <if test="dbPwd != null">db_pwd,</if>
+    <if test="redisHost != null">redis_host,</if>
+    <if test="redisPort != null">redis_port,</if>
+    <if test="redisPwd != null">redis_pwd,</if>
+    <if test="redisDbIndex != null">redis_db_index,</if>
+    remark,
+    create_db_status,
+    create_time,
+    update_time
+    )values(
+    <if test="name != null and name != ''">#{name},</if>
+    <if test="domainName != null">#{domainName},</if>
+    <if test="dbName != null">#{dbName},</if>
+    <if test="dbHost != null">#{dbHost},</if>
+    <if test="dbPort != null">#{dbPort},</if>
+    <if test="dbUser != null">#{dbUser},</if>
+    <if test="dbPwd != null">#{dbPwd},</if>
+    <if test="redisHost != null">#{redisHost},</if>
+    <if test="redisPort != null">#{redisPort},</if>
+    <if test="redisPwd != null">#{redisPwd},</if>
+    <if test="redisDbIndex != null">#{redisDbIndex},</if>
+    #{remark},
+    #{createDbStatus},
+    sysdate(),
+    sysdate()
+    )
+  </insert>
+
+  <update id="updateMerchantConfigStatus" parameterType="MerchantConfig">
+    update merchant_config set create_db_status = #{createDbStatus} where id = #{id}
+  </update>
+
+</mapper>

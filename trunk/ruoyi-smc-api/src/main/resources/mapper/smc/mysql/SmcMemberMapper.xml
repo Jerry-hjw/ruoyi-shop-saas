@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.smc.mapper.SmcMemberMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopMember" id="ShopMemberResult">
+        <result property="id"    column="id"    />
+        <result property="username"    column="username"    />
+        <result property="nickname"    column="nickname"    />
+        <result property="areaCode"    column="areaCode"    />
+        <result property="phone"    column="phone"    />
+        <result property="icon"    column="icon"    />
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+
+    <select id="getExpandMemberQty" resultType="java.lang.Integer">
+        SELECT count(*)
+        FROM shop_member m,shop_distributor d
+        WHERE (m.referral_code = d.distributor_code OR m.referral_code in (SELECT promotion_code FROM shop_promoter WHERE distributor_id = #{id}))
+        AND d.id=#{id}
+        <if test="beginTime != null">
+            AND m.create_time &gt;= #{beginTime}
+        </if>
+        <if test="endTime != null">
+            AND m.create_time &lt; #{endTime}
+        </if>
+    </select>
+
+    <select id="getPromoterExpandMemberQty" resultType="java.lang.Integer">
+        SELECT count(*)
+        FROM shop_member m,shop_promoter p
+        WHERE m.referral_code = p.promotion_code
+        AND p.id=#{id}
+        <if test="beginTime != null">
+            AND m.create_time &gt;= #{beginTime}
+        </if>
+        <if test="endTime != null">
+            AND m.create_time &lt; #{endTime}
+        </if>
+    </select>
+
+    <select id="getMemberList" resultType="com.ruoyi.smc.model.SmcMemberModel">
+        SELECT
+        m.id as id,
+        m.username as name,
+        m.area_code as areaCode,
+        m.phone as phone,
+        m.create_time as createDateTime,
+        IF(f.id IS NOT NULL, 3, IF(sd.id IS NOT NULL, 2, 1)) as memberType
+        FROM shop_member m
+        <if test="promoterId != null and promoterId != ''">
+            LEFT JOIN shop_promoter p on m.referral_code = p.promotion_code
+            LEFT JOIN shop_franchisee f on f.id = m.franchisee_id AND f.audit_status = 1 AND f.status = 1 AND f.delete_status = 0
+            LEFT JOIN shop_distributor sd on sd.id = m.distributor_id AND sd.audit_status = 1 AND sd.status = '1'
+            WHERE p.id = #{promoterId}
+            <if test="memberType != null and memberType == 1">
+                AND f.id IS NULL AND sd.id IS NULL
+            </if>
+            <if test="memberType != null and memberType == 2">
+                AND sd.id IS NOT NULL AND f.id IS NULL
+            </if>
+            <if test="memberType != null and memberType == 3">
+                AND f.id IS NOT NULL
+            </if>
+        </if>
+        <if test="promoterId == null and id != null">
+            LEFT JOIN shop_distributor d on m.referral_code = d.distributor_code OR m.referral_code IN (
+            SELECT
+            promotion_code
+            FROM
+            shop_promoter
+            WHERE
+            distributor_id = #{id})
+            LEFT JOIN shop_franchisee f on f.id = m.franchisee_id AND f.audit_status = 1 AND f.status = 1 AND f.delete_status = 0
+            LEFT JOIN shop_distributor sd on sd.id = m.distributor_id AND sd.audit_status = 1 AND sd.status = '1'
+            WHERE d.id = #{id}
+            <if test="memberType != null and memberType == 1">
+                AND f.id IS NULL AND sd.id IS NULL
+            </if>
+            <if test="memberType != null and memberType == 2">
+                AND sd.id IS NOT NULL AND f.id IS NULL
+            </if>
+            <if test="memberType != null and memberType == 3">
+                AND f.id IS NOT NULL
+            </if>
+        </if>
+        <if test="startTime != null">
+            AND m.create_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND m.create_time &lt; #{endTime}
+        </if>
+        <if test="searchValue != null and searchValue != ''">
+            AND (m.phone LIKE concat('%', #{searchValue}, '%') OR m.username LIKE concat('%', #{searchValue}, '%'))
+        </if>
+        GROUP BY m.id ,m.area_code, m.phone
+        ORDER BY m.create_time DESC
+    </select>
+
+    <select id="getMemberStatisticsList" resultType="com.ruoyi.smc.model.SmcMemberStatisticsModel">
+        SELECT
+        m.id as id,
+        m.username as name,
+        m.area_code as areaCode,
+        m.phone as phone,
+        m.create_time as createDateTime,
+        IF(f.id IS NOT NULL, 3, IF(sd.id IS NOT NULL, 2, 1)) as memberType,
+        IFNULL(SUM(o.pay_amount), 0) as orderAmount,
+        IFNULL(SUM(IF(o.distributor_profit IS NOT NULL AND o.distributor_id = #{id}, o.distributor_profit, o.second_distributor_profit)), 0) as commission,
+        COUNT(o.id) as orderCount
+        FROM shop_member m
+        <if test="promoterId != null and promoterId != ''">
+            LEFT JOIN shop_promoter p on m.referral_code = p.promotion_code
+            LEFT JOIN shop_order o on m.id = o.member_id AND o.promoter_id = p.id AND o.status = 5
+            <if test="startTime != null">
+                AND o.create_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND o.create_time &lt; #{endTime}
+            </if>
+            LEFT JOIN shop_franchisee f on f.id = m.franchisee_id AND f.audit_status = 1 AND f.status = 1 AND f.delete_status = 0
+            LEFT JOIN shop_distributor sd on sd.id = m.distributor_id AND sd.audit_status = 1 AND sd.status = '1'
+            WHERE p.id = #{promoterId}
+            <if test="memberType != null and memberType == 1">
+                AND f.id IS NULL AND sd.id IS NULL
+            </if>
+            <if test="memberType != null and memberType == 2">
+                AND sd.id IS NOT NULL AND f.id IS NULL
+            </if>
+            <if test="memberType != null and memberType == 3">
+                AND f.id IS NOT NULL
+            </if>
+        </if>
+        <if test="promoterId == null and id != null">
+            LEFT JOIN shop_distributor d on m.referral_code = d.distributor_code OR m.referral_code IN (
+            SELECT
+            promotion_code
+            FROM
+            shop_promoter
+            WHERE
+            distributor_id = #{id})
+            LEFT JOIN shop_order o on m.id = o.member_id AND o.status = 5 AND (o.promoter_id IS NULL OR o.promoter_id in (SELECT id FROM shop_promoter where distributor_id = #{id}))
+            <if test="startTime != null">
+                AND o.create_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND o.create_time &lt; #{endTime}
+            </if>
+            LEFT JOIN shop_franchisee f on f.id = m.franchisee_id AND f.audit_status = 1 AND f.status = 1 AND f.delete_status = 0
+            LEFT JOIN shop_distributor sd on sd.id = m.distributor_id AND sd.audit_status = 1 AND sd.status = '1'
+            WHERE d.id = #{id}
+            <if test="memberType != null and memberType == 1">
+                AND f.id IS NULL AND sd.id IS NULL
+            </if>
+            <if test="memberType != null and memberType == 2">
+                AND sd.id IS NOT NULL AND f.id IS NULL
+            </if>
+            <if test="memberType != null and memberType == 3">
+                AND f.id IS NOT NULL
+            </if>
+        </if>
+        <if test="searchValue != null and searchValue != ''">
+            AND (m.phone LIKE concat('%', #{searchValue}, '%') OR m.username LIKE concat('%', #{searchValue}, '%'))
+        </if>
+        GROUP BY m.id ,m.area_code, m.phone
+        <if test="isSortByPriceDesc != null and isSortByPriceDesc == true">
+            ORDER BY orderAmount DESC
+        </if>
+        <if test="isSortByPriceDesc != null and isSortByPriceDesc == false">
+            ORDER BY orderAmount ASC
+        </if>
+        <if test="isSortByCommissionDesc != null and isSortByCommissionDesc == true">
+            ORDER BY commission DESC
+        </if>
+        <if test="isSortByCommissionDesc != null and isSortByCommissionDesc == false">
+            ORDER BY commission ASC
+        </if>
+        <if test="isSortByPriceDesc == null and isSortByCommissionDesc == null">
+            ORDER BY m.create_time DESC
+        </if>
+    </select>
+
+</mapper>

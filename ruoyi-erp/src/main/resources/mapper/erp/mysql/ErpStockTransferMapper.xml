@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpStockTransferMapper">
+
+    <resultMap type="ErpStockTransfer" id="ErpStockTransferResult">
+        <result property="id" column="id"/>
+        <result property="transferTime" column="transfer_time"/>
+        <result property="creator" column="creator"/>
+        <result property="approveTime" column="approve_time"/>
+        <result property="approver" column="approver"/>
+        <result property="status" column="status"/>
+        <result property="rejectReason" column="reject_reason"/>
+        <result property="remark" column="remark"/>
+        <result property="fromWarehouseId" column="from_warehouse_id"/>
+        <result property="toWarehouseId" column="to_warehouse_id"/>
+        <result property="operator" column="operator"/>
+        <result property="terminalNumberId" column="terminal_number_id"/>
+        <result property="completeTime" column=" complete_time"/>
+        <result property="fromWarehouseSubId" column="from_warehouse_sub_id"/>
+        <result property="toWarehouseSubId" column="to_warehouse_sub_id"/>
+    </resultMap>
+    <resultMap id="stockTransferProductModel" type="com.ruoyi.model.StockTransferProductModel">
+        <result property="amount" column="transfer_number"/>
+        <result property="logo" column="pic"/>
+        <result property="productId" column="product_id"/>
+        <result property="name" column="name"/>
+        <result property="specId" column="sku_stock_id"/>
+        <result property="sku" column="sku"/>
+        <collection property="transferRfidModelList" ofType="com.ruoyi.model.StockTransferRfidModel">
+            <result property="rfid" column="rfid"/>
+            <result property="entryTime" column="stock_in_time"/>
+            <result property="productSn" column="product_code"/>
+            <result property="itemNo" column="item_no"/>
+        </collection>
+    </resultMap>
+
+    <select id="getList" resultType="com.ruoyi.model.StockTransferPosModel">
+        SELECT
+        s.id AS id,
+        date_format( s.approve_time, '%Y-%m-%d %H:%i:%s' ) AS approveTime,
+        date_format( s.transfer_time, '%Y-%m-%d %H:%i:%s' ) AS transferTime,
+        date_format( s.complete_time, '%Y-%m-%d %H:%i:%s' ) AS completeTime,
+        sum(d.transfer_number) AS amount,
+        w.name AS fromWarehouse,
+        w1.name AS toWarehouse,
+        u.name AS fromWarehouseSub,
+        u1.name AS toWarehouseSub
+        FROM
+        erp_stock_transfer s
+        LEFT JOIN erp_stock_transfer_detail d ON d.stock_transfer_id = s.id
+        LEFT JOIN erp_warehouse w ON w.id = s.from_warehouse_id
+        LEFT JOIN erp_warehouse w1 ON w1.id = s.to_warehouse_id
+        LEFT JOIN erp_warehouse_sub u ON u.id = s.from_warehouse_sub_id
+        LEFT JOIN erp_warehouse_sub u1 ON u1.id = s.to_warehouse_sub_id
+        <where>
+            s.status = #{query.status}
+            <if test="query.warehouseId != null">
+                AND s.from_warehouse_id = #{query.warehouseId}
+            </if>
+            <if test="query.warehouseSubId != null">
+                AND s.from_warehouse_sub_id = #{query.warehouseSubId}
+            </if>
+            <if test="query.transferId != null">
+                AND s.id = #{query.transferId}
+            </if>
+        </where>
+        GROUP BY
+        s.id,
+        s.approve_time
+        <if test="query.sortByApproveTime != null and query.sortByApproveTime == true">
+            ORDER BY
+            s.approve_time DESC
+        </if>
+        <if test="query.sortByTransferTime != null and query.sortByTransferTime == true">
+            ORDER BY
+            s.complete_time DESC
+        </if>
+    </select>
+    <select id="getTransferModel" resultType="com.ruoyi.model.StockTransferPosModel">
+        SELECT
+        s.id AS id,
+        date_format( s.transfer_time, '%Y-%m-%d %H:%i:%s' ) AS transferTime,
+        date_format( s.complete_time, '%Y-%m-%d %H:%i:%s' ) AS completeTime,
+        sum(d.transfer_number) AS amount,
+        w.name AS fromWarehouse,
+        w1.name AS toWarehouse,
+        u.name AS fromWarehouseSub,
+        u1.name AS toWarehouseSub,
+        o.operator_name AS operator,
+        po.terminal_number AS terminalNumber
+        FROM
+        erp_stock_transfer s
+        LEFT JOIN erp_stock_transfer_detail d ON d.stock_transfer_id = s.id
+        LEFT JOIN erp_warehouse w ON w.id = s.from_warehouse_id
+        LEFT JOIN erp_warehouse w1 ON w1.id = s.to_warehouse_id
+        LEFT JOIN shop_take_delivery_operator o ON o.id = s.operator
+        LEFT JOIN shop_take_delivery_pos po ON po.id = s.terminal_number_id
+        LEFT JOIN erp_warehouse_sub u ON u.id = s.from_warehouse_sub_id
+        LEFT JOIN erp_warehouse_sub u1 ON u1.id = s.to_warehouse_sub_id
+        <where>
+            s.id = #{id}
+        </where>
+    </select>
+    <select id="getTransferProductList" resultMap="stockTransferProductModel">
+        SELECT
+        d.product_id AS product_id,
+        d.sku_stock_id AS sku_stock_id,
+        d.transfer_number AS transfer_number,
+        p.pic AS pic,
+        p.name AS name,
+        s.sp_data AS sku,
+        r.rfid AS rfid,
+        wp.product_code,
+        wp.item_no,
+        date_format( wp.stock_in_time, '%Y-%m-%d %H:%i:%s' ) AS stock_in_time
+        FROM erp_stock_transfer_detail d
+        LEFT JOIN shop_product p ON p.id = d.product_id
+        LEFT JOIN shop_sku_stock s ON s.id = d.sku_stock_id AND s.product_id = d.product_id
+        LEFT JOIN erp_stock_transfer_detail_rfid r ON r.stock_transfer_detail_id = d.id
+        LEFT JOIN erp_warehouse_products wp ON wp.rfid = r.rfid
+        <where>
+            d.stock_transfer_id = #{id}
+        </where>
+    </select>
+
+
+</mapper>

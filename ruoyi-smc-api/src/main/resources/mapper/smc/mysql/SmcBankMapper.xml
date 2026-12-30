@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.smc.mapper.SmcBankMapper">
+
+    <resultMap type="com.ruoyi.smc.model.SmcBankListModel" id="SmcBankResult">
+        <result property="id"    column="id"    />
+        <result property="distributorId"    column="distributor_id"    />
+        <result property="accountName"    column="account_name"    />
+        <result property="identityCard"    column="identity_card"    />
+        <result property="bankName"    column="bank_name"    />
+        <result property="accountNo"    column="account_no"    />
+        <result property="phone"    column="phone"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="isDefault"    column="is_default"    />
+        <result property="memberId" column="member_id" />
+        <result property="franchiseeId" column="franchisee_id" />
+    </resultMap>
+
+    <select id="getBankList" resultType="com.ruoyi.smc.model.SmcBankListModel" resultMap="SmcBankResult">
+        SELECT
+        sba.*
+        FROM
+        shop_bank_account sba
+        WHERE
+        sba.member_id = #{memberId}
+        ORDER BY sba.is_default DESC , sba.create_time DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,12 @@
+<template> 
+  <product-detail :is-edit='true'></product-detail>
+</template>
+<script>
+  import ProductDetail from './ProductDetail'
+  export default {
+    name: 'updateProductCombinRemovable',
+    components: { ProductDetail }
+  }
+</script>
+<style scoped>
+</style>

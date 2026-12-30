@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpStockAdjustMapper">
+
+    <resultMap type="com.ruoyi.model.domain.ErpStockAdjust" id="ErpStockAdjustResult">
+        <result property="id" column="id"/>
+        <result property="warehouseId" column="warehouse_id"/>
+        <result property="warehouseSubId" column="warehouse_sub_id"/>
+        <result property="transferTime" column="transfer_time"/>
+        <result property="creator" column="creator"/>
+        <result property="approveTime" column="approve_time"/>
+        <result property="approver" column="approver"/>
+        <result property="status" column="status"/>
+        <result property="rejectReason" column="reject_reason"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.model.SelectStockAdjustModel" id="stockAdjustModelByPageResult"
+               extends="ErpStockAdjustResult">
+        <result property="warehouseName" column="warehouseName"/>
+        <result property="warehouseSubName" column="warehouseSubName"/>
+        <result property="productName" column="productName"/>
+        <result property="productSku" column="productSku"/>
+        <result property="unitName" column="unitName"/>
+    </resultMap>
+
+    <resultMap id="StockAdjustModel" type="com.ruoyi.model.StockAdjustModel">
+        <result property="adjustId" column="adjust_id"/>
+        <result property="checkId" column="check_id"/>
+        <result property="approveTime" column="approve_time"/>
+        <result property="productNumber" column="product_quantity"/>
+        <result property="adjustTime" column="adjust_time"/>
+        <result property="warehouseID" column="warehouse_id"/>
+        <result property="status" column="status"/>
+        <result property="operator" column="operator"/>
+        <result property="terminalNumberId" column="terminal_number_id"/>
+        <result property="warehouseSubId" column="warehouse_sub_id"/>
+        <result property="warehouseSubName" column="warehouse_sub_name"/>
+        <collection property="detailModelList" ofType="com.ruoyi.model.StockAdjustDetailModel">
+            <result property="adjustDetailId" column="adjust_detail_id"/>
+            <result property="productId" column="product_id"/>
+            <result property="productName" column="product_name"/>
+            <result property="adjustQty" column="adjust_quantity"/>
+            <result property="productPic" column="product_pic"/>
+            <result property="skuStockId" column="sku_stock_id"/>
+            <result property="spData" column="sp_data"/>
+            <result property="skuStockPic" column="sku_stock_pic"/>
+        </collection>
+    </resultMap>
+
+    <select id="selectErpStockAdjustModel" resultMap="StockAdjustModel" parameterType="long">
+        SELECT
+        a.id AS adjust_id,
+        a.check_id,
+        a.transfer_time AS adjust_time,
+        a.approve_time,
+        a.warehouse_id,
+        a.warehouse_sub_id,
+        ws.name as warehouse_sub_name,
+        ad.id AS adjust_detail_id,
+        ad.product_id,
+        ad.adjust_number AS adjust_quantity,
+        p.`name` AS product_name,
+        p.pic AS product_pic,
+        ad.sku_stock_id,
+        ss.sp_data,
+        ss.pic AS sku_stock_pic,
+        a.status,
+        a.operator,
+        a.terminal_number_id
+        FROM
+        erp_stock_adjust a
+        LEFT JOIN `erp_stock_adjust_detail` ad ON a.id = ad.stock_adjust_id
+        LEFT JOIN shop_product p ON p.id = ad.product_id
+        LEFT JOIN shop_sku_stock ss ON ss.id = ad.sku_stock_id AND ss.product_id = ad.product_id
+        LEFT JOIN erp_warehouse_sub ws ON ws.id = a.warehouse_sub_id
+        <where>
+            1 = 1
+            <if test="adjustId != null">
+                AND a.id = #{adjustId}
+            </if>
+            <if test="warehouseId != null">
+                AND a.warehouse_id = #{warehouseId}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectErpStockAdjustModelList" resultMap="StockAdjustModel"
+            parameterType="com.ruoyi.erp.form.ErpStockAdjustForm">
+        SELECT
+        a.id AS adjust_id,
+        a.approve_time AS approve_time,
+        a.transfer_time AS adjust_time,
+        a.status,
+        a.warehouse_sub_id,
+        ws.name as warehouse_sub_name,
+        SUM(ABS(ad.adjust_number)) AS product_quantity
+        FROM
+        erp_stock_adjust a
+        LEFT JOIN erp_stock_adjust_detail ad ON ad.stock_adjust_id = a.id
+        LEFT JOIN erp_warehouse_sub ws ON ws.id = a.warehouse_sub_id
+        <where>
+            1 = 1
+            <if test="status != null">
+                AND a.status = #{status}
+            </if>
+            <if test="id != null">
+                AND a.id = #{id}
+            </if>
+            <if test="warehouseId != null">
+                AND a.warehouse_id = #{warehouseId}
+            </if>
+            <if test="warehouseSubId != null">
+                AND a.warehouse_sub_id = #{warehouseSubId}
+            </if>
+
+            <if test="approveBeginTime != null">
+                AND a.approve_time <![CDATA[ >=]]> #{approveBeginTime}
+                AND a.approve_time <![CDATA[ <]]> #{approveEndTime}
+            </if>
+
+            <if test="adjustBeginTime != null">
+                AND a.transfer_time <![CDATA[ >=]]> #{adjustBeginTime}
+                AND a.transfer_time <![CDATA[ <]]> #{adjustEndTime}
+            </if>
+        </where>
+        GROUP BY
+        ad.stock_adjust_id
+        <if test="isSortByApproveTimeDesc != null and isSortByApproveTimeDesc == true">
+            ORDER BY a.approve_time DESC
+        </if>
+        <if test="isSortByTransferTimeDesc != null and isSortByTransferTimeDesc == true">
+            ORDER BY a.transfer_time DESC
+        </if>
+    </select>
+
+    <select id="selectErpStockAdjustList" resultMap="stockAdjustModelByPageResult"
+            parameterType="com.ruoyi.model.domain.ErpStockAdjust">
+        SELECT a.id, a.warehouse_id, a.transfer_time,
+        a.creator, a.approve_time, a.approver,
+        a.status, a.reject_reason,
+        a.remark ,b.name warehouseName,
+        a.warehouse_sub_id ,
+        c.name warehouseSubName
+        FROM erp_stock_adjust a
+        left join erp_warehouse b on a.warehouse_id=b.id
+        left join erp_warehouse c on a.warehouse_sub_id = c.id
+        WHERE 1=1
+        <trim prefix="" suffix="" suffixOverrides="and">
+            <if test="warehouseId != null">
+                and a.warehouse_id = #{warehouseId,jdbcType=INTEGER}
+            </if>
+            <if test="warehouseSubId != null">
+                and a.warehouse_sub_id = #{warehouseSubId,jdbcType=INTEGER}
+            </if>
+            <if test="status != null">
+                and a.status = #{status,jdbcType=INTEGER}
+            </if>
+            <if test="inBeginTime != null">
+                <![CDATA[  and DATE_FORMAT(a.transfer_time, '%Y-%m-%d') >= DATE_FORMAT(#{inBeginTime}, '%Y-%m-%d')    ]]>
+            </if>
+            <if test="inEndTime != null">
+                <![CDATA[  and DATE_FORMAT(a.transfer_time, '%Y-%m-%d') <= DATE_FORMAT(#{inEndTime}, '%Y-%m-%d')    ]]>
+            </if>
+            <if test="approverBeginTime != null">
+                <![CDATA[  and DATE_FORMAT(a.approve_time, '%Y-%m-%d') >= DATE_FORMAT(#{approverBeginTime}, '%Y-%m-%d')    ]]>
+            </if>
+            <if test="approverEndTime != null">
+                <![CDATA[  and DATE_FORMAT(a.approve_time, '%Y-%m-%d') <= DATE_FORMAT(#{approverEndTime}, '%Y-%m-%d')    ]]>
+            </if>
+        </trim>
+        ORDER BY a.id desc
+    </select>
+
+</mapper>

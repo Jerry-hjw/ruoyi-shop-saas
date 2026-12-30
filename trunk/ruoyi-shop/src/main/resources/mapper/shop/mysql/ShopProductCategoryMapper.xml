@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopProductCategoryMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopProductCategory" id="ShopProductCategoryResult">
+        <result property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="sort" column="sort"/>
+        <result property="navStatus" column="nav_status"/>
+        <result property="showStatus" column="show_status"/>
+        <result property="icon" column="icon"/>
+        <result property="remark" column="remark"/>
+        <result property="keywords" column="keywords"/>
+        <result property="productUnit" column="product_unit"/>
+        <result property="productCount" column="product_count"/>
+        <result property="categoryLevel" column="category_level"/>
+        <result property="createTime" column="create_time"/>
+        <result property="alcoholStatus" column="alcohol_status"/>
+    </resultMap>
+
+    <resultMap id="ShopProductCategoryResultModel" type="com.ruoyi.shop.model.ShopProductCategoryModel">
+        <result property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="parentId" column="parentId"/>
+        <result property="parentName" column="parentName"/>
+    </resultMap>
+
+    <select id="getProductCategoryModelById" resultMap="ShopProductCategoryResultModel">
+        SELECT
+            c.id AS id,
+            c.NAME AS name,
+            c.PARENT_ID AS parentId,
+            pc.NAME AS parentName
+        FROM
+            shop_product_category c
+                LEFT JOIN shop_product_category pc ON pc.id = c.PARENT_ID
+        WHERE
+            c.id = #{id}
+    </select>
+
+    <!--    <resultMap type="com.ruoyi.shop.model.ShopProductCategoryModel" id="ShopProductCategoryResultModel">-->
+    <!--        <result property="id"    column="id"    />-->
+    <!--        <result property="name"    column="name"    />-->
+    <!--        <result property="productAttributeId"    column="product_attribute_id"    />-->
+    <!--        <result property="parentId"    column="parent_id"    />-->
+    <!--        <result property="sort"    column="sort"    />-->
+    <!--        <result property="navStatus"    column="nav_status"    />-->
+    <!--        <result property="showStatus"    column="show_status"    />-->
+    <!--        <result property="icon"    column="icon"    />-->
+    <!--        <result property="remark"    column="remark"    />-->
+    <!--        <result property="keywords"    column="keywords"    />-->
+    <!--        <result property="productUnit"    column="product_unit"    />-->
+    <!--        <result property="productCount"    column="product_count"    />-->
+    <!--        <result property="categoryLevel"    column="category_level"    />-->
+    <!--        <result property="createTime"    column="create_time"    />-->
+    <!--    </resultMap>-->
+    <!--    <select id="getList" resultMap="ShopProductCategoryResultModel">-->
+    <!--    SELECT-->
+    <!--    c.id,-->
+    <!--    c.name,-->
+    <!--    a.id as product_attribute_id,-->
+    <!--    c.parentId,-->
+    <!--    c.sort,-->
+    <!--    c.navStatus,-->
+    <!--    c.showStatus,-->
+    <!--    c.icon,-->
+    <!--    c.remark,-->
+    <!--    c.keywords,-->
+    <!--    c.productUnit,-->
+    <!--    c.categoryLevel-->
+    <!--    FROM-->
+    <!--    SHOP_PRODUCT_CATEGORY c-->
+    <!--    LEFT JOIN SHOP_PRODUCT_ATTRIBUTETYPE t ON c.id = t.product_category_id-->
+    <!--    LEFT JOIN SHOP_PRODUCT_ATTRIBUTE a ON c.product_attribute_id = a.id-->
+    <!--    <where>-->
+    <!--        <if test="shopProductCategoryResultModel.id !=null and shopProductCategoryResultModel.id !=''">-->
+    <!--            c.id = #{shopProductCategoryResultModel.id}-->
+    <!--        </if>-->
+    <!--        <if test="shopProductCategoryResultModel.name !=null and shopProductCategoryResultModel.name !=''">-->
+    <!--            AND c.name LIKE CONCAT(CONCAT('%',#{shopProductCategoryResultModel.name}),'%')-->
+    <!--        </if>-->
+    <!--        <if test="shopProductCategoryResultModel.showStatus != null and shopProductCategoryResultModel.showStatus !=''">-->
+    <!--            AND c.show_status = #{shopProductCategoryResultModel.showStatus}-->
+    <!--        </if>-->
+    <!--    </where>-->
+    <!--    </select>-->
+    <!--    <insert id="saveOne" parameterType="ShopProductCategoryResultModel">-->
+    <!--        INSERT INTO SHOP_PRODUCT_CATEGORY(ID,NAME,PARENT_ID,SORT,NAV_STATUS,ICON,REMARK,KEYWORDS,PRODUCT_UNIT,PRODUCT_COUNT,CATEGORY_LEVEL,CREATE_TIME)-->
+    <!--        VALUE (null,#{name},#{parentId},#{sort},#{navStatus},#{showStatus},#{icon},#{remark},#{productUnit},#{productCount},#{category_level},sysdate())-->
+    <!--    </insert>-->
+
+    <resultMap id="listWithChildrenMap" type="com.ruoyi.shop.model.ShopProductCategoryWithChildrenItem"
+               extends="ShopProductCategoryResult">
+        <collection property="children" resultMap="ShopProductCategoryResult"
+                    columnPrefix="child_"></collection>
+    </resultMap>
+
+    <select id="listWithChildren" resultMap="listWithChildrenMap">
+        select
+            c1.id,
+            c1.name,
+            c1.alcohol_status,
+            c2.id   child_id,
+            c2.name child_name,
+            c2.alcohol_status child_alcohol_status
+        from shop_product_category c1 left join shop_product_category c2 on c1.id = c2.parent_id
+        where c1.parent_id = 0
+    </select>
+
+    <select id="getProductCateGoryByIndex" resultMap="ShopProductCategoryResult">
+        select
+            *
+        from shop_product_category c
+        where c.NAV_STATUS = 1
+        and c.SHOW_STATUS = 1
+        order by c.SORT
+        limit 10
+    </select>
+
+
+
+
+</mapper>

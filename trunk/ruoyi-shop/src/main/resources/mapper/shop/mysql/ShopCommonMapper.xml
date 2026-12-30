@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopCommonMapper">
+
+
+    <select id="getTakeItemModel" resultType="com.ruoyi.shop.model.order.ShopOrderItemAndTakeModel">
+        SELECT o.*
+FROM
+(
+SELECT *
+        FROM (SELECT
+        o.id as orderId,
+        oi.id as orderItemId,
+        o.order_sn as orderSn,
+        m.phone as memberPhone,
+        p.id as productId,
+        oi.product_sku_id as productSkuId,
+        p.product_type as productType,
+        oi.product_sn as productSn,
+        oi.product_name as productName,
+        oi.product_quantity-SUM(tdi.take_count) as takeCount,
+        oi.warehouse_id as warehouseId,
+        o.create_time as createTime
+        FROM shop_order_item oi
+        LEFT JOIN shop_take_delivery_item tdi ON oi.id=tdi.order_item_id and tdi.status = 1
+        LEFT JOIN shop_order o ON oi.order_id=o.id
+        LEFT JOIN shop_member m ON m.id=o.member_id
+        LEFT JOIN shop_product p ON oi.product_id=p.id
+        WHERE tdi.id is not null and o.`status` in (1,2)
+        GROUP BY oi.id
+        UNION
+        SELECT
+        o.id as orderId,
+        oi.id as orderItemId,
+        o.order_sn as orderSn,
+        m.phone as memberPhone,
+        p.id as productId,
+        oi.product_sku_id as productSkuId,
+        p.product_type as productType,
+        oi.product_sn as productSn,
+        oi.product_name as productName,
+        oi.product_quantity as takeCount,
+        oi.warehouse_id as warehouseId,
+        o.create_time as createTime
+        FROM shop_order_item oi
+        LEFT JOIN shop_take_delivery_item tdi ON oi.id=tdi.order_item_id and tdi.status = 1
+        LEFT JOIN shop_order o ON oi.order_id=o.id
+        LEFT JOIN shop_member m ON m.id=o.member_id
+        LEFT JOIN shop_product p ON oi.product_id=p.id
+        WHERE tdi.id is null and o.`status` in (1,2) ) o
+        ORDER BY o.createTime desc
+				) o
+				LEFT JOIN shop_order_warehouse_products p on p.order_item_id=o.orderItemId
+				WHERE p.id is null
+    </select>
+
+</mapper>

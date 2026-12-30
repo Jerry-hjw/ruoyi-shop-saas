@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpCompositeDisassembleMapper">
+
+    <resultMap type="com.ruoyi.model.domain.ErpCompositeDisassemble" id="ErpCompositeDisassembleResult">
+        <result property="id" column="id"/>
+        <result property="compositeProductId" column="composite_product_id"/>
+        <result property="uintId" column="uint_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="operatorId" column="operator_id"/>
+        <result property="status" column="status"/>
+        <result property="warehouseId" column="warehouse_id"/>
+        <result property="warehouseSubId" column="warehouse_sub_id"/>
+        <result property="compositeWarehouseProductId" column="composite_warehouse_product_id"/>
+        <result property="remark" column="remark"/>
+        <result property="approvorId" column="approvor_id"/>
+    </resultMap>
+
+    <resultMap id="ErpCompositeDisassembleModelResult" type="com.ruoyi.model.ErpCompositeDisassembleModel">
+        <result property="warehouseName" column="warehouseName"/>
+        <result property="warehouseSubName" column="warehouseSubName"/>
+        <result property="productName" column="productName"/>
+        <result property="skuName" column="skuName"/>
+        <result property="productCode" column="productCode"/>
+        <result property="rfid" column="rfid"/>
+    </resultMap>
+
+    <select id="selectModelListByForm" resultMap="ErpCompositeDisassembleModelResult">
+        SELECT
+        w.`name` AS warehouseName,
+        ws.`name` AS warehouseSubName,
+        p.`name` AS productName,
+        wp.sku_desc AS skuName,
+        wp.rfid,
+        wp.product_code AS productCode,
+        wp.supplier_id AS supplierId,
+        wp.in_price AS purchasePrice,
+        d.*
+        FROM
+        erp_composite_disassemble d
+        LEFT JOIN erp_warehouse w ON w.id = d.warehouse_id
+        LEFT JOIN erp_warehouse_sub ws ON ws.id = d.warehouse_sub_id
+        LEFT JOIN erp_warehouse_products wp ON wp.id = d.composite_warehouse_product_id
+        LEFT JOIN shop_product p ON p.id = wp.product_id
+        <where>
+            1 = 1
+            <if test="status != null">
+                AND d.status = #{status}
+            </if>
+            <if test="warehouseId != null">
+                AND wp.warehouse_id = #{warehouseId}
+            </if>
+            <if test="warehouseSubId != null">
+                AND wp.warehouse_sub_id = #{warehouseSubId}
+            </if>
+            <if test="productName != null and productName != ''">
+                AND p.`name` LIKE concat(concat('%', #{productName}), '%')
+            </if>
+            <if test="rfid != null and rfid != ''">
+                AND wp.rfid LIKE concat(concat('%', #{rfid}), '%')
+            </if>
+            <if test="productCode != null and productCode != ''">
+                AND wp.product_code LIKE concat(concat('%', #{productCode}), '%')
+            </if>
+            <if test="id != null">
+                AND d.id LIKE concat(concat('%', #{id}), '%')
+            </if>
+            <if test="beginTime != null">
+                AND d.create_time <![CDATA[ >=]]> #{beginTime}
+            </if>
+            <if test="endTime != null">
+                AND d.create_time <![CDATA[ <]]> #{endTime}
+            </if>
+        </where>
+        ORDER BY
+        d.id DESC
+    </select>
+    <select id="getDisassembleDetail" resultType="com.ruoyi.model.DisassembleProductModel">
+        SELECT pcr.product_combin_stock AS quantity,
+        p.name AS productName,
+        p.id AS productId,
+        s.sp_data AS skuName,
+        s.id AS productSkuId,
+        u.name AS unitName,
+        u.id AS unitId
+        FROM shop_product_combin_removable pcr
+        LEFT JOIN shop_product p ON p.id = pcr.product_combin_id
+        LEFT JOIN shop_sku_stock s ON pcr.product_combin_sku_id = s.id
+        LEFT JOIN erp_unit u ON p.erp_unit_id = u.id
+        <where>
+            pcr.product_main_id = #{id}
+        </where>
+    </select>
+
+</mapper>

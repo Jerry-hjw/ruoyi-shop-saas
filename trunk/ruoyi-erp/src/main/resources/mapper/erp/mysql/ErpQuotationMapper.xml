@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpQuotationMapper">
+
+    <!--    <resultMap id="ErpQuotationResult" type="com.ruoyi.erp.domain.ErpQuotation">-->
+    <!--        <result property="quotationId" column=""/>-->
+    <!--        <result property="productId" column="id"/>-->
+    <!--        <result property="id" column="id"/>-->
+    <!--        <result property="id" column="id"/>-->
+    <!--        <result property="id" column="id"/>-->
+    <!--        <result property="id" column="id"/>-->
+    <!--        <result property="id" column="id"/>-->
+    <!--        <result property="id" column="id"/>-->
+    <!--        <result property="id" column="id"/>-->
+    <!--        <result property="id" column="id"/>-->
+    <!--        <result property="id" column="id"/>-->
+    <!--        <result property="id" column="id"/>-->
+
+    <!--    </resultMap>-->
+
+    <!--    <resultMap id="ErpQuotationModelResult" type="com.ruoyi.model.ErpQuotationModel" extends="ErpQuotationResult">-->
+
+    <!--    </resultMap>-->
+
+    <select id="getDetail" resultType="com.ruoyi.model.ErpQuotationDetailModel">
+        select a.id,
+               b.PRODUCT_ID,
+               c.name     product_name,
+               ss.sp_data sp_data,
+               b.before_price,
+               b.price
+        from erp_quotation a
+                 left join erp_quotation_product b on a.id = b.quotation_id
+                 left join shop_product c on b.PRODUCT_ID = c.id
+                 LEFT JOIN shop_sku_stock ss ON ss.product_id = b.product_id and ss.id = b.sku_stock_id
+        where a.id = #{id}
+    </select>
+</mapper>

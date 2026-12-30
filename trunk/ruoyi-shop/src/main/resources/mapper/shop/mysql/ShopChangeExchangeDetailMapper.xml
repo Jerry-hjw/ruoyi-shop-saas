@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopChangeExchangeDetailMapper">
+
+    <resultMap type="ShopChangeExchangeDetail" id="ShopChangeExchangeDetailResult">
+        <result property="id"    column="id"    />
+        <result property="changeExchangeId"    column="change_exchange_id"    />
+        <result property="targetCurrency"    column="target_currency"    />
+        <result property="sourceCurrency"    column="source_currency"    />
+        <result property="exchangeRate"    column="exchange_rate"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+    <select id="getListById" resultType="com.ruoyi.shop.domain.ShopChangeExchangeDetail">
+        select
+            scd.*,
+            ra.exchange_rate exchange_rate_curren
+        from
+            shop_change_exchange_detail scd
+                left join shop_base_exchange_rate ra on
+                ra.target_currency = scd.target_currency
+        where change_exchange_id = #{id}
+    </select>
+
+
+</mapper>

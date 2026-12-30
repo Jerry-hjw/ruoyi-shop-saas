@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpStockAdjustDetailRfidMapper">
+
+    <resultMap id="ErpStockAdjustDetailRfidModelResultMap" type="com.ruoyi.model.ErpStockAdjustDetailRfidModel">
+        <result property="rfid" column="rfid"/>
+        <result property="stockInTime" column="stock_in_time"/>
+        <result property="productSn" column="product_code"/>
+        <result property="remark" column="remark"/>
+        <result property="itemNo" column="item_no"/>
+    </resultMap>
+
+    <select id="selectModelListByQueryForm" resultMap="ErpStockAdjustDetailRfidModelResultMap"
+            resultType="com.ruoyi.erp.form.ErpStockAdjustDetailRfidForm">
+        SELECT
+        r.rfid,
+        r.remark,
+        wps.stock_in_time,
+        wps.item_no,
+        wps.product_code
+        FROM
+        erp_stock_adjust_detail_rfid r
+        LEFT JOIN erp_warehouse_products wps ON wps.rfid = r.rfid
+        <where>
+            1 = 1
+            <if test="stockAdjustDetailId != null">
+                AND r.stock_adjust_detail_id = #{stockAdjustDetailId}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectProductRfidModelList" resultType="com.ruoyi.model.ProductRfidModel"
+            parameterType="com.ruoyi.erp.form.ErpRfidForm">
+        SELECT
+        dr.rfid AS rfid,
+        dr.remark AS adjustRemark,
+        wp.product_code AS productCode,
+        wp.stock_in_time AS stockInTime,
+        wp.stock_in_id AS stockInId,
+        wp.create_time AS createTime,
+        wp.update_time AS updateTime,
+        wp.status AS warehouseProductsStatus
+        FROM
+        erp_stock_adjust_detail_rfid dr
+        LEFT JOIN erp_warehouse_products wp ON dr.rfid = wp.rfid
+        <where>
+            dr.stock_adjust_detail_id = #{id}
+
+            <if test="warehouseProductsStatus != null">
+                AND wp.status = #{warehouseProductsStatus}
+            </if>
+
+            <if test="rfid != null and rfid != ''">
+                AND dr.rfid LIKE CONCAT('%', #{rfid}, '%')
+            </if>
+
+            <if test="productCode != null and productCode != ''">
+                AND wp.product_code LIKE CONCAT('%', #{productCode}, '%')
+            </if>
+
+            <if test="stockInId != null">
+                AND wp.stock_in_id LIKE CONCAT('%', #{stockInId}, '%')
+            </if>
+
+            <if test="stockInBeginTime != null">
+                AND wp.stock_in_time <![CDATA[ >=]]> #{stockInBeginTime}
+            </if>
+            <if test="stockInEndTime != null">
+                AND wp.stock_in_time <![CDATA[ <]]> #{stockInEndTime}
+            </if>
+
+            <if test="createBeginTime != null">
+                AND wp.create_time <![CDATA[ >=]]> #{createBeginTime}
+            </if>
+            <if test="createEndTime != null">
+                AND wp.create_time <![CDATA[ <]]> #{createEndTime}
+            </if>
+
+            <if test="updateBeginTime != null">
+                AND wp.update_time <![CDATA[ >=]]> #{updateBeginTime}
+            </if>
+            <if test="updateEndTime != null">
+                AND wp.update_time <![CDATA[ <]]> #{updateEndTime}
+            </if>
+
+        </where>
+    </select>
+
+</mapper>

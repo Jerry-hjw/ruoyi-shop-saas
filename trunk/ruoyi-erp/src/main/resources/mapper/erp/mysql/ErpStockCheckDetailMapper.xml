@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpStockCheckDetailMapper">
+
+    <resultMap type="com.ruoyi.model.domain.ErpStockCheckDetail" id="ErpStockCheckDetailResult">
+        <result property="id" column="id"/>
+        <result property="stockCheckId" column="stock_check_id"/>
+        <result property="productId" column="product_id"/>
+        <result property="skuStockId" column="sku_stock_id"/>
+        <result property="theoryQuantity" column="theory_quantity"/>
+        <result property="actualQuantity" column="actual_quantity"/>
+        <result property="differentlQuantity" column="differentl_quantity"/>
+        <result property="unitId" column="unit_id"/>
+        <result property="remark" column="remark"/>
+        <result property="theoryLockQuantity" column="theory_lock_quantity"/>
+        <result property="actualLockQuantity" column="actual_lock_quantity"/>
+        <result property="differentLockQuantity" column="different_lock_quantity"/>
+        <result property="theoryConstituteQuantity" column="theory_constitute_quantity"/>
+        <result property="actualConstituteQuantity" column="actual_constitute_quantity"/>
+        <result property="differentConstituteQuantity" column="different_constitute_quantity"/>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.model.CheckDetailModel" id="stockCheckDetailModelByPageResult"
+               extends="ErpStockCheckDetailResult">
+        <result property="warehouseId" column="warehouse_id"/>
+        <result property="warehouseName" column="warehouseName"/>
+        <result property="warehouseSubId" column="warehouse_sub_id"/>
+        <result property="warehouseSubName" column="warehouseSubName"/>
+        <result property="productName" column="productName"/>
+        <result property="skuStockName" column="skuStockName"/>
+        <result property="unitName" column="unitName"/>
+        <result property="stockCount" column="stock_count"/>
+        <result property="sumPrice" column="sum_price"/>
+    </resultMap>
+
+    <select id="getCheckDetailModelByCheckId" parameterType="com.ruoyi.model.CheckModel"
+            resultMap="stockCheckDetailModelByPageResult">
+        SELECT
+        a.id,
+        z.warehouse_id,
+        z.warehouse_sub_id,
+        a.stock_check_id,
+        a.product_id,
+        a.sku_stock_id,
+        a.theory_quantity,
+        a.actual_quantity,
+        a.differentl_quantity,
+        a.unit_id,
+        a.remark,
+        c.NAME productName,
+        d.sp_data skuStockName,
+        erp_unit.NAME unitName,
+        a.theory_lock_quantity,
+        a.actual_lock_quantity,
+        a.different_lock_quantity,
+        a.theory_constitute_quantity,
+        a.actual_constitute_quantity,
+        a.different_constitute_quantity
+        FROM
+        erp_stock_check_detail a
+        LEFT JOIN erp_stock_check z ON z.id = a.stock_check_id
+        LEFT JOIN shop_product c ON a.product_id = c.id
+        LEFT JOIN shop_sku_stock d ON a.sku_stock_id = d.id
+        LEFT JOIN erp_unit ON a.unit_id = erp_unit.id
+        <where>
+            <if test="productId != null">
+                and a.product_id = #{productId}
+            </if>
+            <if test="productName != null">
+                and c.name like CONCAT('%', #{productName}, '%')
+            </if>
+            <if test="productSkuId != null">
+                and a.sku_stock_id = #{productSkuId}
+            </if>
+            <if test='queryType != null and queryType == "diff"'>
+                a.theory_quantity != a.actual_quantity
+            </if>
+            and stock_check_id = #{id}
+        </where>
+    </select>
+
+    <select id="getCheckDetailModelByCheckIdByPage" resultMap="stockCheckDetailModelByPageResult">
+        SELECT
+        a.id,
+        a.stock_check_id,
+        a.product_id,
+        a.sku_stock_id,
+        a.theory_quantity,
+        a.actual_quantity,
+        a.differentl_quantity,
+        a.unit_id,
+        a.remark,
+        c.NAME productName,
+        d.sp_data skuStockName,
+        erp_unit.NAME unitName,
+        a.theory_lock_quantity,
+        a.actual_lock_quantity,
+        a.different_lock_quantity,
+        a.theory_constitute_quantity,
+        a.actual_constitute_quantity,
+        a.different_constitute_quantity,
+        a.theory_quantity+a.theory_lock_quantity+a.theory_constitute_quantity stock_count,
+        (a.theory_quantity + a.theory_lock_quantity + a.theory_constitute_quantity)* (case when d.id is null then ifnull(pd.price,0)
+        else ifnull(d.price,0) end) sum_price
+        FROM
+        erp_stock_check_detail a
+        LEFT JOIN shop_product c ON a.product_id = c.id
+        LEFT JOIN shop_sku_stock d ON a.sku_stock_id = d.id
+        LEFT JOIN erp_unit ON a.unit_id = erp_unit.id
+        LEFT JOIN shop_product_detail pd ON pd.product_id = a.product_id
+        <where>
+            1 = 1
+            AND stock_check_id = #{id}
+            AND pd.warehouse_type = #{warehouseType}
+            <if test="productId != null">
+                AND a.product_id = #{productId}
+            </if>
+            <if test="productName != null">
+                AND c.name like CONCAT(CONCAT('%', #{productName}), '%')
+            </if>
+            <if test="productSkuId != null">
+                AND a.sku_stock_id = #{productSkuId}
+            </if>
+            <if test='onlyShowDifferent != null and onlyShowDifferent == true'>
+                AND (
+                (a.differentl_quantity IS NOT NULL AND a.differentl_quantity != 0) OR
+                (a.different_lock_quantity IS NOT NULL AND a.different_lock_quantity != 0) OR
+                (a.different_constitute_quantity IS NOT NULL AND a.different_constitute_quantity != 0)
+                )
+            </if>
+        </where>
+        ORDER BY c.pos_update_time DESC
+    </select>
+
+    <delete id="deleteByCheckId">
+        delete
+        from erp_stock_check_detail
+        where stock_check_id = #{id}
+    </delete>
+
+    <update id="updateActualQuantityById">
+        update erp_stock_check_detail
+        set actual_quantity= #{actualQuantity},
+            differentl_quantity=#{differentlQuantity}
+        where id = #{id}
+    </update>
+
+
+</mapper>

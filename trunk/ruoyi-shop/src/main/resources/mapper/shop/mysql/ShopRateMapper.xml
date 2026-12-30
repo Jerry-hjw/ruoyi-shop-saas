@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopRateMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopRate" id="ShopRateResult">
+        <result property="id"    column="id"    />
+        <result property="rateTemplateId"    column="rate_template_id"    />
+        <result property="bondedTariffRateDiscount"    column="bonded_tariff_rate_discount"    />
+        <result property="bondedVatRate"    column="bonded_vat_rate"    />
+        <result property="bondedVatRateDiscount"    column="bonded_vat_rate_discount"    />
+        <result property="bondedConsumptionRate"    column="bonded_consumption_rate"    />
+        <result property="bondedConsumptionRateDiscount"    column="bonded_consumption_rate_discount"    />
+        <result property="domesticTariffRate"    column="domestic_tariff_rate"    />
+        <result property="domesticTariffRateDiscount"    column="domestic_tariff_rate_discount"    />
+        <result property="domesticVatRate"    column="domestic_vat_rate"    />
+        <result property="domesticVatRateDiscount"    column="domestic_vat_rate_discount"    />
+        <result property="domesticConsumptionRate"    column="domestic_consumption_rate"    />
+        <result property="domesticConsumptionRateDiscount"    column="domestic_consumption_rate_discount"    />
+        <result property="overseasTariffRate"    column="overseas_tariff_rate"    />
+        <result property="overseasTariffRateDiscount"    column="overseas_tariff_rate_discount"    />
+        <result property="overseasVatRate"    column="overseas_vat_rate"    />
+        <result property="overseasVatRateDiscount"    column="overseas_vat_rate_discount"    />
+        <result property="bondedTariffRate"    column="bonded_tariff_rate"    />
+        <result property="overseasConsumptionRate"    column="overseas_consumption_rate"    />
+        <result property="overseasConsumptionRateDiscount"    column="overseas_consumption_rate_discount"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+
+</mapper>

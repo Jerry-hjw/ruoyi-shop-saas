@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpStockCheckMapper">
+
+    <resultMap type="com.ruoyi.model.domain.ErpStockCheck" id="ErpStockCheckResult">
+        <result property="id" column="id"/>
+        <result property="warehouseId" column="warehouse_id"/>
+        <result property="checkTime" column="check_time"/>
+        <result property="creator" column="creator"/>
+        <result property="approveTime" column="approve_time"/>
+        <result property="approver" column="approver"/>
+        <result property="status" column="status"/>
+        <result property="rejectReason" column="reject_reason"/>
+        <result property="remark" column="remark"/>
+        <result property="adjustId" column="adjust_id"/>
+        <result property="checkCompletedTime" column="check_completed_time"/>
+        <result property="operator" column="operator"/>
+        <result property="terminalNumberId" column="terminal_number_id"/>
+        <result property="warehouseSubId" column="warehouse_sub_id"/>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.model.CheckModel" id="ErpStockCheckModelList">
+        <result property="id" column="check_id"/>
+        <result property="warehouseName" column="warehouse_name"/>
+        <result property="warehouseSubName" column="warehouse_sub_name"/>
+        <result property="checkTime" column="check_time"/>
+        <result property="checkCompletedTime" column="check_completed_time"/>
+        <result property="checkStatus" column="check_status"/>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.model.ErpCheckDetailModel" id="ErpStockCheckModelDetail">
+        <result property="checkId" column="check_id"/>
+        <result property="checkStatus" column="check_status"/>
+        <result property="operator" column="operator"/>
+        <result property="terminalNumberId" column="terminal_number_id"/>
+        <result property="warehouseName" column="warehouse_name"/>
+        <result property="warehouseSubName" column="warehouse_sub_name"/>
+        <result property="checkBeginTime" column="check_begin_time"/>
+        <result property="checkCompletedTime" column="check_completed_time"/>
+        <result property="productId" column="product_id"/>
+        <result property="productName" column="product_name"/>
+
+        <result property="theoryQuantity" column="theory_quantity"/>
+        <result property="actualQuantity" column="actual_quantity"/>
+        <result property="differentQuantity" column="differentl_quantity"/>
+
+        <result property="theoryLockQuantity" column="theory_lock_quantity"/>
+        <result property="actualLockQuantity" column="actual_lock_quantity"/>
+        <result property="differentLockQuantity" column="different_lock_quantity"/>
+
+        <result property="theoryConstituteQuantity" column="theory_constitute_quantity"/>
+        <result property="actualConstituteQuantity" column="actual_constitute_quantity"/>
+        <result property="differentConstituteQuantity" column="different_constitute_quantity"/>
+
+        <result property="productPic" column="product_pic"/>
+        <result property="skuStockId" column="sku_stock_id"/>
+        <result property="spData" column="sp_data"/>
+        <result property="skuStockPic" column="sku_stock_pic"/>
+    </resultMap>
+
+    <resultMap id="ErpStockCheckModelResult" type="com.ruoyi.model.ErpStockCheckModel"
+               extends="ErpStockCheckResult">
+        <result property="warehouseName" column="warehouseName"/>
+        <result property="warehouseSubName" column="warehouseSubName"/>
+        <result property="approverName" column="approverName"/>
+        <result property="operatorName" column="operatorName"/>
+    </resultMap>
+
+    <select id="selectModelList" resultMap="ErpStockCheckModelResult">
+        SELECT
+        c.*,
+        w.`name` AS warehouseName,
+        ws.`name` AS warehouseSubName,
+        o.operator_name AS operatorName,
+        u.user_name AS approverName
+        FROM
+        erp_stock_check c
+        LEFT JOIN erp_warehouse w ON w.id = c.warehouse_id
+        LEFT JOIN erp_warehouse_sub ws ON ws.id = c.warehouse_sub_id
+        LEFT JOIN shop_take_delivery_operator o ON o.id = c.operator
+        LEFT JOIN sys_user u ON u.id = c.approver
+        <where>
+            1 = 1
+            <if test="status != null">
+                AND c.status = #{status}
+            </if>
+            <if test="warehouseId != null">
+                AND c.warehouse_id = #{warehouseId}
+            </if>
+            <if test="warehouseSubId != null">
+                AND c.warehouse_sub_id = #{warehouseSubId}
+            </if>
+            <if test="inBeginTime != null">
+                AND c.check_time <![CDATA[ >=]]> #{inBeginTime}
+            </if>
+            <if test="inEndTime != null">
+                AND c.check_time <![CDATA[ <]]> #{inEndTime}
+            </if>
+        </where>
+        ORDER BY
+        c.id DESC
+    </select>
+
+    <select id="getCheckByWarehouseId" resultMap="ErpStockCheckResult">
+        select *
+        from erp_stock_check
+        where warehouse_id = #{warehouseId}
+    </select>
+
+    <select id="selectModelListByForm" resultMap="ErpStockCheckModelList"
+            parameterType="com.ruoyi.erp.form.ErpStockCheckForm">
+        SELECT
+        c.id AS check_id,
+        c.check_time,
+        c.check_completed_time,
+        w.`name` AS warehouse_name,
+        ws.`name` AS warehouse_sub_name,
+        c.STATUS AS check_status
+        FROM
+        erp_stock_check c
+        LEFT JOIN erp_warehouse w ON w.id = c.warehouse_id
+        LEFT JOIN erp_warehouse_sub ws ON ws.id = c.warehouse_sub_id
+        <where>
+            1 = 1
+            <if test="status == null">
+                AND c.status IN (4, 2, 3)
+            </if>
+            <if test="status != null">
+                AND c.status = #{status}
+            </if>
+            <if test="warehouseSubId != null">
+                AND c.warehouse_sub_id = #{warehouseSubId}
+            </if>
+        </where>
+        <if test="isSortByCheckTimeDesc != null and isSortByCheckTimeDesc == true">
+            ORDER BY c.check_time DESC
+        </if>
+        <if test="isSortByCheckTimeDesc != null and isSortByCheckTimeDesc == false">
+            ORDER BY c.check_time ASC
+        </if>
+        <if test="isSortByApproveTimeDesc != null and isSortByApproveTimeDesc == true">
+            ORDER BY c.approve_time DESC
+        </if>
+        <if test="isSortByApproveTimeDesc != null and isSortByApproveTimeDesc == false">
+            ORDER BY c.approve_time ASC
+        </if>
+        <if test="isSortByCheckCompletedTimeDesc != null and isSortByCheckCompletedTimeDesc == true">
+            ORDER BY c.check_completed_time DESC
+        </if>
+        <if test="isSortByCheckCompletedTimeDesc != null and isSortByCheckCompletedTimeDesc == false">
+            ORDER BY c.check_completed_time ASC
+        </if>
+    </select>
+
+    <select id="selectErpStockCheckModel" parameterType="long" resultMap="ErpStockCheckModelDetail">
+        SELECT
+        c.id AS check_id,
+        c.STATUS AS check_status,
+        c.check_time AS check_begin_time,
+        c.check_completed_time,
+        c.operator,
+        c.terminal_number_id,
+        w.`name` AS warehouse_name,
+        ws.`name` AS warehouse_sub_name,
+        cd.theory_quantity,
+        cd.actual_quantity,
+        cd.differentl_quantity,
+        cd.theory_lock_quantity,
+        cd.actual_lock_quantity,
+        cd.different_lock_quantity,
+        cd.theory_constitute_quantity,
+        cd.actual_constitute_quantity,
+        cd.different_constitute_quantity,
+        p.id AS product_id,
+        p.`name` AS product_name,
+        p.pic AS product_pic,
+        ss.id AS sku_stock_id,
+        ss.sp_data,
+        ss.pic AS sku_stock_pic
+        FROM
+        erp_stock_check c
+        LEFT JOIN erp_stock_check_detail cd ON c.id = cd.stock_check_id
+        LEFT JOIN erp_warehouse w ON w.id = c.warehouse_id
+        LEFT JOIN erp_warehouse_sub ws ON ws.id = c.warehouse_sub_id
+        LEFT JOIN shop_product p ON p.id = cd.product_id
+        LEFT JOIN shop_sku_stock ss ON ss.id = cd.sku_stock_id AND ss.product_id = cd.product_id
+        <where>
+            1 = 1
+            <if test="checkId != null">
+                AND c.id = #{checkId}
+            </if>
+        </where>
+        ORDER BY p.id DESC
+    </select>
+
+    <select id="countCheckQuantity" resultType="integer">
+        SELECT
+        COUNT(*)
+        FROM
+        erp_stock_check c
+        LEFT JOIN erp_stock_check_detail d ON d.stock_check_id = c.id
+        LEFT JOIN erp_stock_check_detail_rfid r ON r.stock_check_detail_id = d.id
+        <where>
+            1 = 1
+            <if test="checkId != null">
+                AND c.id = #{checkId}
+            </if>
+            <if test="checkStatus != null">
+                AND r.check_status = #{checkStatus}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectCheckRfidModelList" resultType="com.ruoyi.model.ErpCheckRfidModel">
+        SELECT
+        r.rfid,
+        wp.product_code AS productCode,
+        wp.product_id AS productId,
+        wp.sku_stock_id AS specId,
+        wp.stock_in_time AS stockInTime,
+        r.update_time AS updateTime
+        FROM
+        erp_stock_check c
+        LEFT JOIN erp_stock_check_detail d ON d.stock_check_id = c.id
+        LEFT JOIN erp_stock_check_detail_rfid r ON r.stock_check_detail_id = d.id
+        LEFT JOIN erp_warehouse_products wp ON wp.rfid = r.rfid
+        <where>
+            1 = 1
+            <if test="checkId != null">
+                AND c.id = #{checkId}
+            </if>
+            <if test="checkStatus != null">
+                AND r.check_status = #{checkStatus}
+            </if>
+            <if test="updateTime != null">
+                AND r.update_time <![CDATA[ >]]> #{updateTime}
+            </if>
+        </where>
+        ORDER BY wp.id DESC
+    </select>
+    <select id="getPrice" resultType="java.math.BigDecimal">
+        select case when #{skuStockId} is null then ifnull(pd.price,0)
+        else ifnull(ss.price,0) end price
+        FROM
+        shop_product_detail pd
+        LEFT JOIN shop_product p ON pd.product_id = p.id
+        LEFT JOIN shop_sku_stock ss ON pd.product_id = ss.product_id
+        where p.id = #{productId}
+        AND p.delete_status = 0
+        AND pd.warehouse_type = #{warehouseType}
+        <if test="skuStockId !=null">
+            AND ss.id = #{skuStockId}
+        </if>
+        <if test="skuStockId == null">
+            AND ss.id is null
+        </if>
+    </select>
+
+</mapper>

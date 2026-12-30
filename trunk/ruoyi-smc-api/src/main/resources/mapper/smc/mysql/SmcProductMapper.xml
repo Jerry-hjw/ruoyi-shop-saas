@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.smc.mapper.SmcProductMapper">
+
+    <select id="getProductDetailBySeckill" resultType="com.ruoyi.smc.model.SmcProductDetailModel">
+        SELECT
+            p.id as id,
+            ap.warehouse_type as warehouseType,
+            p.pic as pic,
+            p.album_pics as albumPics,
+            p.name as name,
+            p.sub_title as subTitle,
+            p.detail_html as detailHtml,
+            p.detail_mobile_html as detailMobileHtml,
+            s.price as price,
+            d.original_price as originalPrice,
+            d.agent_price as agentPrice,
+            d.sec_agent_price as secAgentPrice,
+            d.regional_agent_price as regionalAgentPrice,
+            d.provincial_agent_price as provincialAgentPrice,
+            SUM(ac.surplus_stock) as stock,
+            SUM(ac.count) as count,
+            p.brand_id as brandId,
+            p.brand_name as brandName,
+            p.rate_template_id as rateTemplateId,
+            p.product_type as productType,
+            b.logo as brandPic,
+            p.spec_type as specType,
+            s.limit_count as limitCount,
+            a.end_time as endTime,
+            d.sale as sale,
+            p.is_collection as isCollection,
+            IFNULL(u.name, '') as unit,
+            IFNULL(sc.product_combin_stock, 0) as combinStock,
+            funCommission(
+                #{franchiseeType},
+            s.price,
+            d.agent_price,
+            d.sec_agent_price ,
+            d.regional_agent_price,
+            d.provincial_agent_price,
+            r.id,
+            IF(#{franchiseeType} IS NULL, IFNULL(r.promotion_type, 1), 1),
+            IF(#{franchiseeType} IS NULL, IFNULL(r.share_ratio, #{shareRatio}), #{shareRatio}),
+            IF(#{franchiseeType} IS NULL, IFNULL(r.share_amount, 0), 0)) as commission
+        FROM shop_seckill_activity_time_product ap
+            LEFT JOIN shop_product p on p.id=ap.product_id
+            LEFT JOIN erp_unit u ON p.erp_unit_id = u.id
+            LEFT JOIN shop_product_combin_removable sc on sc.product_main_id = p.id
+            LEFT JOIN shop_product_detail d on d.product_id=ap.product_id AND ap.warehouse_type = d.warehouse_type
+            LEFT JOIN shop_secondkill_activity_time a on a.id=ap.seckill_time_id
+            LEFT JOIN shop_brand b on b.id=p.brand_id
+            LEFT JOIN shop_seckill_activity_time_sku s on s.id=ap.show_price_sku_id
+            LEFT JOIN shop_seckill_activity_time_sku ac on ap.id=ac.seckill_time_product_id
+            LEFT JOIN shop_distributor_promotion r on ap.product_id = r.product_id and ap.warehouse_type = r.warehouse_type AND r.status = 1 AND r.begin_time &lt;= now() AND r.end_time &gt; now()
+        WHERE
+            ap.id = #{id}
+    </select>
+
+    <select id="getProductDetailByActivity" resultType="com.ruoyi.smc.model.SmcProductDetailModel">
+        SELECT
+            p.id as id,
+            ap.warehouse_type as warehouseType,
+            p.pic as pic,
+            p.album_pics as albumPics,
+            p.name as name,
+            p.sub_title as subTitle,
+            p.detail_mobile_html as detailMobileHtml,
+            s.price as price,
+            d.original_price as originalPrice,
+            d.agent_price as agentPrice,
+            d.sec_agent_price as secAgentPrice,
+            d.regional_agent_price as regionalAgentPrice,
+            d.provincial_agent_price as provincialAgentPrice,
+            SUM(ac.surplus_stock) as stock,
+            SUM(ac.count) as count,
+            p.brand_id as brandId,
+            p.brand_name as brandName,
+            b.logo as brandPic,
+            p.spec_type as specType,
+            p.rate_template_id as rateTemplateId,
+            p.product_type as productType,
+            s.limit_count as limitCount,
+            a.end_time as endTime,
+            d.sale as sale,
+            p.is_collection as isCollection,
+            IFNULL(u.name, '') as unit,
+            IFNULL(sc.product_combin_stock, 0) as combinStock,
+            funCommission(
+               #{franchiseeType},
+               s.price,
+               d.agent_price,
+               d.sec_agent_price ,
+               d.regional_agent_price,
+               d.provincial_agent_price,
+               r.id,
+               IF(#{franchiseeType} IS NULL, IFNULL(r.promotion_type, 1), 1),
+               IF(#{franchiseeType} IS NULL, IFNULL(r.share_ratio, #{shareRatio}), #{shareRatio}),
+               IF(#{franchiseeType} IS NULL, IFNULL(r.share_amount, 0), 0)) as commission
+        FROM shop_activity_product ap
+            LEFT JOIN shop_product p on p.id=ap.product_id
+            LEFT JOIN erp_unit u ON p.erp_unit_id = u.id
+            LEFT JOIN shop_product_combin_removable sc on sc.product_main_id = p.id
+            LEFT JOIN shop_product_detail d on d.product_id=ap.product_id AND ap.warehouse_type = d.warehouse_type
+            LEFT JOIN shop_activity a on a.id=ap.activity_id
+            LEFT JOIN shop_brand b on b.id=p.brand_id
+            LEFT JOIN shop_activity_sku s on s.id=ap.show_price_sku_id
+            LEFT JOIN shop_activity_sku ac on ap.id=ac.activity_product_id
+            LEFT JOIN shop_distributor_promotion r on ap.product_id = r.product_id and ap.warehouse_type = r.warehouse_type AND r.status = 1 AND r.begin_time &lt;= now() AND r.end_time &gt; now()
+        WHERE
+            ap.id = #{id}
+    </select>
+
+
+    <select id="getProductDetail" resultType="com.ruoyi.smc.model.SmcProductDetailModel">
+        SELECT
+            p.id as id,
+            p.pic as pic,
+            p.album_pics as albumPics,
+            p.name as name,
+            p.sub_title as subTitle,
+            p.detail_mobile_html as detailMobileHtml,
+            d.price as price,
+            d.original_price as originalPrice,
+            d.agent_price as agentPrice,
+            d.sec_agent_price as secAgentPrice,
+            d.regional_agent_price as regionalAgentPrice,
+            d.provincial_agent_price as provincialAgentPrice,
+            d.sale_stock as stock,
+            d.warehouse_type as warehouseType,
+            p.brand_id as brandId,
+            p.brand_name as brandName,
+            b.logo as brandPic,
+            p.spec_type as specType,
+            p.rate_template_id as rateTemplateId,
+            p.product_type as productType,
+            d.sale as sale,
+            p.is_collection as isCollection,
+            IFNULL(u.name, '') as unit,
+            IFNULL(sc.product_combin_stock, 0) as combinStock,
+            funCommission(
+                #{franchiseeType},
+                d.price,
+                d.agent_price,
+                d.sec_agent_price ,
+                d.regional_agent_price,
+                d.provincial_agent_price,
+                r.id,
+                IF(#{franchiseeType} IS NULL, IFNULL(r.promotion_type, 1), 1),
+                IF(#{franchiseeType} IS NULL, IFNULL(r.share_ratio, #{shareRatio}), #{shareRatio}),
+                IF(#{franchiseeType} IS NULL, IFNULL(r.share_amount, 0), 0)) as commission
+        FROM shop_product p
+            LEFT JOIN shop_product_detail d on d.product_id=p.id AND d.warehouse_type = #{warehouseType}
+            LEFT JOIN shop_brand b on b.id=p.brand_id
+            LEFT JOIN erp_unit u ON p.erp_unit_id = u.id
+            LEFT JOIN shop_product_combin_removable sc on sc.product_main_id = p.id
+            LEFT JOIN shop_distributor_promotion r on d.product_id = r.product_id and d.warehouse_type = r.warehouse_type AND r.status = 1 AND r.begin_time &lt;= now() AND r.end_time &gt; now()
+        WHERE
+            p.id = #{id}
+          AND p.delete_status = 0
+          AND p.publish_status = 1
+          AND d.status = 1
+    </select>
+
+
+    <select id="searchProduct" resultType="com.ruoyi.smc.model.SmcProductListModel">
+        SELECT * FROM (
+        SELECT
+        d.price as price,
+        funProductPrice (
+            #{franchiseeType},
+            d.price,
+            d.agent_price,
+            d.sec_agent_price,
+            d.regional_agent_price,
+            d.provincial_agent_price
+            ) AS franchiseePrice,
+        IFNULL(d.sale_stock, 0) as stockQuantity,
+        d.original_price as originalPrice,
+        d.warehouse_type as warehouseType,
+        d.sale as sale,
+        p.name as name,
+        p.pic as pic,
+        p.id as productId,
+        p.sub_title as subTitle,
+        p.is_collection as isCollection,
+        funCommission(
+            #{franchiseeType},
+            d.price,
+            d.agent_price,
+            d.sec_agent_price ,
+            d.regional_agent_price,
+            d.provincial_agent_price,
+            r.id,
+            IF(#{franchiseeType} IS NULL, IFNULL(r.promotion_type, 1), 1),
+            IF(#{franchiseeType} IS NULL, IFNULL(r.share_ratio, #{shareRatio}), #{shareRatio}),
+            IF(#{franchiseeType} IS NULL, IFNULL(r.share_amount, 0), 0)) as commissionPrice,
+        p.create_time,
+        IFNULL(u.name, '') as unit,
+        IFNULL(sc.product_combin_stock, 0) as combinStock,
+        p.sort
+        FROM
+        shop_product_detail d
+        LEFT JOIN shop_product p on p.id = d.product_id
+        LEFT JOIN erp_unit u ON p.erp_unit_id = u.id
+        LEFT JOIN shop_product_combin_removable sc on sc.product_main_id = p.id
+        LEFT JOIN shop_distributor_promotion r on d.product_id = r.product_id and d.warehouse_type = r.warehouse_type
+        AND r.status = 1 AND r.begin_time &lt;= now() AND r.end_time &gt; now()
+        <where>
+            d.status = 1
+            AND p.delete_status = 0
+            AND p.publish_status = 1
+            AND d.price > 0
+            <if test="warehouseType != null">
+                AND d.warehouse_type IN
+                <foreach collection="warehouseType" item="item" index="index" open="(" separator="," close=")">
+                    ${item}
+                </foreach>
+            </if>
+            <if test="searchValue != null and searchValue != ''">
+                AND p.name like concat(concat('%', #{searchValue}), '%')
+            </if>
+            <if test="brandId != null">
+                AND p.brand_id IN
+                <foreach collection="brandId" item="item" index="index" open="(" separator="," close=")">
+                    ${item}
+                </foreach>
+            </if>
+            <if test="categoryId != null">
+                AND p.product_category_id IN
+                <foreach collection="categoryId" item="item" index="index" open="(" separator="," close=")">
+                    ${item}
+                </foreach>
+            </if>
+        </where>
+        ) a
+        <where>
+            1 = 1
+            <if test="minPrice != null">
+                AND a.franchiseePrice  &gt;=  #{minPrice}
+            </if>
+            <if test="maxPrice != null">
+                AND a.franchiseePrice &lt;=  #{maxPrice}
+            </if>
+        </where>
+        <if test="isSortByPriceAsc != null and isSortByPriceAsc == true">
+            ORDER BY a.franchiseePrice ASC, a.productId DESC
+        </if>
+        <if test="isSortByPriceAsc != null and isSortByPriceAsc == false">
+            ORDER BY a.franchiseePrice DESC, a.productId DESC
+        </if>
+        <if test="isSortBySalesDesc != null and isSortBySalesDesc == true">
+            ORDER BY a.sale DESC, a.productId DESC
+        </if>
+        <if test="isSortBySalesDesc != null and isSortBySalesDesc == false">
+            ORDER BY a.sale ASC, a.productId DESC
+        </if>
+        <if test="isSortByComprehensive != null and isSortByComprehensive == true">
+            ORDER BY a.sort ASC, a.productId DESC
+        </if>
+        <if test="isSortByCreateTimeDesc != null and isSortByCreateTimeDesc == true">
+            ORDER BY a.create_time DESC, a.productId DESC
+        </if>
+    </select>
+
+
+</mapper>

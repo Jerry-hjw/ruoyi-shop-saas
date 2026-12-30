@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpWarehouseSubMapper">
+
+    <resultMap type="ErpWarehouseSub" id="ErpWarehouseSubResult">
+        <result property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="createTime" column="create_time"/>
+        <result property="warehouseId" column="warehouse_id"/>
+    </resultMap>
+
+
+    <select id="selectModelList" resultType="com.ruoyi.model.ErpWarehouseSubModel"
+            parameterType="com.ruoyi.model.ErpWarehouseSubModel">
+        SELECT DISTINCT wp.*
+        FROM (
+        SELECT
+        ws.id AS warehouseSubId,
+        w.NAME AS warehouseName,
+        ws.NAME AS warehouseSubName,
+        p.NAME AS productName,
+        ss.sp_data AS productSku,
+        ws.warehouse_id AS warehouseId,
+        wp.product_id AS productId,
+        p.product_type as productType,
+        p.product_sn as productSn,
+        pd.status AS onSaleStatus,
+        u.name as unitName,
+        IF
+        ( wp.sku_stock_id is null, pd.price, ss.price ) AS productPrice,
+        IF
+        ( wp.sku_stock_id is null, pd.agent_price, ss.agent_price ) AS agent_price,
+        IF
+        ( wp.sku_stock_id is null, pd.sec_agent_price, ss.sec_agent_price ) AS sec_agent_price,
+        IF
+        ( wp.sku_stock_id is null, pd.regional_agent_price, ss.regional_agent_price ) AS regional_agent_price,
+        IF
+        ( wp.sku_stock_id is null, pd.provincial_agent_price, ss.provincial_agent_price ) AS provincial_agent_price,
+        wp.cost_price as unitCost,
+        IF
+        ( cr.product_combin_stock is not null, wp.cost_price/cr.product_combin_stock, null ) AS singleCostPrice,
+        count(
+        IF
+        ( wp.STATUS = 0, TRUE, NULL )) AS stockQuantity,
+        count(
+        IF
+        ( wp.STATUS IN ( 1, 2 ), TRUE, NULL )) AS lockQuantity,
+        count(
+        IF
+        ( wp.STATUS = 5, TRUE, NULL )) AS constituteQuantity
+        FROM
+        erp_warehouse_sub ws
+        LEFT JOIN erp_warehouse w on w.id = ws.warehouse_id
+        LEFT JOIN erp_warehouse_products wp ON wp.warehouse_sub_id = ws.id
+        LEFT JOIN shop_product p ON p.id = wp.product_id
+        LEFT JOIN shop_sku_stock ss ON ss.id = wp.sku_stock_id
+        LEFT JOIN shop_product_detail pd ON pd.product_id = wp.product_id AND pd.warehouse_type = w.type
+        LEFT JOIN shop_product_combin_removable cr ON wp.product_id = cr.product_main_id AND IFNULL(wp.sku_stock_id, '')
+        = IFNULL(cr.product_combin_sku_id, '')
+        LEFT JOIN erp_unit u ON wp.unit_id = u.id
+        WHERE
+        wp.id is not null
+        <trim prefix="" suffix="" suffixOverrides="and">
+            <if test="all == null">
+                and p.product_type = 0
+            </if>
+            <if test="warehouseId != null">
+                and wp.warehouse_id = #{warehouseId,jdbcType=INTEGER}
+            </if>
+            <if test="warehouseSubId != null">
+                and ws.id = #{warehouseSubId,jdbcType=INTEGER}
+            </if>
+            <if test="productId != null">
+                and wp.product_id = #{productId,jdbcType=INTEGER}
+            </if>
+            <if test="productName != null">
+                and p.name like CONCAT('%', #{productName,jdbcType=VARCHAR}, '%')
+            </if>
+            <if test="productSkuName != null">
+                and ss.sp_data like CONCAT('%', #{productSkuName,jdbcType=VARCHAR}, '%')
+            </if>
+            <if test="productSn != null">
+                and p.product_sn like CONCAT('%', #{productSn,jdbcType=VARCHAR}, '%')
+            </if>
+            <if test="skuStockId != null">
+                and wp.sku_stock_id = #{skuStockId,jdbcType=INTEGER}
+            </if>
+            <if test="unitId != null">
+                and wp.unit_id = #{unitId,jdbcType=INTEGER}
+            </if>
+            <if test="productType != null">
+                and p.product_type = #{productType, jdbcType=INTEGER}
+            </if>
+            <if test="onSaleStatus != null">
+                and pd.status = #{onSaleStatus}
+            </if>
+            <if test="inventoryMin != null">
+                and
+                <![CDATA[ ifnull(a.stock_quantity, 0) + ifnull(a.lock_quantity, 0) + ifnull(a.constitute_quantity, 0) >= #{inventoryMin} ]]>
+            </if>
+            <if test="inventoryMax != null">
+                and
+                <![CDATA[ ifnull(a.stock_quantity, 0) + ifnull(a.lock_quantity, 0) + ifnull(a.constitute_quantity, 0) <= #{inventoryMax} ]]>
+            </if>
+            <if test="costMin != null">
+                and wp.cost_price &gt;= #{costMin}
+            </if>
+            <if test="costMax != null">
+                and wp.cost_price &lt;= #{costMax}
+            </if>
+            <if test="productCategoryId != null">
+                and p.product_category_id = #{productCategoryId,jdbcType=INTEGER}
+            </if>
+        </trim>
+        GROUP BY
+        wp.warehouse_sub_id,
+        wp.product_id
+        ORDER BY ws.id desc
+        ) wp
+        LEFT JOIN shop_product_attribute_value v1 ON wp.productId = v1.product_id
+        AND v1.product_attribute_id = 236
+        LEFT JOIN shop_product_attribute_value v2 ON wp.productId = v2.product_id
+        AND v2.product_attribute_id = 237
+        WHERE 1=1
+        <trim prefix="" suffix="" suffixOverrides="and">
+            <if test="years != null">
+                and v1.value like CONCAT('%', #{years,jdbcType=VARCHAR}, '%')
+            </if>
+            <if test="origin != null">
+                and v2.value like CONCAT('%', #{origin,jdbcType=VARCHAR}, '%')
+            </if>
+        </trim>
+    </select>
+
+</mapper>

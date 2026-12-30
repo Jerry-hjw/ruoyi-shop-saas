@@ -1,0 +1,75 @@
+<template>
+    <div class="app-container">
+        <el-row >
+            <el-col :span="24" class="card-box">
+                <el-card>
+                    <div slot="header">
+                        <span>${BusinessName}详情</span>
+                    </div>
+                    <div class="el-table el-table--enable-row-hover el-table--medium">
+                        <table cellspacing="0" style="width: 100%;">
+#foreach($column in $columns)
+#set($javaField=$column.javaField)
+#set($parentheseIndex=$column.columnComment.indexOf("（"))
+#if($parentheseIndex != -1)
+    #set($comment=$column.columnComment.substring(0, $parentheseIndex))
+#else
+    #set($comment=$column.columnComment)
+#end
+#if($column.pk)
+                            <tr v-if="false">
+                                <td><div class="cell">${comment}:</div></td>
+                                <td><div class="cell">{{${businessName}Data.${javaField}}}</div></td>
+                            </tr>
+#elseif($column.list && "" != $javaField)
+                            <tr>
+                                <td width="180px"><div class="cell">${comment}:</div>
+                                </td><td><div class="cell">{{${businessName}Data.${javaField}}}</div></td>
+                            </tr>
+#end
+#end
+                        </table>
+                    </div>
+                </el-card>
+            </el-col>
+        </el-row>
+    </div>
+</template>
+
+
+<script>
+    import { get${BusinessName}DetailsData } from "@/api/${moduleName}/${businessName}";
+
+    export default {
+        name: "${BusinessName}Details",
+        data() {
+            return {
+               ${businessName}Data:{}
+            };
+        },
+
+        created() {
+            var id = this.$route.params.id;
+            this.openLoading();
+            this.getList(id);
+        },
+        methods: {
+            /** 查询服务器信息 */
+            getList(id) {
+                get${BusinessName}DetailsData(id).then(response => {
+                    this.${businessName}Data = response.data;
+                    this.loading.close();
+                });
+            },
+            // 打开加载层
+            openLoading() {
+                this.loading = this.$loading({
+                    lock: true,
+                    text: "拼命读取中",
+                    spinner: "el-icon-loading",
+                    background: "rgba(0, 0, 0, 0.7)"
+                });
+            }
+        }
+    };
+</script>

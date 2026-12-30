@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpPrintSettingMapper">
+
+    <resultMap type="ErpPrintSetting" id="ErpPrintSettingResult">
+        <result property="id" column="id"/>
+        <result property="printLabelType" column="print_label_type"/>
+        <result property="printSpeed" column="print_speed"/>
+        <result property="printDarkNess" column="print_dark_ness"/>
+        <result property="printDpi" column="print_dpi"/>
+        <result property="labelHeight" column="label_height"/>
+        <result property="labelWidth" column="label_width"/>
+        <result property="gapHeight" column="gap_height"/>
+        <result property="nameX" column="name_x"/>
+        <result property="nameY" column="name_y"/>
+        <result property="codeX" column="code_x"/>
+        <result property="codeY" column="code_y"/>
+        <result property="nameFontSize" column="name_font_size"/>
+        <result property="nameIsMultiLine" column="name_is_multi_line"/>
+        <result property="nameMaxLength" column="name_max_length"/>
+        <result property="codeScale" column="code_scale"/>
+        <result property="rfidLockPwd" column="rfid_lock_pwd"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+
+</mapper>

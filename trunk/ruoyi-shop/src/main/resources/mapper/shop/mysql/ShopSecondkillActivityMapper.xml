@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopSecondkillActivityMapper">
+
+    <resultMap type="ShopSecondkillActivity" id="ShopSecondkillActivityResult">
+        <result property="id"    column="id"    />
+        <result property="title"    column="title"    />
+        <result property="beginDate"    column="begin_date"    />
+        <result property="endDate"    column="end_date"    />
+        <result property="logo"    column="logo"    />
+        <result property="bigPic"    column="big_pic"    />
+        <result property="status"    column="status"    />
+        <result property="sort"    column="sort"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="auditStatus"    column="audit_status"    />
+    </resultMap>
+
+    <select id="getBySkuId" resultMap="ShopSecondkillActivityResult">
+        SELECT a.*
+        FROM shop_secondkill_activity a,shop_secondkill_activity_time at,shop_seckill_activity_time_product ap,shop_seckill_activity_time_sku s
+        WHERE at.id=ap.seckill_time_id AND s.seckill_time_product_id=ap.id AND at.activity_id=a.id
+        AND s.id=#{skuId}
+    </select>
+
+    <select id="getByAcProductId" resultMap="ShopSecondkillActivityResult">
+        SELECT a.*
+        FROM shop_secondkill_activity a,shop_secondkill_activity_time at,shop_seckill_activity_time_product ap
+        WHERE at.id=ap.seckill_time_id AND  at.activity_id=a.id
+        AND ap.id=#{acProductId}
+    </select>
+
+</mapper>

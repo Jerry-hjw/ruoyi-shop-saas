@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpPurchaseOrderDeliveryDetailMapper">
+
+    <resultMap type="ErpPurchaseOrderDeliveryDetail" id="ErpPurchaseOrderDeliveryDetailResult">
+        <result property="id" column="id"/>
+        <result property="purchaseOrderDeliveryId" column="purchase_order_delivery_id"/>
+        <result property="productId" column="product_id"/>
+        <result property="skuStockId" column="sku_stock_id"/>
+        <result property="unitId" column="unit_id"/>
+        <result property="packageQty" column="package_qty"/>
+        <result property="purchaseQty" column="purchase_qty"/>
+        <result property="deliveryQty" column="delivery_qty"/>
+        <result property="inStockQuantity" column="in_stock_quantity"/>
+    </resultMap>
+    <select id="getDeliveryList" resultType="com.ruoyi.model.ErpPurchaseOrderDeliveryDetailModel">
+        select a.purchase_order_delivery_id,
+               a.product_id,
+               a.sku_stock_id                                    productSkuId,
+               a.unit_id,
+               a.package_qty                                     packingQty,
+               a.purchase_qty                                    purchaseQuantity,
+               a.delivery_qty,
+               a.in_stock_quantity,
+               ifnull((a.delivery_qty - a.in_stock_quantity), 0) productCount,
+               a.complete_qty,
+               epd.price,
+               epd.delivery_quantity,
+               b.name                                            product_name,
+               s.sp_data as                                      spData
+        from erp_purchase_order_delivery_detail a
+                 left join erp_purchase_order_delivery epod on a.purchase_order_delivery_id = epod.id
+                 left join erp_purchase_order_detail epd
+                           on a.product_id = epd.product_id and epd.purchase_id = epod.purchase_order_id and
+                              a.sku_stock_id = epd.sku_stock_id
+                 left join shop_product b on
+            a.product_id = b.id
+                 left join shop_sku_stock s on
+            a.sku_stock_id = s.id
+        where a.purchase_order_delivery_id = #{purchaseDeliveryId}
+    </select>
+
+
+</mapper>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.smc.mapper.SmcCommissionMapper">
+
+    <select id="getCommission" resultType="com.ruoyi.smc.model.SmcCommissionModel">
+        SELECT
+            a.distributor_id AS id,
+            a.available_balance,
+            a.frozen_balance,
+            a.member_id,
+            a.franchisee_id
+        FROM
+            erp_account a
+                LEFT JOIN shop_franchisee f ON f.id = a.franchisee_id
+                LEFT JOIN shop_distributor d ON d.id = a.distributor_id
+        WHERE
+            a.member_id = #{memberId} OR f.member_id = #{memberId} OR d.member_id = #{memberId}
+    </select>
+
+    <select id="getList" resultType="com.ruoyi.smc.model.SmcCommissionListModel">
+        SELECT
+        h.id,
+        h.project,
+        h.create_time AS createTime,
+        h.deposited_amount AS depositedAmount,
+        h.withdrawal_amount AS withdrawAmount,
+        a.distributor_id AS distributorId,
+        h.distributor_profit_status AS status,
+        h.original_no AS originalNo,
+        saua.remark as remark,
+        saua.approve_time AS approveTime
+        FROM
+        erp_account_change_history h
+        LEFT JOIN erp_account a ON h.account_id = a.id
+        LEFT JOIN shop_distributor d ON d.id = a.distributor_id
+        LEFT JOIN shop_franchisee f ON f.id = a.franchisee_id
+        LEFT JOIN shop_adjusting_user_amount saua ON saua.select_id=h.original_no
+        <where>
+            AND (a.member_id = #{memberId} OR d.member_id = #{memberId} OR f.member_id = #{memberId})
+            AND h.distributor_profit_status IS NOT NULL
+            <if test="status != null">
+                AND h.distributor_profit_status = #{status}
+            </if>
+            <if test="startTime != null and startTime != ''">
+                AND h.create_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND h.create_time &lt; #{endTime}
+            </if>
+        </where>
+        ORDER BY
+        h.create_time DESC
+    </select>
+
+    <select id="getWithdrawList" resultType="com.ruoyi.smc.model.SmcWithdrawListModel">
+        SELECT
+        r.id,
+        r.status,
+        r.withdraw_time as withdrawTime,
+        r.withdraw_amount as withdrawAmount,
+        r.withdraw_charge as withdrawCharge,
+        r.arrival_amount as arrivalAmount
+        FROM
+        shop_withdraw_record r
+        <where>
+            r.member_id = #{memberId}
+            <if test="status != null">
+                AND r.status = #{status}
+            </if>
+            <if test="startTime != null and startTime != ''">
+                AND r.withdraw_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND r.withdraw_time &lt; #{endTime}
+            </if>
+        </where>
+        ORDER BY r.withdraw_time DESC
+    </select>
+
+</mapper>

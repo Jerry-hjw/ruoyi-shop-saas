@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopSeckillSkuWarehouseProductsMapper">
+
+    <resultMap type="ShopSeckillSkuWarehouseProducts" id="ShopSeckillSkuWarehouseProductsResult">
+        <result property="id"    column="id"    />
+        <result property="seckillTimeProductId"    column="seckill_time_product_id"    />
+        <result property="warehouseProductsId"    column="warehouse_products_id"    />
+        <result property="seckillActivityTimeSkuId"    column="seckill_activity_time_sku_id"    />
+    </resultMap>
+
+    <select id="getNoOrderListByActivityId" resultMap="ShopSeckillSkuWarehouseProductsResult">
+        SELECT a.*
+        FROM shop_seckill_sku_warehouse_products a
+        WHERE a.status =0
+        AND a.seckill_activity_time_sku_id = #{activitySkuId}
+    </select>
+
+</mapper>

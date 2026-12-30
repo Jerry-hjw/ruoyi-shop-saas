@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.smc.mapper.SmcBrandMapper">
+
+
+    <select id="getBrands" resultType="com.ruoyi.smc.model.SmcBrandListModel">
+        SELECT
+        id as brandId,
+        name as brandName
+        FROM
+        shop_brand
+        WHERE
+        show_status = 1
+        ORDER BY sort ASC
+    </select>
+
+</mapper>

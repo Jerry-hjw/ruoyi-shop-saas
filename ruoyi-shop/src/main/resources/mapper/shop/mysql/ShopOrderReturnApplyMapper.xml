@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopOrderReturnApplyMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopOrderReturnApply" id="ShopOrderReturnApplyResult">
+        <result property="id"    column="id"    />
+        <result property="orderId"    column="order_id"    />
+        <result property="companyAddressId"    column="company_address_id"    />
+        <result property="productId"    column="product_id"    />
+        <result property="orderSn"    column="order_sn"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="memberId"    column="member_id"    />
+        <result property="returnAmount"    column="return_amount"    />
+        <result property="returnName"    column="return_name"    />
+        <result property="returnPhone"    column="return_phone"    />
+        <result property="status"    column="status"    />
+        <result property="handleTime"    column="handle_time"    />
+        <result property="reason"    column="reason"    />
+        <result property="description"    column="description"    />
+        <result property="proofPics"    column="proof_pics"    />
+        <result property="handleNote"    column="handle_note"    />
+        <result property="handleMan"    column="handle_man"    />
+        <result property="receiveMan"    column="receive_man"    />
+        <result property="receiveTime"    column="receive_time"    />
+        <result property="receiveNote"    column="receive_note"    />
+        <result property="expressCompany" column="express_company"/>
+        <result property="expressNumber" column="express_number" />
+        <result property="integration" column="integration" />
+        <collection property="member" ofType="com.ruoyi.shop.domain.ShopMember" column="id">
+            <result property="username" column="username" />
+        </collection>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.shop.domain.ShopOrderReturnApply" id="orderReturnApplyDetails">
+        <result property="id"    column="id"    />
+        <result property="orderId"    column="order_id"    />
+        <result property="companyAddressId"    column="company_address_id"    />
+        <result property="productId"    column="product_id"    />
+        <result property="orderSn"    column="order_sn"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="memberId"    column="member_id"    />
+        <result property="returnAmount"    column="return_amount"    />
+        <result property="returnName"    column="return_name"    />
+        <result property="returnPhone"    column="return_phone"    />
+        <result property="status"    column="status"    />
+        <result property="handleTime"    column="handle_time"    />
+        <result property="reason"    column="reason"    />
+        <result property="description"    column="description"    />
+        <result property="proofPics"    column="proof_pics"    />
+        <result property="handleNote"    column="handle_note"    />
+        <result property="handleMan"    column="handle_man"    />
+        <result property="receiveMan"    column="receive_man"    />
+        <result property="receiveTime"    column="receive_time"    />
+        <result property="receiveNote"    column="receive_note"    />
+        <result property="warehouseId" column="warehouse_id" />
+        <result property="refundPercent" column="refund_percent" />
+        <result property="returnSaleAmount" column="return_sale_amount" />
+        <result property="refundUnitCost" column="refund_unit_cost" />
+        <result property="integration"    column="integration"    />
+        <result property="expressCompany" column="express_company" />
+        <result property="expressNumber" column="express_number" />
+        <association property="warehouse" javaType="com.ruoyi.model.domain.ErpWarehouse">
+            <result property="name" column="name" />
+        </association>
+        <association property="member" javaType="com.ruoyi.shop.domain.ShopMember">
+            <result property="username" column="username" />
+        </association>
+        <collection property="shopPortionReturnProductList" ofType="com.ruoyi.shop.domain.ShopPortionReturnProduct">
+            <result property="id"    column="portion_id"    />
+            <result property="orderId"    column="product_order_id"    />
+            <result property="returnApplyId"    column="return_apply_id"    />
+            <result property="productId"    column="product_id"    />
+            <result property="productPic"    column="product_pic"    />
+            <result property="productName"    column="product_name"    />
+            <result property="productBrand"    column="product_brand"    />
+            <result property="productAttr"    column="product_attr"    />
+            <result property="productCount"    column="product_count"    />
+            <result property="productPrice"    column="product_price"    />
+            <result property="productRealPrice"    column="product_real_price"    />
+            <result property="createTime"    column="product_create_time"    />
+            <result property="productSkuId"    column="product_product_sku_id"    />
+            <result property="erpUnitId"    column="product_erp_unit_id"    />
+            <result property="unitCost"    column="product_unit_cost"    />
+        </collection>
+    </resultMap>
+
+    <select id="getList" resultType="com.ruoyi.shop.domain.ShopOrderReturnApply">
+        SELECT
+            apply.*,
+            m.username as username,
+            o.is_return_freight as isReturnFreight,
+            o.freight_amount as freight,
+            o.payment_time as paymentTime,
+            o.pay_type as payType,
+            o.refund_type as refundType,
+            o.source_type as sourceType
+        FROM
+            shop_order_return_apply apply
+            LEFT JOIN shop_member m ON apply.member_id = m.id
+            LEFT JOIN shop_order o ON apply.order_id = o.id
+        <where>
+            1 = 1
+            <if test="returnApply.id != null">
+                AND apply.id = #{returnApply.id}
+            </if>
+            <if test="returnApply.orderSn != null and returnApply.orderSn != ''">
+                AND apply.order_sn like concat('%', #{returnApply.orderSn}, '%')
+            </if>
+            <if test="returnApply.status != null">
+                AND apply.status = #{returnApply.status}
+            </if>
+            <if test="returnApply.handleMan != null and returnApply.handleMan != ''">
+                AND apply.handle_man like concat('%', #{returnApply.handleMan}, '%')
+            </if>
+            <if test="returnApply.applyBeginTime != null and returnApply.applyEndTime != null">
+                AND apply.create_time <![CDATA[ >=]]> #{returnApply.applyBeginTime}
+                AND apply.create_time <![CDATA[ <]]> #{returnApply.applyEndTime}
+            </if>
+            <if test="returnApply.handleBeginTime != null and returnApply.handleEndTime != null">
+                AND apply.handle_time <![CDATA[ >=]]> #{returnApply.handleBeginTime}
+                AND apply.handle_time <![CDATA[ <]]> #{returnApply.handleEndTime}
+            </if>
+            <if test="returnApply.type != null and returnApply.type == 4">
+                AND apply.status IN (0,1,2,6)
+            </if>
+            <if test="returnApply.sourceType != null">
+                AND o.source_type = #{returnApply.sourceType}
+            </if>
+            <if test="returnApply.forStockIn  == 1 ">
+                AND apply.status IN (2,5)
+            </if>
+        </where>
+        Order by apply.create_time desc
+    </select>
+
+    <select id="getOrderReturnApplyDetailsData" resultType="com.ruoyi.shop.domain.ShopOrderReturnApply">
+        select
+        apply.id,
+        apply.order_id,
+        apply.order_sn,
+        apply.create_time,
+        apply.member_id,
+        apply.return_amount,
+        apply.return_name,
+        apply.return_phone,
+        apply.status,
+        apply.handle_time,
+        apply.reason,
+        apply.description,
+        apply.proof_pics,
+        apply.handle_note,
+        apply.receive_man,
+        apply.receive_time,
+        apply.receive_note,
+        apply.express_company,
+        apply.express_number,
+        apply.certificate,
+        apply.return_charge_amount,
+        apply.refund_discount_amount,
+        apply.return_member_amount,
+        apply.integration,
+        apply.return_integration_amount,
+        m.username as username,
+        w.name as name,
+        o.is_return_freight as isReturnFreight,
+        o.freight_amount as freight
+        from
+        shop_order_return_apply apply
+        LEFT JOIN shop_member m ON apply.member_id = m.id
+        LEFT JOIN erp_warehouse w ON apply.warehouse_id = w.id
+        LEFT JOIN shop_order o ON apply.order_id = o.id
+        where
+        apply.id = #{id}
+    </select>
+
+</mapper>

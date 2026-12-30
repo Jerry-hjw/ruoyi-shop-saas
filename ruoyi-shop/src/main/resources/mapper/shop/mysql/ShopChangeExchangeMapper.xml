@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopChangeExchangeMapper">
+
+    <resultMap type="ShopChangeExchange" id="ShopChangeExchangeResult">
+        <result property="id"    column="id"    />
+        <result property="creator"    column="creator"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="approver"    column="approver"    />
+        <result property="approveTime"    column="approve_time"    />
+        <result property="status"    column="status"    />
+        <result property="remark"    column="remark"    />
+        <result property="rejectReason"    column="reject_reason"    />
+        <result property="changeProductPriceInfo"    column="change_product_price_info"    />
+    </resultMap>
+    <select id="getPendingList" resultType="com.ruoyi.shop.model.ShopChangeExchangeModel">
+        select
+            id,
+            currency_to,
+            exchange_rate
+        from
+            shop_change_exchange
+        where currency_from = #{currencyFrom}
+          and status = #{status}
+        group by
+            currency_to,
+            id,
+            exchange_rate
+        order by approve_time asc
+    </select>
+
+
+</mapper>

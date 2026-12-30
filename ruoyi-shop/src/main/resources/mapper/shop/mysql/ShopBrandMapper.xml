@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopBrandMapper">
+
+    <resultMap type="ShopBrand" id="ShopBrandResult">
+        <result property="id"    column="id"    />
+        <result property="firstLetter"    column="first_letter"    />
+        <result property="logo"    column="logo"    />
+        <result property="bigPic"    column="big_pic"    />
+        <result property="brandStory"    column="brand_story"    />
+        <result property="sort"    column="sort"    />
+        <result property="showStatus"    column="show_status"    />
+        <result property="factoryStatus"    column="factory_status"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="name"    column="name"    />
+        <result property="productCount"    column="product_count"    />
+        <result property="productCommentCount"    column="product_comment_count"    />
+    </resultMap>
+
+    <resultMap id="ShopProductCategoryBrandModel" type="com.ruoyi.shop.model.ShopProductCategoryBrandModel">
+        <result property="brandId"    column="brandId"    />
+        <result property="brandName"    column="brandName"    />
+    </resultMap>
+
+    <resultMap id="ResultMapWithBLOBs" type="com.ruoyi.shop.domain.ShopProduct">
+        <id column="id" jdbcType="BIGINT" property="id" />
+        <result column="brand_id" jdbcType="BIGINT" property="brandId" />
+        <result column="product_category_id" jdbcType="BIGINT" property="productCategoryId" />
+        <result column="feight_template_id" jdbcType="BIGINT" property="feightTemplateId" />
+        <result column="product_attribute_category_id" jdbcType="BIGINT" property="productAttributeCategoryId" />
+        <result column="name" jdbcType="VARCHAR" property="name" />
+        <result column="pic" jdbcType="VARCHAR" property="pic" />
+        <result column="product_sn" jdbcType="VARCHAR" property="productSn" />
+        <result column="delete_status" jdbcType="INTEGER" property="deleteStatus" />
+        <result column="publish_status" jdbcType="INTEGER" property="publishStatus" />
+        <result column="new_status" jdbcType="INTEGER" property="newStatus" />
+        <result column="recommand_status" jdbcType="INTEGER" property="recommandStatus" />
+        <result column="verify_status" jdbcType="INTEGER" property="verifyStatus" />
+        <result column="sort" jdbcType="INTEGER" property="sort" />
+        <result column="sale" jdbcType="INTEGER" property="sale" />
+        <result column="price" jdbcType="DECIMAL" property="price" />
+        <result column="promotion_price" jdbcType="DECIMAL" property="promotionPrice" />
+        <result column="gift_growth" jdbcType="INTEGER" property="giftGrowth" />
+        <result column="gift_point" jdbcType="INTEGER" property="giftPoint" />
+        <result column="use_point_limit" jdbcType="INTEGER" property="usePointLimit" />
+        <result column="sub_title" jdbcType="VARCHAR" property="subTitle" />
+        <result column="original_price" jdbcType="DECIMAL" property="originalPrice" />
+        <result column="stock" jdbcType="INTEGER" property="stock" />
+        <result column="low_stock" jdbcType="INTEGER" property="lowStock" />
+        <result column="unit" jdbcType="VARCHAR" property="unit" />
+        <result column="weight" jdbcType="DECIMAL" property="weight" />
+        <result column="preview_status" jdbcType="INTEGER" property="previewStatus" />
+        <result column="service_ids" jdbcType="VARCHAR" property="serviceIds" />
+        <result column="keywords" jdbcType="VARCHAR" property="keywords" />
+        <result column="note" jdbcType="VARCHAR" property="note" />
+        <result column="album_pics" jdbcType="VARCHAR" property="albumPics" />
+        <result column="detail_title" jdbcType="VARCHAR" property="detailTitle" />
+        <result column="promotion_start_time" jdbcType="TIMESTAMP" property="promotionStartTime" />
+        <result column="promotion_end_time" jdbcType="TIMESTAMP" property="promotionEndTime" />
+        <result column="promotion_per_limit" jdbcType="INTEGER" property="promotionPerLimit" />
+        <result column="promotion_type" jdbcType="INTEGER" property="promotionType" />
+        <result column="brand_name" jdbcType="VARCHAR" property="brandName" />
+        <result column="product_category_name" jdbcType="VARCHAR" property="productCategoryName" />
+    </resultMap>
+
+
+    <select id="getBrandList" resultMap="ShopBrandResult">
+        select
+            id,
+            name,
+            first_letter,
+            sort,
+            factory_status,
+            show_status,
+            product_count,
+            product_comment_count,
+            logo,
+            big_pic,
+            brand_story
+        from
+            shop_brand
+        <where>
+            1 = 1
+            AND shop_brand.show_status = 1
+            <if test=" firstLetter!=null and firstLetter!='' ">
+                AND shop_brand.first_letter like concat("%",#{firstLetter},"%")
+            </if>
+            <if test="name!=null and name!=''">
+                AND shop_brand.name like CONCAT("%",#{name},"%")
+            </if>
+        </where>
+        ORDER BY shop_brand.sort ASC
+    </select>
+
+
+    <sql id="Base_Column_List">
+    id, brand_id, product_category_id, feight_template_id, product_attribute_category_id,
+    name, pic, product_sn, delete_status, publish_status, new_status, recommand_status,
+    verify_status, sort, sale, price, promotion_price, gift_growth, gift_point, use_point_limit,
+    sub_title, original_price, stock, low_stock, unit, weight, preview_status, service_ids,
+    keywords, note, album_pics, detail_title, promotion_start_time, promotion_end_time,
+    promotion_per_limit, promotion_type, brand_name, product_category_name
+  </sql>
+
+    <select id="getBrandDetail" resultMap="ResultMapWithBLOBs">
+        select
+        <include refid="Base_Column_List" />
+        from shop_product
+        where brand_id=#{id} and publish_status='1'
+        ORDER BY sort ASC
+        limit #{pageSize}
+        OFFSET #{currentPage}
+    </select>
+
+    <select id="getBrandByProductCategoryId" resultMap="ShopBrandResult">
+                SELECT
+            b.*
+        FROM
+            shop_brand b
+            LEFT JOIN shop_product p ON b.id = p.brand_id
+            LEFT JOIN shop_product_category c ON c.id = p.product_category_id
+        WHERE
+            b.show_status = 1
+        GROUP BY
+            b.id
+        ORDER BY
+            b.sort
+    </select>
+
+    <select id="getShopBrandCount" resultMap="ShopBrandResult">
+         SELECT b.id, IFNULL(( p.stock ),
+            0
+        ) AS product_count
+        FROM
+            shop_brand b
+            LEFT JOIN shop_product p ON p.brand_id = b.id
+            WHERE p.delete_status = 0
+        GROUP BY
+            b.id
+    </select>
+
+    <select id="getProductCount" resultMap="ShopBrandResult">
+     SELECT
+	p.brand_id AS id,
+	COUNT( 0 ) AS product_count
+FROM
+	shop_product_detail d
+	LEFT JOIN shop_product p ON p.id = d.product_id
+WHERE
+	d.`status` = 1 AND p.delete_status = 0 AND
+    p.brand_id = #{brandId}
+    </select>
+
+    <select id="selectProductCategoryBrandModelList" resultMap="ShopProductCategoryBrandModel">
+        SELECT
+            b.id AS brandId,
+            b.name AS brandName
+        FROM
+            shop_brand b
+        <where>
+            <if test="brandIdList != null">
+                b.id IN
+                <foreach collection="brandIdList" item="brandId" index="index" open="(" separator="," close=")">
+                    ${brandId}
+                </foreach>
+            </if>
+        </where>
+        order by sort
+    </select>
+
+    <select id="countBrandProductById" resultType="long">
+        SELECT
+            COUNT(*)
+        FROM
+            shop_product p
+        WHERE
+            1 = 1
+            AND p.delete_status = 0
+            AND p.brand_id = #{brandId}
+    </select>
+
+</mapper>

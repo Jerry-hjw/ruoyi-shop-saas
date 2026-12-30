@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpShopProductAttributeMapper">
+
+    <resultMap type="com.ruoyi.model.domain.ErpShopProductAttribute" id="ShopProductAttributeResult">
+        <result property="id" column="id"/>
+        <result property="productAttributeCategoryId" column="product_attribute_category_id"/>
+        <result property="name" column="name"/>
+        <result property="selectType" column="select_type"/>
+        <result property="inputType" column="input_type"/>
+        <result property="inputList" column="input_list"/>
+        <result property="sort" column="sort"/>
+        <result property="filterType" column="filter_type"/>
+        <result property="searchType" column="search_type"/>
+        <result property="relatedStatus" column="related_status"/>
+        <result property="handAddStatus" column="hand_add_status"/>
+        <result property="type" column="type"/>
+        <result property="createTime" column="create_time"/>
+        <result property="searchList" column="search_list"/>
+    </resultMap>
+
+    <select id="getByNameAndType" resultMap="ShopProductAttributeResult">
+        SELECT
+            *
+        FROM
+            shop_product_attribute
+        WHERE
+                product_attribute_category_id = (SELECT id FROM shop_product_attribute_category WHERE id = #{pacId})
+          AND `name` = #{name}
+          AND type = #{type}
+    </select>
+
+</mapper>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.smc.mapper.SmcActivityMapper">
+
+
+    <select id="getProductList" resultType="com.ruoyi.smc.model.SmcHotProductModel">
+        SELECT
+        ap.id AS id,
+        ap.product_id AS productId,
+        p.pic AS pic,
+        p.`name` AS name,
+        p.sub_title AS subTitle,
+        asku.price AS price,
+        pd.agent_price as agentPrice,
+        pd.sec_agent_price as secAgentPrice,
+        pd.regional_agent_price as regionalAgentPrice,
+        pd.provincial_agent_price as provincialAgentPrice,
+        pd.original_price AS originalPrice,
+        ap.warehouse_type AS warehouseType,
+        asku.surplus_stock AS stockQuantity,
+        p.is_collection as isCollection,
+        IFNULL(u.name, '') as unit,
+        IFNULL(sc.product_combin_stock, 0) as combinStock,
+        funCommission(
+        #{franchiseeType},
+        asku.price,
+        pd.agent_price,
+        pd.sec_agent_price ,
+        pd.regional_agent_price,
+        pd.provincial_agent_price,
+        r.id,
+        IF(#{franchiseeType} IS NULL, IFNULL(r.promotion_type, 1), 1),
+        IF(#{franchiseeType} IS NULL, IFNULL(r.share_ratio, #{shareRatio}), #{shareRatio}),
+        IF(#{franchiseeType} IS NULL, IFNULL(r.share_amount, 0), 0)) as commission
+        FROM
+        shop_activity_product ap
+        LEFT JOIN shop_product p ON ap.product_id = p.id
+        LEFT JOIN erp_unit u ON p.erp_unit_id = u.id
+        LEFT JOIN shop_product_combin_removable sc on sc.product_main_id = p.id
+        LEFT JOIN shop_product_detail pd ON pd.product_id = ap.product_id
+        AND pd.warehouse_type = ap.warehouse_type
+        LEFT JOIN shop_activity_sku asku ON asku.id = ap.show_price_sku_id
+        LEFT JOIN shop_distributor_promotion r on ap.product_id = r.product_id and ap.warehouse_type = r.warehouse_type AND r.status = 1 AND r.begin_time &lt;= now() AND r.end_time &gt; now()
+        <where>
+            ap.activity_id = #{id}
+            AND ap.shelf_status = 1
+        </where>
+        ORDER BY
+        ISNULL( ap.sort ),
+        ap.sort ASC
+
+    </select>
+
+    <select id="getActivityList" resultType="com.ruoyi.smc.model.SmcActivityModel">
+        SELECT
+        id,
+        logo,
+        big_pic as bigPic,
+        title
+        FROM
+        shop_activity
+        <where>
+            status = 1
+            AND audit_status = 1
+            AND begin_time &lt;= now()
+            AND end_time &gt; now()
+        </where>
+        ORDER BY
+        sort ASC
+
+    </select>
+
+</mapper>

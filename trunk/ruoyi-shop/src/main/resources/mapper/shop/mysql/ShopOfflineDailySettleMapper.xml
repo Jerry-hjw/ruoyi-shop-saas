@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopOfflineDailySettleMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopOfflineDailySettle" id="ShopOfflineDailySettleResult">
+        <result property="id" column="id"/>
+        <result property="settleSn" column="settle_sn"/>
+        <result property="tradeAmountTotalHkd" column="trade_amount_total_hkd"/>
+        <result property="dailyActualSettleAmountHkd" column="daily_actual_settle_amount_hkd"/>
+        <result property="dailyActualSettleAmountMop" column="daily_actual_settle_amount_mop"/>
+        <result property="monthlyActualSettleAmountHkd" column="monthly_actual_settle_amount_hkd"/>
+        <result property="status" column="status"/>
+        <result property="settleTime" column="settle_time"/>
+        <result property="createTime" column="create_time"/>
+        <result property="saleLocation" column="sale_location"/>
+        <result property="allPayType" column="all_pay_type"/>
+        <result property="voucherPic" column="voucher_pic"/>
+    </resultMap>
+    <resultMap extends="ShopOfflineDailySettleResult" id="ShopOfflineDailySettleResultModel" type="com.ruoyi.shop.model.ShopOfflineDailySettleModel">
+    </resultMap>
+
+    <select id="selectModelListByForm" resultMap="ShopOfflineDailySettleResultModel">
+        SELECT
+            s.*
+        FROM
+            shop_offline_daily_settle s
+        <where>
+            <if test="id != null">
+                AND s.id = #{id}
+            </if>
+            <if test="status != null">
+                AND s.status = #{status}
+            </if>
+            <if test="settleSn != null and settleSn != ''">
+                AND s.settle_sn LIKE CONCAT('%', #{settleSn}, '%')
+            </if>
+            <if test="settleTimeBegin != null">
+                AND s.settle_time <![CDATA[ >=]]> #{settleTimeBegin}
+            </if>
+            <if test="settleTimeEnd != null">
+                AND s.settle_time <![CDATA[ <]]> #{settleTimeEnd}
+            </if>
+        </where>
+        ORDER BY
+            s.settle_time DESC
+    </select>
+
+</mapper>

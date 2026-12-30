@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopExpressCompanyMapper">
+    
+    <resultMap type="ShopExpressCompany" id="ShopExpressCompanyResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="companyMark"    column="company_mark"    />
+        <result property="companyName"    column="company_name"    />
+        <result property="companyStatus"    column="company_status"    />
+        <result property="companySequence"    column="company_sequence"    />
+        <result property="companyType"    column="company_type"    />
+        <result property="companyShortName"    column="company_short_name"    />
+    </resultMap>
+
+    <select id="getByCompanyName" resultMap="ShopExpressCompanyResult">
+        select
+        id,
+        create_time,
+        company_mark,
+        company_name,
+        company_status,
+        company_sequence,
+        company_type,
+        company_short_name
+        from
+        shop_express_company
+        where company_name=#{companyName}
+    </select>
+    <select id="getByCompanyShortName" resultMap="ShopExpressCompanyResult">
+        select
+        id,
+        create_time,
+        company_mark,
+        company_name,
+        company_status,
+        company_sequence,
+        company_type,
+        company_short_name
+        from
+        shop_express_company
+        where company_short_name=#{companyShortName}
+    </select>
+</mapper>

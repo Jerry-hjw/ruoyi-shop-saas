@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopCartItemMapper">
+
+    <resultMap type="ShopCartItem" id="ShopCartItemResult">
+        <result property="id"    column="id"    />
+        <result property="productId"    column="product_id"    />
+        <result property="productSkuId"    column="product_sku_id"    />
+        <result property="memberId"    column="member_id"    />
+        <result property="quantity"    column="quantity"    />
+        <result property="price"    column="price"    />
+        <result property="productPic"    column="product_pic"    />
+        <result property="productName"    column="product_name"    />
+        <result property="productSubTitle"    column="product_sub_title"    />
+        <result property="productSkuCode"    column="product_sku_code"    />
+        <result property="memberNickname"    column="member_nickname"    />
+        <result property="createDate"    column="create_date"    />
+        <result property="modifyDate"    column="modify_date"    />
+        <result property="deleteStatus"    column="delete_status"    />
+        <result property="productCategoryId"    column="product_category_id"    />
+        <result property="productBrand"    column="product_brand"    />
+        <result property="productSn"    column="product_sn"    />
+        <result property="productAttr"    column="product_attr"    />
+        <result property="warehouseType"    column="warehouse_type"    />
+        <result property="productWarehouseId"    column="product_warehouse_id"    />
+        <result property="activityProductId"    column="activity_product_id"    />
+        <result property="seckillProductId"    column="seckill_product_id"    />
+        <result property="activityType"    column="activity_type"    />
+        <result property="productType"    column="product_type"    />
+    </resultMap>
+
+    <resultMap id="ShopCartItemModel" type="com.ruoyi.shop.model.ShopCartItemModel" extends="ShopCartItemResult">
+
+    </resultMap>
+
+    <select id="getCartBondedListByMemberId" resultMap="ShopCartItemModel">
+            SELECT c.*,
+            p.publish_status as productStatus,
+            w.`status` as productWarehouseStatus,
+            s.status as skuStatus,
+            p.delete_status as productDeleteStatus,
+            sum( i.sales_inventory ) AS stockQuantity,
+            p.is_collection AS isCollection
+            FROM shop_cart_item c
+            LEFT JOIN shop_product p ON p.id=c.product_id
+            LEFT JOIN shop_sku_stock s ON s.id=c.product_sku_id
+            LEFT JOIN shop_bonded_warehouse w ON w.id=c.product_warehouse_id
+            LEFT JOIN (
+		SELECT
+			i.*,w.type
+		FROM
+			erp_inventory i,erp_warehouse w
+		WHERE
+		i.warehouse_id=w.id
+			) i ON i.product_id = c.product_id AND i.type=0
+            WHERE
+            c.member_id = #{memberId}
+            AND c.warehouse_type != 1
+            AND c.warehouse_type != 2
+            GROUP BY c.id
+    </select>
+
+    <select id="getCartDomesticListByMemberId" resultMap="ShopCartItemModel">
+            SELECT c.*,
+            p.publish_status as productStatus,
+            w.`status` as productWarehouseStatus,
+            s.status as skuStatus,
+            p.delete_status as productDeleteStatus,
+            sum( i.sales_inventory ) AS stockQuantity,
+            p.is_collection AS isCollection
+            FROM shop_cart_item c
+            LEFT JOIN shop_product p ON p.id=c.product_id
+            LEFT JOIN shop_sku_stock s ON s.id=c.product_sku_id
+            LEFT JOIN shop_domestic_warehouse w ON w.id=c.product_warehouse_id
+            LEFT JOIN (
+		SELECT
+			i.*,w.type
+		FROM
+			erp_inventory i,erp_warehouse w
+		WHERE
+		i.warehouse_id=w.id
+			) i ON i.product_id = c.product_id AND i.type=1
+            WHERE
+            c.member_id = #{memberId}
+            AND c.warehouse_type != 0
+            AND c.warehouse_type != 2
+            GROUP BY c.id
+    </select>
+
+    <select id="getCartOverseasListByMemberId" resultMap="ShopCartItemModel">
+            SELECT c.*,
+            p.publish_status as productStatus,
+            w.`status` as productWarehouseStatus,
+            s.status as skuStatus,
+            p.delete_status as productDeleteStatus,
+            sum( i.sales_inventory ) AS stockQuantity,
+            p.is_collection AS isCollection
+            FROM shop_cart_item c
+            LEFT JOIN shop_product p ON p.id=c.product_id
+            LEFT JOIN shop_sku_stock s ON s.id=c.product_sku_id
+            LEFT JOIN shop_overseas_warehouse w ON w.id=c.product_warehouse_id
+            LEFT JOIN (
+		SELECT
+			i.*,w.type
+		FROM
+			erp_inventory i,erp_warehouse w
+		WHERE
+		i.warehouse_id=w.id
+			) i ON i.product_id = c.product_id AND i.type=2
+            WHERE
+            c.member_id = #{memberId}
+            AND c.warehouse_type != 0
+            AND c.warehouse_type != 1
+            GROUP BY c.id
+    </select>
+
+    <update id="updateQuantityById">
+        UPDATE shop_cart_item c
+        SET quantity=#{quantity}
+        WHERE id=#{id}
+    </update>
+
+    <select id="getActivityStatus" resultType="java.lang.String">
+        SELECT a.status
+        FROM
+        <if test="type == 1">
+            shop_activity a,shop_activity_product ap
+        </if>
+        <if test="type == 2">
+            shop_secondkill_activity_time a,shop_seckill_activity_time_product ap
+        </if>
+        WHERE
+        <if test="type == 1">
+            a.id=ap.activity_id
+        </if>
+        <if test="type == 2">
+            a.id=ap.seckill_time_id
+        </if>
+        AND ap.id=#{cartItemAcId}
+    </select>
+
+    <select id="getListByFranchiseeType" resultMap="ShopCartItemResult">
+        SELECT ci.*
+        FROM shop_cart_item ci,shop_member m
+        LEFT JOIN shop_franchisee d ON d.id=m.franchisee_id
+        WHERE ci.member_id=m.id
+        <if test="activityType != null">
+            <if test="activityType == 1">
+                AND ci.activity_product_id = #{activityId}
+            </if>
+            <if test="activityType == 2">
+                AND ci.seckill_product_id = #{activityId}
+            </if>
+        </if>
+        <if test="productId != null">
+            AND ci.product_id = #{productId}
+        </if>
+        <if test="skuId != null">
+            AND ci.product_sku_id = #{skuId}
+        </if>
+        <if test="warehouseType != null">
+            AND ci.warehouse_type = #{warehouseType}
+        </if>
+        <if test="warehouseType != null">
+            AND ci.warehouse_type = #{warehouseType}
+        </if>
+        <choose>
+            <when test="franchiseeType == 0 || franchiseeType == 1 || franchiseeType == 2 || franchiseeType == 3">
+                AND d.type = #{franchiseeType}
+            </when>
+            <when test="activityType == null || activityType == 0">
+
+            </when>
+            <otherwise>
+                AND (m.franchisee_id is null)
+            </otherwise>
+        </choose>
+    </select>
+
+
+</mapper>

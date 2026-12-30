@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cms.mapper.CmsNewsMapper">
+
+    <resultMap type="com.ruoyi.cms.domain.CmsNews" id="CmsNewsResult">
+        <result property="id"    column="id"    />
+        <result property="message"    column="message"    />
+        <result property="status"    column="status"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="beginTime"    column="begin_time"    />
+        <result property="endTime"    column="end_time"    />
+        <result property="title"    column="title"    />
+        <result property="streetId"    column="street_id"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="messageEn"    column="message_en"    />
+        <result property="messagePt"    column="message_pt"    />
+        <result property="titleEn"    column="title_en"    />
+        <result property="titlePt"    column="title_pt"    />
+    </resultMap>
+
+
+</mapper>

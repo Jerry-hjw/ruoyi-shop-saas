@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopSkuStockMapper">
+
+    <resultMap type="ShopSkuStock" id="ShopSkuStockResult">
+        <result property="id"    column="id"    />
+        <result property="productId"    column="product_id"    />
+        <result property="skuCode"    column="sku_code"    />
+        <result property="price"    column="price"    />
+        <result property="stock"    column="stock"    />
+        <result property="lowStock"    column="low_stock"    />
+        <result property="pic"    column="pic"    />
+        <result property="sale"    column="sale"    />
+        <result property="promotionPrice"    column="promotion_price"    />
+        <result property="lockStock"    column="lock_stock"    />
+        <result property="spData"    column="sp_data"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="productWarehouseId"    column="product_warehouse_id"    />
+        <result property="warehouseType"    column="warehouse_type"    />
+        <result property="status"    column="status"    />
+        <result property="enPrimeurPrice"    column="en_primeur_price"    />
+    </resultMap>
+
+    <sql id="Example_Where_Clause">
+        <where>
+            <foreach collection="oredCriteria" item="criteria" separator="or">
+                <if test="criteria.valid">
+                    <trim prefix="(" prefixOverrides="and" suffix=")">
+                        <foreach collection="criteria.criteria" item="criterion">
+                            <choose>
+                                <when test="criterion.noValue">
+                                    and ${criterion.condition}
+                                </when>
+                                <when test="criterion.singleValue">
+                                    and ${criterion.condition} #{criterion.value}
+                                </when>
+                                <when test="criterion.betweenValue">
+                                    and ${criterion.condition} #{criterion.value} and #{criterion.secondValue}
+                                </when>
+                                <when test="criterion.listValue">
+                                    and ${criterion.condition}
+                                    <foreach close=")" collection="criterion.value" item="listItem" open="(" separator=",">
+                                        #{listItem}
+                                    </foreach>
+                                </when>
+                            </choose>
+                        </foreach>
+                    </trim>
+                </if>
+            </foreach>
+        </where>
+    </sql>
+
+    <sql id="Base_Column_List">
+    id, product_id, sku_code, price, stock, low_stock, pic, sale, promotion_price, lock_stock,
+    sp_data
+  </sql>
+
+    <select id="selectByExample" parameterType="com.ruoyi.shop.model.ShopSkuStockExample" resultMap="ShopSkuStockResult">
+        select
+        <if test="distinct">
+            distinct
+        </if>
+        <include refid="Base_Column_List" />
+        from shop_sku_stock
+        <if test="_parameter != null">
+            <include refid="Example_Where_Clause" />
+        </if>
+        <if test="orderByClause != null">
+            order by ${orderByClause}
+        </if>
+    </select>
+
+    <update id="updateByPrimaryKeySelective" parameterType="com.ruoyi.shop.domain.ShopSkuStock">
+        update shop_sku_stock
+        <set>
+            <if test="productId != null">
+                product_id = #{productId,jdbcType=BIGINT},
+            </if>
+            <if test="skuCode != null">
+                sku_code = #{skuCode,jdbcType=VARCHAR},
+            </if>
+            <if test="price != null">
+                price = #{price,jdbcType=DECIMAL},
+            </if>
+            <if test="stock != null">
+                stock = #{stock,jdbcType=INTEGER},
+            </if>
+            <if test="lowStock != null">
+                low_stock = #{lowStock,jdbcType=INTEGER},
+            </if>
+            <if test="pic != null">
+                pic = #{pic,jdbcType=VARCHAR},
+            </if>
+            <if test="sale != null">
+                sale = #{sale,jdbcType=INTEGER},
+            </if>
+            <if test="promotionPrice != null">
+                promotion_price = #{promotionPrice,jdbcType=DECIMAL},
+            </if>
+            <if test="lockStock != null">
+                lock_stock = #{lockStock,jdbcType=INTEGER},
+            </if>
+            <if test="spData != null">
+                sp_data = #{spData,jdbcType=VARCHAR},
+            </if>
+            <if test="productWarehouseId != null">
+                product_warehouse_id = #{productWarehouseId,jdbcType=BIGINT},
+            </if>
+            <if test="warehouseType != null">
+                warehouse_type = #{warehouseType,jdbcType=INTEGER},
+            </if>
+            <if test="status != null">
+                status = #{status,jdbcType=INTEGER},
+            </if>
+            <if test="enPrimeurPrice != null">
+                en_primeur_price = #{enPrimeurPrice,jdbcType=DECIMAL} ,
+            </if>
+        </set>
+        where id = #{id,jdbcType=BIGINT}
+    </update>
+
+    <delete id="deleteByExample" parameterType="com.ruoyi.shop.model.ShopSkuStockExample">
+        delete from shop_sku_stock
+        <if test="_parameter != null">
+            <include refid="Example_Where_Clause" />
+        </if>
+    </delete>
+
+</mapper>

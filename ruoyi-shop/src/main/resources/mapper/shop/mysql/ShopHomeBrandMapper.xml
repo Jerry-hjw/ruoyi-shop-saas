@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopHomeBrandMapper">
+    
+    <resultMap type="ShopHomeBrand" id="ShopHomeBrandResult">
+        <result property="id"    column="id"    />
+        <result property="brandId"    column="brand_id"    />
+        <result property="brandName"    column="brand_name"    />
+        <result property="recommendStatus"    column="recommend_status"    />
+        <result property="sort"    column="sort"    />
+    </resultMap>
+
+
+    <select id="getHomeByBrandId" resultType="java.lang.Long">
+        select brand_id from shop_home_brand
+    </select>
+
+    <delete id="deleteByBrandId">
+        delete from shop_home_brand where brand_id = #{brandId}
+    </delete>
+
+    <select id="getHomeBrandBybrandId" resultMap="ShopHomeBrandResult">
+        select * from shop_home_brand where brand_id = #{brandId}
+    </select>
+</mapper>

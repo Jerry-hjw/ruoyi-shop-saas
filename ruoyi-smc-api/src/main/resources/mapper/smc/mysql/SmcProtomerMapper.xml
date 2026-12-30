@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.smc.mapper.SmcPromoterMapper">
+
+    <select id="getPromoterList" resultType="com.ruoyi.smc.model.SmcPromoterModel">
+        SELECT
+            p.id,
+            p.member_id AS memberId,
+            p.promotion_code AS promotionCode,
+            p.name,
+            p.status,
+            p.create_time AS createTime,
+            m.area_code AS areaCode,
+            m.phone,
+            (SELECT COUNT( id ) AS memberCount FROM shop_member where belong_promoter_id=p.id) as memberCount
+        FROM
+            shop_promoter p
+            LEFT JOIN shop_member m ON m.id = p.member_id
+        WHERE
+            p.distributor_id = #{distributorId}
+        <if test="searchValue != null and searchValue != ''">
+            AND (m.phone LIKE concat('%', #{searchValue}, '%') OR p.name LIKE concat('%', #{searchValue}, '%'))
+        </if>
+        ORDER BY
+            p.create_time DESC
+    </select>
+
+    <select id="getPromoterStatisticsList" resultType="com.ruoyi.smc.model.SmcPromoterStatisticsModel">
+        SELECT
+            p.id,
+            p.member_id AS memberId,
+            p.promotion_code AS promotionCode,
+            p.name,
+            p.status,
+            p.create_time AS createTime,
+            m.area_code AS areaCode,
+            m.phone,
+            IFNULL( SUM( o.pay_amount ), 0 ) AS orderAmount,
+            IFNULL( SUM( o.distributor_profit ), 0 ) AS commission,
+            COUNT( DISTINCT o.id ) AS orderCount
+        FROM
+            shop_promoter p
+            LEFT JOIN shop_member m ON m.id = p.member_id
+            LEFT JOIN shop_order o ON p.id = o.promoter_id AND o.STATUS = 5
+        <if test="startTime != null">
+            AND o.create_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND o.create_time &lt; #{endTime}
+        </if>
+        WHERE
+            p.distributor_id = #{distributorId}
+        <if test="searchValue != null and searchValue != ''">
+            AND (m.phone LIKE concat('%', #{searchValue}, '%') OR p.name LIKE concat('%', #{searchValue}, '%'))
+        </if>
+        GROUP BY
+            p.id
+        <if test="isSortByPriceDesc != null and isSortByPriceDesc == true">
+            ORDER BY orderAmount DESC
+        </if>
+        <if test="isSortByPriceDesc != null and isSortByPriceDesc == false">
+            ORDER BY orderAmount ASC
+        </if>
+        <if test="isSortByCommissionDesc != null and isSortByCommissionDesc == true">
+            ORDER BY commission DESC
+        </if>
+        <if test="isSortByCommissionDesc != null and isSortByCommissionDesc == false">
+            ORDER BY commission ASC
+        </if>
+        <if test="isSortByPriceDesc == null and isSortByCommissionDesc == null">
+            ORDER BY p.create_time DESC
+        </if>
+    </select>
+
+    <insert id="insertPromoter" parameterType="java.lang.Integer">
+        insert into shop_promoter (id, name, member_id,
+        <if test="distributorId != null">distributor_id, </if>
+        <if test="promotionCode != null">promotion_code, </if>
+        <if test="status != null">status, </if>
+        create_time
+        )values(#{id}, #{name},#{memberId},
+        <if test="distributorId != null">#{distributorId}, </if>
+        <if test="promotionCode != null">#{promotionCode}, </if>
+        <if test="status != null">#{status}, </if>
+        sysdate()
+        )
+    </insert>
+
+    <select id="checkIsInDistributor" resultType="java.lang.String">
+        SELECT
+        id
+        FROM
+        shop_promoter
+        WHERE
+        distributor_id = #{distributorId} AND promotion_code = #{code}
+    </select>
+
+
+</mapper>

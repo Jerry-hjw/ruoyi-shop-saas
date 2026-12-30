@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpSyncDataMapper">
+
+    <resultMap type="ErpSyncData" id="ErpSyncDataResult">
+        <result property="id"    column="id"    />
+        <result property="syncType"    column="sync_type"    />
+        <result property="platformId"    column="platform_id"    />
+        <result property="status"    column="status"    />
+        <result property="syncDataId"    column="sync_data_id"    />
+        <result property="changeTime"    column="change_time"    />
+        <result property="syncTime"    column="sync_time"    />
+    </resultMap>
+
+    <select id="getErpSyncDataList" resultType="com.ruoyi.model.ErpSyncDataModel">
+        select
+        a.id,
+        a.sync_type,
+        a.platform_id,
+        a.status,
+        a.sync_data_id,
+        a.change_time,
+        a.sync_time ,
+        b.api_url ,
+        b.api_key
+        from
+        erp_sync_data a LEFT JOIN
+        erp_platform b ON a.platform_id = b.id
+        <where>
+            1 = 1
+            <if test=" id != null">
+                AND a.id= #{id}
+            </if>
+            <if test=" syncType != null">
+                AND a.sync_type= #{id}
+            </if>
+            <if test="platformId != null">
+                AND a.platform_id= #{id}
+            </if>
+            <if test=" status != null">
+                AND a.status= #{status}
+            </if>
+            <if test=" syncDataId!= null">
+                AND a.sync_data_id = #{id}
+            </if>
+        </where>
+        order by id
+    </select>
+
+
+</mapper>

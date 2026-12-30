@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopHomeNewProductMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopHomeNewProduct" id="ShopHomeNewProductResult">
+        <result property="id"    column="id"    />
+        <result property="productId"    column="product_id"    />
+        <result property="productName"    column="product_name"    />
+        <result property="recommendStatus"    column="recommend_status"    />
+        <result property="sort"    column="sort"    />
+        <result property="warehouseType" column="warehouse_type"/>
+    </resultMap>
+
+    <select id="getRecommendNewProduct" resultMap="ShopHomeNewProductResult">
+        select * from shop_home_new_product
+    </select>
+
+    <delete id="deleteByProductId">
+        delete from shop_home_new_product where product_id = #{productId}
+    </delete>
+    <select id="getNewProductByProductId" resultMap="ShopHomeNewProductResult">
+        select * from shop_home_new_product where product_id = #{productId}
+    </select>
+
+    <sql id="Update_By_Example_Where_Clause">
+        <where>
+            <foreach collection="example.oredCriteria" item="criteria" separator="or">
+                <if test="criteria.valid">
+                    <trim prefix="(" prefixOverrides="and" suffix=")">
+                        <foreach collection="criteria.criteria" item="criterion">
+                            <choose>
+                                <when test="criterion.noValue">
+                                    and ${criterion.condition}
+                                </when>
+                                <when test="criterion.singleValue">
+                                    and ${criterion.condition} #{criterion.value}
+                                </when>
+                                <when test="criterion.betweenValue">
+                                    and ${criterion.condition} #{criterion.value} and #{criterion.secondValue}
+                                </when>
+                                <when test="criterion.listValue">
+                                    and ${criterion.condition}
+                                    <foreach close=")" collection="criterion.value" item="listItem" open="(" separator=",">
+                                        #{listItem}
+                                    </foreach>
+                                </when>
+                            </choose>
+                        </foreach>
+                    </trim>
+                </if>
+            </foreach>
+        </where>
+    </sql>
+
+    <update id="updateByExampleSelective" parameterType="map">
+        update shop_home_new_product
+        <set>
+            <if test="record.id != null">
+                id = #{record.id,jdbcType=BIGINT},
+            </if>
+            <if test="record.productId != null">
+                product_id = #{record.productId,jdbcType=BIGINT},
+            </if>
+            <if test="record.productName != null">
+                product_name = #{record.productName,jdbcType=VARCHAR},
+            </if>
+            <if test="record.recommendStatus != null">
+                recommend_status = #{record.recommendStatus,jdbcType=INTEGER},
+            </if>
+            <if test="record.sort != null">
+                sort = #{record.sort,jdbcType=INTEGER},
+            </if>
+        </set>
+        <if test="_parameter != null">
+            <include refid="Update_By_Example_Where_Clause" />
+        </if>
+    </update>
+
+    <select id="getRecommendList" parameterType="com.ruoyi.shop.form.H5ProductQueryForm"
+            resultType="com.ruoyi.shop.model.GetRecommendModel">
+        select
+            p.pic as pic,
+            p.name as name,
+            p.sub_title as subTitle,
+            p.is_collection as isCollection,
+            d.price as price,
+            d.agent_price as agentPrice,
+            d.sec_agent_price as secAgentPrice,
+            d.regional_agent_price as regionalAgentPrice,
+            d.provincial_agent_price as provincialAgentPrice,
+            d.original_price as originalPrice,
+            r.warehouse_type as warehouseType,
+            r.product_id as id,
+            d.sale_stock AS stockQuantity
+        from
+            shop_home_new_product r
+            left join shop_product p on p.id = r.product_id
+            left join shop_product_detail d on d.product_id = r.product_id and d.warehouse_type = r.warehouse_type
+        <where>
+            1 = 1
+            AND r.recommend_status = 1
+            AND p.delete_status = 0
+            AND p.publish_status = 1
+            AND d.status = 1
+            <if test="warehouseTypeArray != null">
+                AND d.warehouse_type IN
+                <foreach collection="warehouseTypeArray" item="warehouseType" index="index" open="(" separator="," close=")">
+                    ${warehouseType}
+                </foreach>
+            </if>
+            <if test="brandIdArray != null">
+                AND p.brand_id IN
+                <foreach collection="brandIdArray" item="brandId" index="index" open="(" separator="," close=")">
+                    ${brandId}
+                </foreach>
+            </if>
+
+            <if test="searchValue != null and searchValue != ''">
+                AND p.name like concat(concat('%', #{searchValue}), '%')
+            </if>
+        </where>
+        ORDER BY r.sort
+    </select>
+
+</mapper>

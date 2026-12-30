@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopHomeRecommendProductMapper">
+
+    <resultMap type="ShopHomeRecommendProduct" id="ShopHomeRecommendProductResult">
+        <result property="id"    column="id"    />
+        <result property="productId"    column="product_id"    />
+        <result property="productName"    column="product_name"    />
+        <result property="recommendStatus"    column="recommend_status"    />
+        <result property="sort"    column="sort"    />
+    </resultMap>
+
+    <select id="getRecommendProduct" resultType="java.lang.Long">
+        select product_id from shop_home_recommend_product
+    </select>
+
+    <select id="getRecommendProductByProductId" resultMap="ShopHomeRecommendProductResult">
+        select * from shop_home_recommend_product where product_id = #{productId}
+    </select>
+
+    <delete id="deleteByProductId">
+        delete from shop_home_recommend_product where product_id = #{productId}
+    </delete>
+
+    <select id="getRecommendList" resultType="com.ruoyi.shop.model.GetRecommendModel">
+        select
+            p.pic as pic,
+            p.name as name,
+            p.sub_title as subTitle,
+            p.is_collection as isCollection,
+            d.price as price,
+            d.agent_price as agentPrice,
+            d.sec_agent_price as secAgentPrice,
+            d.regional_agent_price as regionalAgentPrice,
+            d.provincial_agent_price as provincialAgentPrice,
+            d.original_price as originalPrice,
+            r.warehouse_type as warehouseType,
+            r.product_id as id,
+            d.sale_stock as stockQuantity
+        from
+            shop_home_recommend_product r
+            left join shop_product p on p.id = r.product_id
+            left join shop_product_detail d on d.product_id = r.product_id and d.warehouse_type = r.warehouse_type
+        WHERE
+            1 = 1
+            AND r.recommend_status = 1
+            AND d.status = 1
+            AND p.delete_status = 0
+            AND p.publish_status = 1
+        ORDER BY r.sort
+    </select>
+
+</mapper>

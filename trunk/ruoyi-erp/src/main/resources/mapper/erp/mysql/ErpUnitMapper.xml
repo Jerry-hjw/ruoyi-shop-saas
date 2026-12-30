@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpUnitMapper">
+
+    <resultMap type="ErpUnit" id="ErpUnitResult">
+        <result property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="basicUnit" column="basic_unit"/>
+        <result property="otherUnit" column="other_unit"/>
+        <result property="ratio" column="ratio"/>
+        <result property="deleteStatus" column="delete_status"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+    <select id="countPurchaseDtl" resultType="com.ruoyi.model.ErpCountPurchaseDtlModel">
+        select epod.product_id,
+               epod.product_type,
+               epod.sku_stock_id,
+               epod.unit_id,
+               sum(purchase_quantity) as sum_purchase_quantity,
+               sum(complete_quantity) as sum_complete_quantity,
+               sum(delivery_quantity) as sum_delivery_quantity
+        from erp_purchase_order epo2
+                 LEFT join erp_purchase_order_detail epod on epo2.id = epod.purchase_id
+        where (epo2.status = 1 or epo2.status = 3)
+          and epod.purchase_quantity<![CDATA[ <>]]> epod.complete_quantity
+        group by epod.product_id,
+                 epod.sku_stock_id;
+    </select>
+
+
+</mapper>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopProductAttributeTypeMapper">
+    
+    <resultMap type="ShopProductAttributeType" id="ShopProductAttributeTypeResult">
+            <result property="id"    column="ID"    />
+        <result property="name"    column="NAME"    />
+        <result property="attributeCount"    column="ATTRIBUTE_COUNT"    />
+        <result property="paramCount"    column="PARAM_COUNT"    />
+    </resultMap>
+
+
+</mapper>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SysConfigTypeMapper">
+    
+    <resultMap type="SysConfigType" id="SysConfigTypeResult">
+        <result property="id"    column="id"    />
+        <result property="configName"    column="config_name"    />
+        <result property="configKey"    column="config_key"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectConfigVo">
+        select id, config_name, config_key, config_value, create_time, update_by, update_time, remark
+        from sys_config_type
+    </sql>
+
+    <select id="checkConfigKeyUnique" parameterType="String" resultMap="SysConfigTypeResult">
+        <include refid="selectConfigVo"/>
+        where config_key = #{configKey}
+    </select>
+
+
+</mapper>

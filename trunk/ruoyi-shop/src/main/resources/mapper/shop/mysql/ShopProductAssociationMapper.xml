@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopProductAssociationMapper">
+
+    <resultMap type="ShopProductAssociation" id="ShopProductAssociationResult">
+        <result property="productId"    column="product_id"    />
+        <result property="bundledProductId"    column="bundled_product_id"    />
+        <result property="warehouseType"    column="warehouse_type"    />
+    </resultMap>
+
+    <select id="getProductByMainId" resultType="com.ruoyi.shop.domain.ShopProduct">
+        SELECT p.*
+        FROM shop_product_association pa,shop_product p
+        WHERE pa.bundled_product_id = p.id
+        AND pa.product_id = #{productId}
+        <if test="warehouseType != null">
+            AND pa.warehouse_type = #{warehouseType}
+        </if>
+        AND p.delete_status = 0
+        GROUP BY p.id
+    </select>
+
+
+</mapper>

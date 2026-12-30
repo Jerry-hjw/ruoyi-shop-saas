@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpSupplierMonthlySettleMapper">
+
+    <resultMap type="com.ruoyi.model.domain.ErpSupplierMonthlySettle" id="ErpSupplierMonthlySettleResult">
+        <result property="id" column="id"/>
+        <result property="settleSn" column="settle_sn"/>
+        <result property="supplierId" column="supplier_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="settleMonth" column="settle_month"/>
+        <result property="settleAmountTotal" column="settle_amount_total"/>
+        <result property="settleTimeBegin" column="settle_time_begin"/>
+        <result property="settleTimeEnd" column="settle_time_end"/>
+    </resultMap>
+
+    <select id="selectListByQueryForm" parameterType="com.ruoyi.model.domain.ErpSupplierMonthlySettle"
+            resultMap="ErpSupplierMonthlySettleResult">
+        SELECT s.*
+        FROM erp_supplier_monthly_settle s
+
+    </select>
+
+    <select id="selectErpSupplierMonthlySettleModelList" resultType="com.ruoyi.model.ErpSupplierMonthlySettleModel">
+        SELECT
+        o.id AS orderId,
+        wp.product_id AS productId,
+        wp.sku_stock_id AS skuStockId,
+        wp.in_price AS inPrice,
+        wp.supplier_id AS supplierId,
+        o.receive_time AS receiveTime,
+        wp.id AS warehouseProductsId,
+        p.product_type AS productType
+        FROM
+        shop_order_warehouse_products owp
+        LEFT JOIN shop_order o ON o.id = owp.order_id
+        LEFT JOIN erp_warehouse_products wp ON wp.id = owp.warehouse_products_id
+        LEFT JOIN shop_product p ON p.id = wp.product_id
+        <where>
+            1 = 1
+            AND o.`status` = 5
+            AND owp.is_refund = 0
+            AND wp.id IS NOT NULL
+            AND wp.liquidation_status = 3
+            <if test="supplierId == null">
+                AND p.product_type = 1
+            </if>
+            <if test="supplierId != null">
+                AND wp.supplier_id = #{supplierId}
+                AND p.product_type = 0
+            </if>
+            AND o.receive_time <![CDATA[ >=]]> #{beginTime}
+            AND o.receive_time <![CDATA[ <]]> #{endTime}
+        </where>
+        ORDER BY
+        o.order_sn DESC;
+    </select>
+
+    <select id="selectSalePrice" resultType="decimal">
+        SELECT
+        i.product_price
+        FROM
+        shop_order_item i
+        <where>
+            1 = 1
+            <if test="orderId != null">
+                AND i.order_id = #{orderId}
+            </if>
+            <if test="productId != null">
+                AND i.product_id = #{productId}
+            </if>
+            <if test="skuId != null">
+                AND i.product_sku_id = #{skuId}
+            </if>
+        </where>
+    </select>
+
+</mapper>
+
+
+
+
+
+
+
+
+
+
+
+

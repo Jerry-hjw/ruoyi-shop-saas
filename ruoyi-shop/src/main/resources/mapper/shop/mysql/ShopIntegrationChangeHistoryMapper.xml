@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopIntegrationChangeHistoryMapper">
+
+    <resultMap type="com.ruoyi.shop.model.ShopIntegrationChangeHistoryModel" id="ShopIntegrationChangeHistoryResult">
+        <result property="id" column="id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="changeType" column="change_type"/>
+        <result property="beforeIntegration" column="before_integration"/>
+        <result property="changeCount" column="change_count"/>
+        <result property="operateMan" column="operate_man"/>
+        <result property="operateNote" column="operate_note"/>
+        <result property="sourceType" column="source_type"/>
+        <result property="memberUsername" column="member_username"/>
+        <result property="phone" column="phone"/>
+    </resultMap>
+
+    <select id="selectIntegrationChangeHistoryList" resultMap="ShopIntegrationChangeHistoryResult"
+            parameterType="com.ruoyi.shop.model.ShopIntegrationChangeHistoryModel">
+        SELECT
+            h.*,
+            m.username AS member_username ,
+            m.phone
+        FROM
+            shop_integration_change_history h
+            LEFT JOIN shop_member m ON h.member_id = m.id
+        <where>
+            1 = 1
+            <if test="memberId != null">
+                AND h.member_id = #{memberId}
+            </if>
+            <if test="memberUsername != null and memberUsername != ''">
+                AND m.username like concat('%', #{memberUsername}, '%')
+            </if>
+            <if test="sourceType != null">
+                AND h.source_type = #{sourceType}
+            </if>
+            <if test="changeType != null">
+                AND h.change_type = #{changeType}
+            </if>
+            <if test="beginTime != null"><!-- 开始时间检索 -->
+                AND date_format(h.create_time,'%y%m%d') &gt;= date_format(#{beginTime},'%y%m%d')
+            </if>
+            <if test="endTime != null"><!-- 结束时间检索 -->
+                AND date_format(h.create_time,'%y%m%d') &lt;= date_format(#{endTime},'%y%m%d')
+            </if>
+            <if test="phone != null"><!-- 手机号检索 -->
+                AND m.phone like concat('%', #{phone}, '%')
+            </if>
+        </where>
+        ORDER BY h.create_time DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpStockOutDetailMapper">
+
+    <resultMap type="ErpStockOutDetail" id="ErpStockOutDetailResult">
+        <result property="id" column="id"/>
+        <result property="stockOutId" column="stock_out_id"/>
+        <result property="productId" column="product_id"/>
+        <result property="skuStockId" column="sku_stock_id"/>
+        <result property="outQty" column="out_qty"/>
+        <result property="unitId" column="unit_id"/>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.model.StockOutDetailModel" id="ErpStockOutDetailModelResult"
+               extends="ErpStockOutDetailResult">
+        <result property="productName" column="product_name"/>
+        <result property="spData" column="sp_data"/>
+        <result property="stockQty" column="stock_quantity"/>
+        <result property="lockQty" column="lock_quantity"/>
+        <result property="outedQty" column="outed_qty"/>
+        <result property="toOutQty" column="to_out_qty"/>
+        <result property="takeCount" column="take_count"/>
+    </resultMap>
+
+    <resultMap id="stockOutDetailModel" type="com.ruoyi.model.StockOutDetailModel">
+        <result property="productId" column="product_id"/>
+        <result property="productName" column="product_name"/>
+        <result property="spData" column="sp_data"/>
+        <result property="stockQty" column="stock_quantity"/>
+        <result property="lockQty" column="lock_quantity"/>
+        <result property="productSn" column="product_sn"/>
+        <result property="unitName" column="unit_name"/>
+        <result property="outQty" column="out_qty"/>
+        <result property="productCategory" column="product_category"/>
+        <result property="productAttributeCategory" column="product_attribute_category"/>
+        <result property="price" column="price"/>
+        <result property="isRemovable" column="is_removable"/>
+        <result property="inStockPrice" column="in_stock_cost"/>
+        <collection property="rfidList" ofType="com.ruoyi.model.domain.ErpStockOutDetailRfid">
+            <result property="rfid" column="rfid"/>
+        </collection>
+    </resultMap>
+
+    <select id="getStockOutDetailByStockOutId" resultMap="ErpStockOutDetailModelResult">
+        select a.id,
+               a.stock_out_id,
+               a.product_id,
+               a.sku_stock_id,
+               a.out_qty,
+               a.unit_id,
+               b.name     product_name,
+               c.sp_data,
+               d.lock_quantity,
+               d.stock_quantity,
+               de.to_out_qty,
+               de.out_qty outed_qty
+        from erp_stock_out_detail a
+                 left join shop_product b on a.product_id = b.id
+                 left join shop_sku_stock c on a.product_id = c.product_id and a.sku_stock_id = c.id
+                 left join (select a.product_id, a.product_sku_id, SUM(a.to_out_qty) to_out_qty, SUM(a.out_qty) out_qty
+                            from shop_order_delivery_item a,
+                                 erp_stock_out b
+                            where a.delivery_id = b.order_delivery_id
+                              and b.id = #{stockOutId} GROUP BY a.product_id, a.product_sku_id) de on a.product_id = de.product_id and ifnull(a.sku_stock_id, '') = ifnull(de.product_sku_id, '')
+                 left join (select a.product_id, a.sku_stock_id, a.stock_quantity, a.lock_quantity
+                            from erp_sub_inventory a,
+                                 erp_stock_out b
+                            where a.warehouse_sub_id = b.warehouse_sub_id
+                              and b.id = #{stockOutId}) d
+                           on a.product_id = d.product_id and ifnull(a.sku_stock_id, '') = ifnull(d.sku_stock_id, '')
+        where a.stock_out_id = #{stockOutId}
+        GROUP BY a.id
+        order by a.id
+    </select>
+
+    <select id="getDetail" resultMap="stockOutDetailModel">
+        SELECT
+        d.*,
+        d.product_id AS product_id,
+        p.product_sn AS product_sn,
+        p.NAME AS product_name,
+        s.sp_data AS sp_data,
+        u.NAME AS unit_name,
+        r.rfid AS rfid,
+        pc.NAME AS product_category,
+        ac.NAME AS product_attribute_category,
+        p.price AS price,
+        p.is_removable ,
+        ebo.in_stock_cost
+        FROM
+        erp_stock_out_detail d
+        left join erp_stock_out eso on d.stock_out_id = eso.id
+        left join erp_b2b_order_detail ebo
+        on eso.delivery_out_bill_number = ebo.b2b_order_id
+        and d.product_id = ebo.product_id
+        and ifnull(d.sku_stock_id,'') = ifnull(ebo.sku_stock_id,'')
+        LEFT JOIN shop_product p ON d.product_id = p.id
+        LEFT JOIN shop_sku_stock s ON d.sku_stock_id = s.id
+        LEFT JOIN erp_unit u ON d.unit_id = u.id
+        LEFT JOIN erp_stock_out_detail_rfid r ON r.stock_out_detail_id = d.id
+        LEFT JOIN shop_product_category pc ON p.product_category_id = pc.id
+        LEFT JOIN shop_product_attribute_category ac ON p.product_attribute_category_id = ac.id
+        <where>
+            d.stock_out_id = #{id}
+        </where>
+    </select>
+    <select id="getOvStockOutDetailByStockOutId" resultMap="ErpStockOutDetailModelResult">
+        select a.id,
+               a.stock_out_id,
+               a.product_id,
+               a.sku_stock_id,
+               a.out_qty,
+               a.unit_id,
+               b.name     product_name,
+               c.sp_data,
+               d.lock_quantity,
+               d.stock_quantity,
+               SUM(de.out_qty) outed_qty,
+               SUM(de.take_count) take_count
+        from erp_stock_out_detail a
+                 left join shop_product b on a.product_id = b.id
+                 left join shop_sku_stock c on a.product_id = c.product_id and a.sku_stock_id = c.id
+                 left join (select a.product_id, a.product_sku_id, a.take_count, a.out_qty
+                            from shop_take_delivery_item a,
+                                 erp_stock_out b
+                            where a.pick_up_id = b.delivery_out_bill_number
+                              and b.id = #{stockOutId}) de on a.product_id = de.product_id and
+                                                              ifnull(a.sku_stock_id, '') = ifnull(de.product_sku_id, '')
+                 left join (select a.product_id, a.sku_stock_id, a.stock_quantity, a.lock_quantity
+                            from erp_sub_inventory a,
+                                 erp_stock_out b
+                            where a.warehouse_sub_id = b.warehouse_sub_id
+                              and b.id = #{stockOutId}) d
+                           on a.product_id = d.product_id and ifnull(a.sku_stock_id, '') = ifnull(d.sku_stock_id, '')
+        where a.stock_out_id = #{stockOutId}
+        GROUP BY a.product_id, a.sku_stock_id
+        order by a.id
+    </select>
+    <delete id="deleteById">
+        delete
+        from erp_stock_out_detail
+        where id = #{id}
+    </delete>
+    <delete id="deleteByStockOutId">
+        delete
+        from erp_stock_out_detail
+        where stock_out_id = #{stockOutId}
+    </delete>
+</mapper>

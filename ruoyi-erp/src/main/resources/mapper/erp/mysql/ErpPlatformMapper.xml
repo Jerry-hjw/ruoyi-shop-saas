@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpPlatformMapper">
+
+    <resultMap type="ErpPlatform" id="ErpPlatformResult">
+        <result property="id"    column="id"    />
+        <result property="platformName"    column="platform_name"    />
+        <result property="abbreviation"    column="abbreviation"    />
+        <result property="apiUrl"    column="api_url"    />
+        <result property="apiKey"    column="api_key"    />
+        <result property="websiteUrl"    column="website_url"    />
+        <result property="address"    column="address"    />
+        <result property="contactsName"    column="contacts_name"    />
+        <result property="contactsTel"    column="contacts_tel"    />
+        <result property="email"    column="email"    />
+        <result property="defaultWarehouseId"    column="default_warehouse_id"    />
+        <result property="currency"    column="currency"    />
+    </resultMap>
+    <select id="getList" resultType="com.ruoyi.model.PlatformListModel">
+        select id as platformId,
+               platform_name as platformName
+        from erp_platform
+        WHERE abbreviation &lt;&gt; #{current}
+    </select>
+
+
+</mapper>

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpWarehouseMapper">
+
+    <resultMap type="ErpWarehouse" id="ErpWarehouseResult">
+        <result property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="address" column="address"/>
+        <result property="remark" column="remark"/>
+        <result property="type" column="type"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+        <result property="address" column="address"/>
+        <result property="contactsName" column="contacts_name"/>
+        <result property="contactsTel" column="contacts_tel"/>
+        <result property="email" column="email"/>
+    </resultMap>
+
+    <select id="selectAreaList" resultType="com.ruoyi.model.domain.ErpArea" parameterType="java.lang.Long">
+        SELECT a.id, a.name, a.parent_id parentId, a.level, a.create_time createTime
+        FROM erp_area a,
+             erp_warehouse_area b
+        WHERE a.id = b.area_id
+          and b.warehouse_id = #{warehouseId,jdbcType=INTEGER}
+        ORDER BY a.name
+    </select>
+    <select id="getByTypeAndAreaId" resultType="com.ruoyi.model.domain.ErpWarehouse">
+        SELECT *
+        FROM erp_warehouse ew
+                 LEFT JOIN erp_warehouse_area ewa ON ewa.warehouse_id = ew.id
+                 LEFT JOIN erp_area ea ON ea.id = ewa.area_id
+        WHERE ew.type = #{warehouseType}
+          AND ea.id = #{areaId}
+    </select>
+
+
+    <select id="checkWarhouseUsed" resultType="java.lang.Long">
+        select warehouse_id
+        from erp_stock_in
+        where warehouse_id = #{warehouseId}
+        union
+        select warehouse_id
+        from erp_stock_out
+        where warehouse_id = #{warehouseId}
+        union
+        select warehouse_id
+        from erp_stock_adjust
+        where warehouse_id = #{warehouseId}
+        union
+        select from_warehouse_id warehouse_id
+        from erp_stock_transfer
+        where from_warehouse_id = #{warehouseId}
+        union
+        select to_warehouse_id warehouse_id
+        from erp_stock_transfer
+        where to_warehouse_id = #{warehouseId}
+        union
+        select warehouse_id
+        from erp_stock_check
+        where warehouse_id = #{warehouseId}
+        union
+        select warehouse_id
+        from erp_constitute
+        where warehouse_id = #{warehouseId}
+    </select>
+
+</mapper>

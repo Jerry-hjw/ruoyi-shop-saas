@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopCouponHistoryMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopCouponHistory" id="ShopCouponHistoryResult">
+        <result property="id" column="id"/>
+        <result property="couponId" column="coupon_id"/>
+        <result property="memberId" column="member_id"/>
+        <result property="couponCode" column="coupon_code"/>
+        <result property="memberNickname" column="member_nickname"/>
+        <result property="fetchType" column="get_type"/>
+        <result property="createTime" column="create_time"/>
+        <result property="useStatus" column="use_status"/>
+        <result property="useTime" column="use_time"/>
+        <result property="orderId" column="order_id"/>
+        <result property="orderSn" column="order_sn"/>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.shop.model.H5ShopCouponModel" id="H5ShopCouponModel">
+        <result property="historyId" column="coupon_history_id"/>
+        <result property="couponId" column="coupon_id"/>
+        <result property="couponName" column="coupon_name"/>
+        <result property="useType" column="use_type"/>
+        <result property="couponAmount" column="coupon_amount"/>
+        <result property="couponMinPoint" column="coupon_min_point"/>
+        <result property="startTime" column="start_time"/>
+        <result property="endTime" column="end_time"/>
+        <result property="type" column="type"/>
+        <result property="discountType" column="discount_type"/>
+    </resultMap>
+
+    <resultMap id="ShopCouponHistoryTaskResult" type="com.ruoyi.shop.domain.ShopCouponHistory">
+        <result property="id" column="id"/>
+        <result property="couponCode" column="coupon_code"/>
+        <result property="couponId" column="coupon_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="endTime" column="end_time"/>
+        <result property="fetchType" column="fetch_type"/>
+        <result property="memberId" column="member_id"/>
+        <result property="memberNickname" column="member_nickname"/>
+        <result property="orderId" column="order_id"/>
+        <result property="orderSn" column="order_sn"/>
+        <result property="useStatus" column="use_status"/>
+        <result property="useTime" column="use_time"/>
+        <result property="endTime" column="end_time"/>
+    </resultMap>
+
+    <resultMap id="ShopCouponHistoryModel" type="com.ruoyi.shop.model.coupon.ShopCouponHistoryModel" extends="ShopCouponHistoryResult">
+        <association property="shopCouponModel" javaType="com.ruoyi.shop.model.ShopCouponModel">
+            <id property="id" column="coupon_id"/>
+            <result property="type" column="type"/>
+            <result property="gainType" column="gain_type"/>
+            <result property="name" column="name"/>
+            <result property="platform" column="platform"/>
+            <result property="count" column="count"/>
+            <result property="amount" column="amount"/>
+            <result property="perLimit" column="per_limit"/>
+            <result property="minPoint" column="min_point"/>
+            <result property="startTime" column="start_time"/>
+            <result property="endTime" column="end_time"/>
+            <result property="discountType" column="discount_type"/>
+            <result property="useType" column="use_type"/>
+            <result property="note" column="note"/>
+            <result property="publishCount" column="publish_count"/>
+            <result property="useCount" column="use_count"/>
+            <result property="receiveCount" column="receive_count"/>
+            <result property="enableTime" column="enable_time"/>
+            <result property="code" column="code"/>
+            <result property="memberLevel" column="member_level"/>
+        </association>
+    </resultMap>
+
+    <resultMap id="PosCouponInfoModel" type="com.ruoyi.shop.model.coupon.PosCouponInfoModel">
+        <result property="id" column="id"/>
+        <result property="historyId" column="history_id"/>
+        <result property="memberId" column="member_id"/>
+        <result property="useStatus" column="use_status"/>
+        <result property="type" column="type"/>
+        <result property="gainType" column="gain_type"/>
+        <result property="name" column="name"/>
+        <result property="platform" column="platform"/>
+        <result property="amount" column="amount"/>
+        <result property="startTime" column="start_time"/>
+        <result property="endTime" column="end_time"/>
+        <result property="discountType" column="discount_type"/>
+        <result property="useType" column="use_type"/>
+        <result property="note" column="note"/>
+    </resultMap>
+
+    <select id="selectH5ShopCouponModelList" resultMap="H5ShopCouponModel">
+        SELECT
+            h.id AS coupon_history_id,
+            h.member_id AS member_id,
+            c.id AS coupon_id,
+            c.NAME AS coupon_name,
+            c.amount AS coupon_amount,
+            c.min_point AS coupon_min_point,
+            c.use_type AS use_type,
+            c.start_time AS start_time,
+            c.end_time AS end_time,
+            c.type AS type,
+            c.discount_type AS discount_type
+        FROM
+            shop_coupon_history h
+            LEFT JOIN shop_coupon c ON h.coupon_id = c.id
+        <where>
+            h.member_id = #{form.memberId}
+            <if test="form.useStatus != null">
+                AND h.use_status = #{form.useStatus}
+            </if>
+            <if test="form.couponStatus != null">
+                AND c.status = #{form.couponStatus}
+            </if>
+            <if test="form.useStatus == 0 ">
+                AND  c.end_time &gt; now()
+            </if>
+            <if test="form.platform != null">
+                AND c.platform in
+                <foreach collection="form.platform" item="item" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+        ORDER BY
+            h.create_time DESC
+    </select>
+
+    <select id="getAllShopCouponHistory" resultMap="ShopCouponHistoryTaskResult">
+        SELECT
+	c.end_time,
+	h.*
+FROM
+	shop_coupon_history h
+	LEFT JOIN shop_coupon c ON h.coupon_id = c.id
+    </select>
+
+    <select id="getUsedCouponHistory" resultMap="ShopCouponHistoryModel">
+        SELECT
+        ch.*,
+        c.type,
+        c.gain_type,
+        c.name,
+        c.platform,
+        c.count,
+        c.amount,
+        c.per_limit,
+        c.min_point,
+        c.start_time,
+        c.end_time,
+        c.discount_type,
+        c.use_type,
+        c.note,
+        c.publish_count,
+        c.use_count,
+        c.receive_count,
+        c.enable_time,
+        c.code,
+        c.member_level,
+        c.create_time
+        FROM shop_coupon_history ch,shop_coupon c
+        WHERE ch.coupon_id = c.id
+        AND c.status = 1
+        AND now() &lt;  DATE_ADD(c.end_time,INTERVAL 24 HOUR)
+        AND ch.member_id = #{memberId}
+        <if test="useStatus != null">
+            AND ch.use_status = #{useStatus}
+        </if>
+    </select>
+
+    <select id="getCouponByStatusAndType" resultMap="ShopCouponHistoryModel">
+        SELECT
+        ch.*,
+        c.type,
+        c.gain_type,
+        c.name,
+        c.platform,
+        c.count,
+        c.amount,
+        c.per_limit,
+        c.min_point,
+        c.start_time,
+        c.end_time,
+        c.discount_type,
+        c.use_type,
+        c.note,
+        c.publish_count,
+        c.use_count,
+        c.receive_count,
+        c.enable_time,
+        c.code,
+        c.member_level,
+        c.create_time
+        FROM shop_coupon_history ch,shop_coupon c
+        WHERE ch.coupon_id = c.id
+        AND c.status = 1
+        AND c.start_time &lt;= now()
+        AND c.end_time &gt; now()
+        AND ch.member_id = #{memberId}
+        <if test="useStatus != null">
+            AND ch.use_status = #{useStatus}
+        </if>
+        <if test="type != null">
+            AND c.type = #{type}
+        </if>
+    </select>
+
+
+    <select id="countCouponHistoryByStatus" resultType="int">
+        SELECT
+            COUNT(*)
+        FROM
+            shop_coupon_history h
+            LEFT JOIN shop_coupon c ON c.id = h.coupon_id
+        WHERE
+            1=1
+        AND c.status = #{couponStatus}
+        AND h.member_id = #{memberId}
+        <if test="useStatus != null and useStatus != -1 ">
+            AND h.use_status = #{useStatus}
+        </if>
+        <if test="useStatus == 0 ">
+           AND  c.end_time &gt; now()
+        </if>
+        <if test="platform != null">
+            AND c.platform in
+            <foreach collection="platform" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+        </if>
+    </select>
+
+    <select id="getCouponInfoByMemberIdAndHistoryId" resultMap="PosCouponInfoModel" resultType="com.ruoyi.shop.model.coupon.PosCouponInfoModel" parameterType="java.lang.Long">
+        SELECT
+        sch.id as history_id,
+        sch.member_id ,
+        sch.use_status ,
+        sc.*
+        FROM
+        shop_coupon_history sch
+        LEFT JOIN shop_coupon sc ON sch.coupon_id = sc.id
+        WHERE
+        1=1
+        <if test="memberId != null">
+            AND sch.member_id = #{memberId}
+        </if>
+        <if test="historyId != null">
+            AND sch.id = #{historyId}
+        </if>
+    </select>
+    <select id="countCouponHistoryByCurrentTime" resultType="java.lang.Integer">
+        SELECT
+        COUNT(*)
+        FROM
+        shop_coupon_history h
+        LEFT JOIN shop_coupon c ON c.id = h.coupon_id
+        WHERE
+        1=1
+        AND c.status = #{couponStatus}
+        AND h.member_id = #{memberId}
+        <if test="useStatus != null">
+            AND h.use_status = 0
+        </if>
+        <if test="useStatus == 0 ">
+            AND  c.end_time &lt; now()
+        </if>
+        <if test="platform != null">
+            AND c.platform in
+            <foreach collection="platform" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+        </if>
+    </select>
+    <select id="selectH5ShopCouponModelListByTime" resultMap="H5ShopCouponModel">
+        SELECT
+        h.id AS coupon_history_id,
+        h.member_id AS member_id,
+        c.id AS coupon_id,
+        c.NAME AS coupon_name,
+        c.amount AS coupon_amount,
+        c.min_point AS coupon_min_point,
+        c.use_type AS use_type,
+        c.start_time AS start_time,
+        c.end_time AS end_time,
+        c.type AS type,
+        c.discount_type AS discount_type
+        FROM
+        shop_coupon_history h
+        LEFT JOIN shop_coupon c ON h.coupon_id = c.id
+        <where>
+            h.member_id = #{form.memberId}
+            <if test="form.useStatus != null">
+                AND h.use_status = 0
+            </if>
+            AND c.status = 1
+            AND  c.end_time &lt;  now()
+            <if test="form.platform != null">
+                AND c.platform in
+                <foreach collection="form.platform" item="item" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+        ORDER BY
+        h.create_time DESC
+    </select>
+</mapper>

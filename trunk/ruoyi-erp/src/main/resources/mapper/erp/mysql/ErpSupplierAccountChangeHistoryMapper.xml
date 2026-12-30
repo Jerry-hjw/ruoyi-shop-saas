@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpSupplierAccountChangeHistoryMapper">
+
+    <resultMap type="com.ruoyi.model.domain.ErpSupplierAccountChangeHistory" id="ErpSupplierAccountChangeHistoryResult">
+        <result property="id" column="id"/>
+        <result property="supplierAccountId" column="supplier_account_id"/>
+        <result property="serialNo" column="serial_no"/>
+        <result property="subAccountType" column="sub_account_type"/>
+        <result property="project" column="project"/>
+        <result property="beforeChangeAmount" column="before_change_amount"/>
+        <result property="depositedAmount" column="deposited_amount"/>
+        <result property="withdrawalAmount" column="withdrawal_amount"/>
+        <result property="afterChangeAmount" column="after_change_amount"/>
+        <result property="originalOrderType" column="original_order_type"/>
+        <result property="originalNo" column="original_no"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="getSupplierAccountChangeHistoryList"
+            resultType="com.ruoyi.model.ErpSupplierAccountChangeHistoryModel">
+        SELECT
+        h.*,
+        a.id AS accountId,
+        a.name AS accountName,
+        a.account_no AS accountNo
+        FROM
+        erp_supplier_account_change_history h
+        LEFT JOIN erp_supplier_account a ON h.supplier_account_id = a.id
+        <where>
+            1=1
+            <if test="model.serialNo != null and model.serialNo != ''">
+                AND h.serial_no = #{model.serialNo}
+            </if>
+            <if test="model.originalNo != null and model.originalNo !=''">
+                AND h.original_no = #{model.originalNo}
+            </if>
+            <if test="model.project != null">
+                AND h.project = #{model.project}
+            </if>
+            <if test="model.subAccountType != null">
+                AND h.sub_account_type = #{model.subAccountType}
+            </if>
+            <if test="model.originalOrderType != null">
+                AND h.original_order_type =#{model.originalOrderType}
+            </if>
+            <if test="model.accountName != null and model.accountName !=''">
+                AND a.name LIKE CONCAT('%',#{model.accountName},'%')
+            </if>
+        </where>
+        ORDER BY h.id DESC
+    </select>
+
+
+</mapper>

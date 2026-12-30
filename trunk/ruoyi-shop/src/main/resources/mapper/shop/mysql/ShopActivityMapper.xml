@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopActivityMapper">
+
+    <resultMap type="com.ruoyi.shop.model.ShopActivityHistoryModel" id="ShopActivityHistoryModelResult">
+        <result property="productId"    column="product_id"    />
+        <result property="skuStockId" column="sku_stock_id" />
+        <result property="warehouseId" column="warehouse_id"/>
+        <result property="count" column="count"/>
+        <result property="surplusStock" column="surplus_stock"/>
+        <result property="activityId" column="activity_id"/>
+        <result property="productType" column="product_type"/>
+    </resultMap>
+
+    <select id="getShopActivityHistoryModel" resultMap="ShopActivityHistoryModelResult">
+        SELECT
+	p.product_id,
+	s.sku_stock_id,
+	w.warehouse_id,
+    w.count,
+    s.surplus_stock,
+    a.id AS activity_id,
+    sp.product_type,
+    s.id as activitySkuId,
+    p.id as activityProductId
+FROM
+	shop_activity a
+	LEFT JOIN shop_activity_product p ON a.id = p.activity_id
+	LEFT JOIN shop_activity_sku s ON p.id = s.activity_product_id
+	LEFT JOIN shop_activity_sku_warehouse w ON s.id = w.activity_sku_id
+    LEFT JOIN shop_product sp ON sp.id = p.product_id
+	<where>
+        a.id = #{activityId} AND w.count != 0
+    </where>
+    </select>
+
+    <select id="getBySkuId" resultType="com.ruoyi.shop.domain.ShopActivity">
+        SELECT a.*
+        FROM shop_activity a,shop_activity_product ap,shop_activity_sku s
+        WHERE a.id=ap.activity_id AND s.activity_product_id=ap.id
+        AND s.id=#{skuId}
+    </select>
+    <select id="getProductStockIsZero" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM shop_activity_product p
+        LEFT JOIN shop_activity_sku s ON s.activity_product_id = p.id
+        WHERE
+            p.activity_id = #{id}
+            AND s.surplus_stock = 0
+    </select>
+
+    <select id="getByAcProductId" resultType="com.ruoyi.shop.domain.ShopActivity">
+        SELECT a.*
+        FROM shop_activity a,shop_activity_product ap
+        WHERE a.id=ap.activity_id
+        AND ap.id=#{acProductId}
+    </select>
+
+</mapper>

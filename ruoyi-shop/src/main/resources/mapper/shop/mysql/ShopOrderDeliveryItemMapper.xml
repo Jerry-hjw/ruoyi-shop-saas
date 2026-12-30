@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopOrderDeliveryItemMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopOrderDeliveryItem" id="ShopOrderDeliveryItemResult">
+        <result property="id"    column="id"    />
+        <result property="orderId"    column="order_id"    />
+        <result property="orderSn"    column="order_sn"    />
+        <result property="productId"    column="product_id"    />
+        <result property="productPic"    column="product_pic"    />
+        <result property="productName"    column="product_name"    />
+        <result property="productBrand"    column="product_brand"    />
+        <result property="productSn"    column="product_sn"    />
+        <result property="productPrice"    column="product_price"    />
+        <result property="productQuantity"    column="product_quantity"    />
+        <result property="toOutQty"    column="to_out_qty"    />
+        <result property="outQty"    column="out_qty"    />
+        <result property="productSkuId"    column="product_sku_id"    />
+        <result property="productSkuCode"    column="product_sku_code"    />
+        <result property="productCategoryId"    column="product_category_id"    />
+        <result property="promotionName"    column="promotion_name"    />
+        <result property="promotionAmount"    column="promotion_amount"    />
+        <result property="couponAmount"    column="coupon_amount"    />
+        <result property="integrationAmount"    column="integration_amount"    />
+        <result property="realAmount"    column="real_amount"    />
+        <result property="giftIntegration"    column="gift_integration"    />
+        <result property="giftGrowth"    column="gift_growth"    />
+        <result property="productAttr"    column="product_attr"    />
+        <result property="warehouseType"    column="warehouse_type"    />
+        <result property="productWarehouseId"    column="product_warehouse_id"    />
+        <result property="activityProductId"    column="activity_product_id"    />
+        <result property="seckillProductId"    column="seckill_product_id"    />
+        <result property="activityType"    column="activity_type"    />
+        <result property="productType"    column="product_type"    />
+        <result property="tax" column="tax"/>
+        <result property="tariff" column="tariff"/>
+        <result property="valueAddedTax" column="value_added_tax"/>
+        <result property="exciseTax" column="excise_tax"/>
+        <result property="unitCost" column="unit_cost"/>
+        <result property="deliveryId" column="delivery_id"/>
+        <result property="erpUnitId" column="erp_unit_id"/>
+    </resultMap>
+
+
+    <select id="getOrderItemByOrderId" resultType="com.ruoyi.shop.domain.ShopOrderDeliveryItemSendMailDomain">
+        SELECT
+            s.product_id AS productId,
+            s.product_sku_id AS productSkuId,
+            s.product_name AS productName,
+            s.product_quantity AS productQuantity,
+            u.name AS unionName,
+            s.to_out_qty AS toOutQty,
+            s.out_qty AS outQty
+        FROM
+            shop_order_delivery_item AS s
+        LEFT JOIN
+            erp_unit AS u on s.erp_unit_id=u.id
+        WHERE
+            s.order_id = #{orderId}
+    </select>
+
+    <select id="getOutStockQty" resultType="com.ruoyi.shop.domain.ShopOrderDeliveryItemSendMailDomain">
+        SELECT sum(s.out_qty)    AS outQty,
+               sum(s.to_out_qty) AS toOutQty
+        FROM shop_order_delivery_item AS s
+        WHERE s.order_id = #{orderId}
+          and s.product_id = #{productId}
+        <if test="productSkuId != null">
+            and s.product_sku_id ={productSkuId}
+        </if>
+        <if test="productSkuId == null">
+            and s.product_sku_id is null
+        </if>
+
+    </select>
+
+</mapper>

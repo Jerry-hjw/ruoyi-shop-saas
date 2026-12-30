@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopAllianceRebateMonthlySettleMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopAllianceRebateMonthlySettle" id="ShopAllianceRebateMonthlySettleResult">
+        <result property="id" column="id"/>
+        <result property="settleSn" column="settle_sn"/>
+        <result property="franchiseeId" column="franchisee_id"/>
+        <result property="settleAmountTotal" column="settle_amount_total"/>
+        <result property="status" column="status"/>
+        <result property="settleTimeBegin" column="settle_time_begin"/>
+        <result property="settleTimeEnd" column="settle_time_end"/>
+        <result property="settleMonth" column="settle_month"/>
+        <result property="saleAmountFrom" column="sale_amount_from"/>
+        <result property="saleAmountTo" column="sale_amount_to"/>
+        <result property="baseProfitPercent" column="base_profit_percent"/>
+        <result property="superProfitPercent" column="super_profit_percent"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+    <resultMap extends="ShopAllianceRebateMonthlySettleResult" type="com.ruoyi.shop.model.ShopAllianceRebateMonthlySettleShowModel" id="ShopAllianceRebateMonthlySettleResultModel">
+        <result property="franchiseeName" column="franchiseeName"/>
+        <result property="franchiseeType" column="franchiseeType"/>
+        <result property="location" column="location"/>
+        <result property="bankName" column="bankName"/>
+        <result property="bankAccountNo" column="bankAccountNo"/>
+    </resultMap>
+
+    <select id="selectMonthlySettleModelList" resultType="com.ruoyi.shop.model.ShopAllianceRebateMonthlySettleModel">
+        SELECT
+            f.id AS franchiseeId,
+            o.id AS orderId,
+            o.`status` AS orderStatus,
+            o.source_type AS sourceType,
+            o.is_daily_settlement AS isDailySettlement,
+            o.payment_time AS orderPaymentTime,
+            ro.id AS orderReturnApplyId,
+            o.pay_amount AS payAmount,
+            ro.return_amount AS returnAmount,
+            ro.`status` AS returnStatus
+        FROM
+            shop_franchisee f
+            LEFT JOIN shop_order o ON o.franchisee_id = f.id
+            LEFT JOIN shop_order_return_apply ro ON ro.order_id = o.id
+        <where>
+            1 = 1
+            AND f.delete_status = 0
+            AND f.audit_status = 1
+            AND o.member_id IS NOT NULL
+            AND (ro.`status` = 5 OR ro.id IS NULL)
+            <if test="franchiseeType == 0">
+                AND f.id = #{franchiseeId}
+                AND o.alliance_settle_status = 0
+            </if>
+            <if test="franchiseeType == 1">
+                AND f.id = #{franchiseeId}
+                AND o.alliance_settle_status = 0
+            </if>
+            <if test="franchiseeType == 2">
+                AND f.parent_id = #{parentId}
+                AND o.alliance_settle_status_district = 0
+                AND (f.id = #{franchiseeId} OR f.is_directly_under = 0)
+                AND f.urban_district_id = #{urbanDistrictId}
+            </if>
+            <if test="franchiseeType == 3">
+                AND (f.id = #{franchiseeId} OR (f.parent_id = #{franchiseeId} AND f.is_directly_under = 0))
+                AND o.alliance_settle_status_province = 0
+            </if>
+            <if test="beginTime != null and endTime != null">
+                AND o.complete_time <![CDATA[ >=]]> #{beginTime}
+                AND o.complete_time <![CDATA[ <]]> #{endTime}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectModelListByQueryForm" parameterType="com.ruoyi.shop.form.ShopAllianceRebateMonthlySettleForm" resultMap="ShopAllianceRebateMonthlySettleResultModel">
+        SELECT
+            s.*,
+            f.type AS franchiseeType,
+            f.`name` AS franchiseeName,
+            IF(f.type = 3, pa.`name`, CONCAT(pda.`name`, ' ', da.`name`)) AS location
+        FROM
+            shop_alliance_rebate_monthly_settle s
+            LEFT JOIN shop_franchisee f ON f.id = s.franchisee_id
+            LEFT JOIN erp_area pa ON pa.id = f.province_id
+            LEFT JOIN erp_area da ON da.id = f.urban_district_id
+            LEFT JOIN erp_area pda ON pda.id = da.parent_id
+        <where>
+            <if test="id != null">
+                AND s.id = #{id}
+            </if>
+            <if test="allianceRebateMonthlySettleTotalId != null">
+                AND s.alliance_rebate_monthly_settle_total_id = #{allianceRebateMonthlySettleTotalId}
+            </if>
+            <if test="franchiseeId != null">
+                AND f.id = #{franchiseeId}
+            </if>
+            <if test="status != null">
+                AND s.`status` = #{status}
+            </if>
+            <if test="settleSn != null and settleSn != ''">
+                AND s.settle_sn LIKE CONCAT('%', #{settleSn}, '%')
+            </if>
+            <if test="settleMonth != null">
+                AND s.settle_month = #{settleMonth}
+            </if>
+            <if test="beginTime != null">
+                AND s.create_time <![CDATA[ >=]]> #{beginTime}
+            </if>
+            <if test="endTime != null">
+                AND s.create_time <![CDATA[ <]]> #{endTime}
+            </if>
+        </where>
+        ORDER BY s.create_time DESC
+    </select>
+
+</mapper>

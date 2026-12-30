@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopSecondkillActivityTimeMapper">
+
+    <resultMap type="ShopSecondkillActivityTime" id="ShopSecondkillActivityTimeResult">
+        <result property="id"    column="id"    />
+        <result property="name"    column="name"    />
+        <result property="beginTime"    column="begin_time"    />
+        <result property="endTime"    column="end_time"    />
+        <result property="status"    column="status"    />
+        <result property="activityId"    column="activity_id"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <resultMap type="com.ruoyi.shop.model.ShopActivityHistoryModel" id="ShopActivityHistoryModelResult">
+        <result property="productId"    column="product_id"    />
+        <result property="skuStockId" column="sku_stock_id" />
+        <result property="warehouseId" column="warehouse_id"/>
+        <result property="count" column="count"/>
+        <result property="activityId" column="activity_id"/>
+        <result property="productType" column="product_type"/>
+        <result property="surplusStock" column="surplus_stock"/>
+    </resultMap>
+
+    <select id="getShopSecondkillActivityTime" resultMap="ShopSecondkillActivityTimeResult">
+            SELECT
+        t.id,
+        t.NAME,
+        t.begin_time,
+        t.end_time,
+        t.`status`,
+        t.activity_id,
+        t.create_time
+    FROM
+        `shop_secondkill_activity_time` t
+        LEFT JOIN shop_secondkill_activity a ON t.activity_id = a.id
+    WHERE
+        a.`status` IN ( "0", "1")
+    </select>
+
+    <select id="getCurrentBeginTimeList" resultMap="ShopSecondkillActivityTimeResult">
+        SELECT s.*
+        FROM shop_secondkill_activity_time s,shop_secondkill_activity a
+        WHERE s.activity_id=a.id
+        AND a.`status` = 1 AND s.`status`  in (0,1)
+        ORDER BY begin_time ASC
+    </select>
+
+    <select id="getTimeByAcId" resultType="com.ruoyi.shop.model.seckill.SeckillTimeModel">
+        SELECT s.id,s.begin_time as beginTime,s.end_time as endTime,s.status as status
+        FROM shop_secondkill_activity_time s
+        WHERE s.activity_id = #{activityId}
+    </select>
+    <select id="getShopActivityHistoryModel" resultMap="ShopActivityHistoryModelResult">
+        SELECT
+        p.product_id,
+        s.sku_stock_id,
+        w.warehouse_id,
+        w.count,
+        s.surplus_stock,
+        a.id AS activity_id,
+        sp.product_type,
+        s.id as activitySkuId,
+        p.id as activityProductId
+        FROM
+        shop_secondkill_activity a
+        LEFT JOIN shop_secondkill_activity_time t ON a.id = t.activity_id
+        LEFT JOIN shop_seckill_activity_time_product p ON p.seckill_time_id = t.id
+        LEFT JOIN shop_seckill_activity_time_sku s ON s.seckill_time_product_id = p.id
+        LEFT JOIN shop_seckill_time_sku_warehouse w ON s.id = w.seckill_time_sku_id
+        LEFT JOIN erp_warehouse ew ON w.warehouse_id = ew.id
+        LEFT JOIN shop_product sp ON sp.id = p.product_id
+        <where>
+            a.id = #{activityId} AND w.count != 0
+        </where>
+    </select>
+    <select id="getBySkuId" resultType="com.ruoyi.shop.domain.ShopSecondkillActivityTime">
+        SELECT a.*
+        FROM shop_secondkill_activity_time a,shop_seckill_activity_time_product ap,shop_seckill_activity_time_sku s
+        WHERE a.id=ap.seckill_time_id AND s.seckill_time_product_id=ap.id
+        AND s.id=#{skuId}
+    </select>
+
+    <select id="getByAcProductId" resultType="com.ruoyi.shop.domain.ShopSecondkillActivityTime">
+        SELECT a.*
+        FROM shop_secondkill_activity_time a,shop_seckill_activity_time_product ap
+        WHERE a.id=ap.seckill_time_id
+        AND ap.id=#{acProductId}
+    </select>
+    <select id="getProductStockIsZero" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM shop_seckill_activity_time_product p
+        LEFT JOIN shop_seckill_activity_time_sku s ON s.seckill_time_product_id = p.id
+        WHERE
+            p.seckill_time_id = #{id}
+            AND s.surplus_stock = 0
+    </select>
+</mapper>

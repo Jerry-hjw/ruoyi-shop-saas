@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopChangeProductPriceHistoryMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopChangeProductPriceHistory" id="ShopChangeProductPriceHistoryResult">
+        <result property="id" column="id"/>
+        <result property="warehouseType" column="warehouse_type"/>
+        <result property="productId" column="product_id"/>
+        <result property="priceBefore" column="price_before"/>
+        <result property="priceAfter" column="price_after"/>
+        <result property="agentPriceBefore" column="agent_price_before"/>
+        <result property="agentPriceAfter" column="agent_price_after"/>
+        <result property="secAgentPriceBefore" column="sec_agent_price_before"/>
+        <result property="secAgentPriceAfter" column="sec_agent_price_after"/>
+        <result property="regionalAgentPriceBefore" column="regional_agent_price_before"/>
+        <result property="regionalAgentPriceAfter" column="regional_agent_price_after"/>
+        <result property="provincialAgentPriceBefore" column="provincial_agent_price_before"/>
+        <result property="provincialAgentPriceAfter" column="provincial_agent_price_after"/>
+        <result property="originalPriceBefore" column="original_price_before"/>
+        <result property="originalPriceAfter" column="original_price_after"/>
+        <result property="createTime" column="create_time"/>
+        <result property="approveTime" column="approve_time"/>
+        <result property="totalProfit" column="total_profit"/>
+        <result property="totalProfitBefore" column="total_profit_before"/>
+        <result property="totalProfitPriceAfter" column="total_profit_price_after"/>
+        <result property="totalProfitPriceBefore" column="total_profit_price_before"/>
+        <result property="exchangeCurrency" column="exchange_currency"/>
+        <result property="exchangeRateBefore" column="exchange_rate_before"/>
+        <result property="exchangeRateAfter" column="exchange_rate_after"/>
+    </resultMap>
+
+    <select id="selectShopChangeProductPriceHistory" resultMap="ShopChangeProductPriceHistoryResult">
+        SELECT
+            sc.*,
+            s.name as productName,
+            s.product_sn as productSn,
+            su.user_name as approverName,
+            sa.user_name as creatorName,
+            ss.sp_data as productSkuName
+        FROM
+            shop_change_product_price_history sc
+            LEFT JOIN shop_product s on sc.product_id = s.id
+            LEFT JOIN sys_user su on sc.approver = su.id
+            LEFT JOIN sys_user sa on sc.creator = sa.id
+            LEFT join shop_sku_stock ss on sc.sku_stock_id = ss.id
+        <where>
+
+            <if test="productSkuName != null and productSkuName != ''">
+                AND ss.sp_data LIKE CONCAT('%',#{productSkuName},'%')
+            </if>
+            <if test="scppId != null and scppId != ''">
+                AND sc.scpp_id = #{scppId}
+            </if>
+
+
+            <if test="productId != null and productId != ''">
+                AND sc.product_id = #{productId}
+            </if>
+            <if test="warehouseType == 0">
+                AND sc.warehouse_type = #{warehouseType}
+            </if>
+            <if test="warehouseType != null and warehouseType != ''">
+                AND sc.warehouse_type = #{warehouseType}
+            </if>
+            <if test="productName != null and productName != ''">
+                AND s.name LIKE CONCAT('%',#{productName},'%')
+            </if>
+            <if test="productSn != null and productSn !=''">
+                AND s.product_sn LIKE CONCAT('%',#{productSn},'%')
+            </if>
+            <if test="settleTimeBegin != null and settleTimeEnd != null">
+                AND sc.create_time BETWEEN #{settleTimeBegin} AND #{settleTimeEnd}
+            </if>
+        </where>
+
+        ORDER BY sc.create_time DESC
+    </select>
+
+    <select id="getHistoryList" resultMap="ShopChangeProductPriceHistoryResult">
+        SELECT
+        sc.*
+        FROM
+        shop_change_product_price_history sc
+        LEFT JOIN shop_product s on sc.product_id = s.id
+        LEFT join shop_sku_stock ss on ss.product_id = s.id and sc.sku_stock_id = ss.id
+        <where>
+            <if test="productId != null">
+                sc.product_id = #{productId}
+            </if>
+        </where>
+    </select>
+</mapper>

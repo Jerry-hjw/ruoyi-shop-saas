@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopFranchiseeMapper">
+    
+    <resultMap type="ShopFranchisee" id="ShopFranchiseeResult">
+        <result property="id"    column="id"    />
+        <result property="name"    column="name"    />
+        <result property="auditStatus"    column="audit_status"    />
+        <result property="status"    column="status"    />
+        <result property="type"    column="type"    />
+        <result property="isDirectlyUnder"    column="is_directly_under"    />
+        <result property="certificatesType"    column="certificates_type"    />
+        <result property="certificatesNo"    column="certificates_no"    />
+        <result property="identityPicPositive"    column="identity_pic_positive"    />
+        <result property="identityPicNegative"    column="identity_pic_negative"    />
+        <result property="phone"    column="phone"    />
+        <result property="email"    column="email"    />
+        <result property="creator"    column="creator"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="approve"    column="approve"    />
+        <result property="approvedTime"    column="approved_time"    />
+        <result property="provinceId"    column="province_id"    />
+        <result property="urbanDistrictId"    column="urban_district_id"    />
+        <result property="memberId"    column="member_id"    />
+    </resultMap>
+    <select id="getFranchiseeById" resultType="com.ruoyi.shop.domain.ShopFranchisee">
+        SELECT f.*,
+               a.account_name as cardName,
+               a.bank_name as bankName,
+               a.account_no as cardNumber
+        FROM shop_franchisee f
+        LEFT JOIN shop_bank_account a ON a.franchisee_id = f.id
+        WHERE f.id = #{id}
+    </select>
+    <select id="getList" resultType="com.ruoyi.shop.domain.ShopFranchisee">
+        SELECT f.*,
+               m.phone AS memberPhone,
+               a.name AS province,
+               a1.name AS urbanDistrict,
+               a2.name AS cityName,
+               u.user_name AS approveName
+        FROM shop_franchisee f
+        LEFT JOIN shop_member m ON m.id = f.member_id
+        LEFT JOIN erp_area a ON a.id = f.province_id
+        LEFT JOIN erp_area a1 ON a1.id = f.urban_district_id
+        LEFT JOIN erp_area a2 ON a2.id = a1.parent_id
+        LEFT JOIN sys_user u ON u.id = f.approve
+        <where>
+                f.delete_status = 0
+            <if test="name != null and name !=''">
+                AND f.name LIKE concat('%', #{name}, '%')
+            </if>
+            <if test="auditStatus != null">
+                AND f.audit_status = #{auditStatus}
+            </if>
+            <if test="type != null" >
+                AND f.type = #{type}
+            </if>
+            <if test="status != null">
+                AND f.status = #{status}
+            </if>
+            <if test="isDirectlyUnder != null">
+                AND f.is_directly_under = #{isDirectlyUnder}
+            </if>
+            <if test="phone != null and phone !=''">
+                AND f.phone LIKE concat('%', #{phone}, '%')
+            </if>
+            <if test="applyBeginTime != null and applyEndTime != null">
+                <![CDATA[  AND DATE_FORMAT(f.approved_time, '%Y-%m-%d') >= DATE_FORMAT(#{applyBeginTime}, '%Y-%m-%d') ]]>
+                <![CDATA[  and DATE_FORMAT(f.approved_time, '%Y-%m-%d') <= DATE_FORMAT(#{applyEndTime}, '%Y-%m-%d')    ]]>
+            </if>
+            <if test="memberPhone != null and memberPhone != ''">
+                AND m.phone LIKE concat('%', #{memberPhone}, '%')
+            </if>
+        </where>
+        ORDER BY f.id DESC
+    </select>
+
+</mapper>

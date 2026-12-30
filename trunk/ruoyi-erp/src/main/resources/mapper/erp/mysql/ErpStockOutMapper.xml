@@ -1,0 +1,314 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpStockOutMapper">
+
+    <resultMap type="ErpStockOut" id="ErpStockOutResult">
+        <result property="id" column="id"/>
+        <result property="warehouseId" column="warehouse_id"/>
+        <result property="warehouseSubId" column="warehouse_sub_id"/>
+        <result property="outTime" column="out_time"/>
+        <result property="creator" column="creator"/>
+        <result property="approveTime" column="approve_time"/>
+        <result property="approver" column="approver"/>
+        <result property="status" column="status"/>
+        <result property="rejectReason" column="reject_reason"/>
+        <result property="remark" column="remark"/>
+        <result property="deliveryOutBillNumber" column="delivery_out_bill_number"/>
+        <result property="stockOutType" column="stock_out_type"/>
+        <result property="createTime" column="create_time"/>
+        <result property="expressCompany" column="express_company"/>
+        <result property="expressNo" column="express_no"/>
+        <result property="orderDeliveryId" column="order_delivery_id"/>
+        <result property="otherFile" column="other_file"/>
+        <result property="completeTime" column="complete_time"/>
+        <result property="terminalNumber" column="terminal_number"/>
+        <result property="posOperator" column="pos_operator"/>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.model.StockOutModel" id="ErpStockOutModelResult" extends="ErpStockOutResult">
+        <result property="warehouseName" column="warehouse_name"/>
+        <result property="warehouseSubName" column="warehouse_sub_name"/>
+        <result property="creatorName" column="creator_name"/>
+        <result property="approverName" column="approver_name"/>
+        <result property="expressCompanyName" column="express_company_name"/>
+    </resultMap>
+
+
+    <select id="selectStockOut" resultMap="ErpStockOutModelResult">
+        select a.id, a.warehouse_id,
+        a.warehouse_sub_id,
+        a.out_time, a.creator, a.approve_time, a.approver,
+        a.status, a.reject_reason, a.remark, a.delivery_out_bill_number,
+        a.stock_out_type, a.express_company, a.create_time,a.express_no,
+        a.order_delivery_id, a.other_file,
+        b.company_name express_company_name, c.user_name creator_name,
+        d.user_name approver_name, e.name warehouse_name , h.name warehouse_sub_name
+        from erp_stock_out a
+        left join shop_express_company b on a.express_company = b.id
+        left join sys_user c on a.creator = c.id
+        left join sys_user d on a.approver = d.id
+        left join erp_warehouse e on a.warehouse_id=e.id
+        left join erp_warehouse_sub h on a.warehouse_sub_id = h.id
+        <where>
+            <if test="outTimeBegin !=null and outTimeBegin !=''">
+                <![CDATA[ and a.out_time >= date_format( #{outTimeBegin} , '%Y-%m-%d 00:00:00' ) ]]>
+            </if>
+            <if test="outTimeEnd !=null and outTimeEnd !=''">
+                <![CDATA[ and a.out_time <= date_format( #{outTimeEnd} , '%Y-%m-%d 23:59:59' ) ]]>
+            </if>
+            <if test="createTimeBegin !=null and createTimeBegin !=''">
+                <![CDATA[ and a.create_time >= date_format( #{createTimeBegin} , '%Y-%m-%d 00:00:00' ) ]]>
+            </if>
+            <if test="createTimeEnd !=null and createTimeEnd !=''">
+                <![CDATA[ and a.create_time <= date_format( #{createTimeEnd} , '%Y-%m-%d 23:59:59' ) ]]>
+            </if>
+            <if test="approveTimeBegin !=null and approveTimeBegin !=''">
+                <![CDATA[ and a.approve_time >= date_format( #{approveTimeBegin} , '%Y-%m-%d 00:00:00' ) ]]>
+            </if>
+            <if test="approveTimeEnd !=null and approveTimeEnd !=''">
+                <![CDATA[ and a.approve_time <= date_format( #{approveTimeEnd} , '%Y-%m-%d 23:59:59' ) ]]>
+            </if>
+            <if test="deliveryOutBillNumber != null">
+                and a.delivery_out_bill_number like concat('%', #{deliveryOutBillNumber}, '%')
+            </if>
+            <if test="status != null">
+                and a.status = #{status}
+            </if>
+            <if test="warehouseId != null">
+                and a.warehouse_id = #{warehouseId}
+            </if>
+            <if test="warehouseSubId != null">
+                and a.warehouse_sub_id = #{warehouseSubId}
+            </if>
+            <if test="stockOutType != null">
+                and a.stock_out_type = #{stockOutType}
+            </if>
+            <if test="expressNo != null">
+                and a.express_no like concat('%', #{expressNo}, '%')
+            </if>
+            <if test="id != null">
+                and a.id = #{id}
+            </if>
+        </where>
+        order by a.id desc
+    </select>
+
+    <update id="updateShopOrderDeliverStatus">
+        update shop_order_delivery
+        set delivery_status=#{status},
+            operating_time = #{operatingTime}
+        where id = #{orderDeliveryId}
+    </update>
+
+    <update id="updateShopOrderStatus">
+        update shop_order
+        set status=#{status}
+        where order_sn = #{orderSn}
+    </update>
+    <update id="updateShopOrderStatusWarehouseSubId">
+        update shop_order
+        set status=#{status},
+            warehouse_sub_id = #{warehouseSubId}
+        where order_sn = #{orderSn}
+    </update>
+
+
+    <update id="updateShopOrderDeliveryByDeliveryId">
+        update shop_order_delivery
+        set waybill_number=#{wayBillNumber}
+        where id = #{orderDeliveryId}
+    </update>
+
+    <select id="getShopOrderDeliveryWayBillNumber" resultType="java.lang.String">
+        select waybill_number
+        from shop_order_delivery
+        where id = #{orderDeliveryId}
+    </select>
+
+    <select id="getShopOrderDeilveryStatus" resultType="java.lang.Integer">
+        select delivery_status
+        from shop_order_delivery
+        where id = #{orderDeliveryId}
+    </select>
+
+    <select id="getShopTakeDeilveryStatus" resultType="java.lang.Integer">
+        select status
+        from shop_take_delivery_record
+        where id = #{takeDeliveryId}
+    </select>
+
+    <update id="updateShopTakeDeliveryStockOutStatus">
+        update shop_take_delivery_record
+        set stock_out_status=#{stockOutStatus}
+        where id = #{takeDeliveryId}
+    </update>
+
+    <update id="updateShopTakeDeliveryItemStockOutStatus">
+        update shop_take_delivery_item
+        set stock_out_status=#{stockOutStatus}
+        where pick_up_id = #{takeDeliveryId}
+    </update>
+
+
+    <select id="selectStockOutForPos" resultMap="ErpStockOutModelResult">
+        select a.id, a.approve_time, a.stock_out_type,
+        a.delivery_out_bill_number,order_delivery_id,
+        sum(b.out_qty) outQtySum, a.complete_time, h.name as warehouse_sub_name
+        from erp_stock_out a
+        left join erp_stock_out_detail b on a.id = b.stock_out_id
+        left join erp_warehouse_sub h on a.warehouse_sub_id = h.id
+        <where>
+            1=1
+            <if test="completeTimeBegin !=null and completeTimeBegin !=''">
+                <![CDATA[ and a.complete_time >= date_format( #{completeTimeBegin} , '%Y-%m-%d 00:00:00' ) ]]>
+            </if>
+            <if test="completeTimeEnd !=null and completeTimeEnd !=''">
+                <![CDATA[ and a.complete_time <= date_format( #{completeTimeEnd} , '%Y-%m-%d 23:59:59' ) ]]>
+            </if>
+            <if test="statusList != null">
+                and a.status in
+                <foreach collection="statusList" item="statusValue" index="index" open="(" close=")" separator=",">
+                    #{statusValue}
+                </foreach>
+            </if>
+            <if test="warehouseId != null">
+                and a.warehouse_id = #{warehouseId}
+            </if>
+            <if test="warehouseSubId != null">
+                and a.warehouse_sub_id = #{warehouseSubId}
+            </if>
+            <if test="status != null">
+                and a.status = #{status}
+            </if>
+            <if test="stockOutTypeList != null">
+                and a.stock_out_type in
+                <foreach collection="stockOutTypeList" item="typeValue" index="index" open="(" close=")" separator=",">
+                    #{typeValue}
+                </foreach>
+            </if>
+            <if test="stockOutType != null">
+                and a.stock_out_type = #{stockOutType}
+            </if>
+            <if test="id != null">
+                and a.id = #{id}
+            </if>
+        </where>
+        group by a.id, a.approve_time, a.stock_out_type, a.delivery_out_bill_number,order_delivery_id
+        <choose>
+            <when test="status == 1 || status == 2">
+                order by a.approve_time desc
+            </when>
+            <when test="status == 3">
+                order by a.complete_time desc
+            </when>
+            <otherwise>
+                order by a.create_time desc
+            </otherwise>
+        </choose>
+
+    </select>
+    <select id="getB2bOrderStockOutList" resultType="com.ruoyi.model.StockOutModel">
+        select s.*
+        from erp_stock_out s
+        LEFT JOIN erp_b2b_order o ON s.delivery_out_bill_number = o.id
+        <where>
+            <if test="outTimeBegin !=null and outTimeBegin !=''">
+                <![CDATA[ and s.out_time >= date_format( #{outTimeBegin} , '%Y-%m-%d 00:00:00' ) ]]>
+            </if>
+            <if test="outTimeEnd !=null and outTimeEnd !=''">
+                <![CDATA[ and s.out_time <= date_format( #{outTimeEnd} , '%Y-%m-%d 23:59:59' ) ]]>
+            </if>
+            <if test="createTimeBegin !=null and createTimeBegin !=''">
+                <![CDATA[ and s.create_time >= date_format( #{createTimeBegin} , '%Y-%m-%d 00:00:00' ) ]]>
+            </if>
+            <if test="createTimeEnd !=null and createTimeEnd !=''">
+                <![CDATA[ and s.create_time <= date_format( #{createTimeEnd} , '%Y-%m-%d 23:59:59' ) ]]>
+            </if>
+            <if test="status != null">
+                and s.status = #{status}
+            </if>
+            <if test="stockOutType != null">
+                and s.stock_out_type = #{stockOutType}
+            </if>
+            <if test="id != null">
+                and s.id = #{id}
+            </if>
+            <if test="slaveWarehouseId != null">
+                and o.slave_warehouse_id = #{slaveWarehouseId}
+            </if>
+        </where>
+        order by s.id desc
+    </select>
+
+    <select id="getBytakeOrderId" resultMap="ErpStockOutResult">
+        SELECT so.*
+        FROM erp_stock_out so,
+             shop_take_delivery_record t
+        WHERE so.delivery_out_bill_number = t.id
+          AND t.order_id = #{orderId}
+          AND so.status = #{status}
+    </select>
+
+    <select id="getMemberPhone" resultType="com.ruoyi.erp.form.AreaAndPhone">
+        SELECT m.phone, m.area_code AS areaCode
+        FROM shop_member AS m
+                 LEFT JOIN shop_order AS s on s.member_id = m.id
+        WHERE s.order_sn = #{ordersn}
+    </select>
+
+
+    <update id="updateShopOrderDeliveryItem">
+        update shop_order_delivery_item set to_out_qty=#{toOutQty}, out_qty = #{outQty}
+        where id = #{itemId}
+    </update>
+
+    <update id="updateStockOutByOrderId">
+        update erp_stock_out
+        set status = #{newStatus}
+        where status = #{status}
+          and order_delivery_id = #{deliveryId}
+    </update>
+
+    <update id="cancelStockOutByOrderId">
+        update erp_stock_out
+        set status = 4
+        where status = 0
+          and order_delivery_id = #{deliveryId}
+    </update>
+    <select id="checkOrderDeliveryIsAllOut" resultType="java.lang.Long">
+        SELECT a.delivery_id
+        FROM shop_order_delivery_item a
+        WHERE a.to_out_qty > 0
+          and a.delivery_id = #{orderDeliveryId}
+    </select>
+
+    <select id="getOutedProductCount" resultType="java.lang.Integer">
+        SELECT count(*)
+        FROM shop_order_delivery_item a
+        WHERE a.out_qty > 0
+          and a.delivery_id = #{orderDeliveryId}
+    </select>
+
+    <select id="getOrderDeliveryItemByOrderDeliveryId" resultType="com.ruoyi.model.ShopOrderDeliveryItemModel">
+        SELECT id,
+               order_id         as OrderId,
+               order_sn         as orderSn,
+               delivery_id      as deliveryId,
+               product_id       as productId,
+               product_sku_id   as productSkuId,
+               product_quantity as productQuantity,
+               to_out_qty       as toOutQty,
+               out_qty          as outQty
+        FROM shop_order_delivery_item
+        WHERE delivery_id = #{orderDeliveryId}
+    </select>
+    <select id="getWayBillInfo" resultType="com.ruoyi.model.DeliveryModel">
+        select waybill_number, create_time
+        from shop_order_delivery
+        where id = #{orderDeliveryId}
+    </select>
+
+
+</mapper>

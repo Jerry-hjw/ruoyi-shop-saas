@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopMemberCommentMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopMemberComment" id="ShopMemberCommentResult">
+        <result property="id"    column="id"    />
+        <result property="productId"    column="product_id"    />
+        <result property="memberId"    column="member_id"    />
+        <result property="type"    column="type"    />
+        <result property="warehouseType"    column="warehouse_type"    />
+        <result property="activityProductId"    column="activity_product_id"    />
+        <result property="seckillProductId"    column="seckill_product_id"    />
+        <result property="commentContent"    column="comment_content"    />
+        <result property="commentStar"    column="comment_star"    />
+        <result property="auditStatus"    column="audit_status"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <resultMap id="MemberCommentResult" type="com.ruoyi.shop.domain.ShopMemberComment" extends="ShopMemberCommentResult">
+        <result property="memberName" column="member_name"/>
+        <result property="productName" column="product_name"/>
+        <result property="productPrice" column="product_price"/>
+    </resultMap>
+
+    <resultMap id="CommentModelResult" type="com.ruoyi.shop.model.CommentModel">
+        <result property="memberName" column="member_name"/>
+        <result property="commentContent" column="comment_content"/>
+        <result property="fiveStarComments" column="five_star_comments"/>
+        <result property="fourStarComments" column="four_star_comments"/>
+        <result property="threeStarComments" column="three_star_comments"/>
+        <result property="twoStarComments" column="two_star_comments"/>
+        <result property="oneStarComments" column="one_star_comments"/>
+        <result property="totalComments" column="total_comments"/>
+        <result property="icon" column="icon"/>
+        <result property="commentStar" column="comment_star"/>
+        <result property="memberId" column="member_id"/>
+    </resultMap>
+
+    <select id="selectShopMemberCommentList" resultMap="MemberCommentResult">
+        SELECT
+	c.id,
+	c.product_id,
+	c.member_id,
+	c.warehouse_type,
+	c.comment_content,
+	c.comment_star,
+    c.audit_status,
+	c.create_time,
+	m.username AS member_name,
+	p.`name` AS product_name,
+	p.price AS product_price
+FROM
+	shop_member_comment c
+	LEFT JOIN `shop_product_detail` d ON c.product_id = d.product_id
+	AND c.warehouse_type = d.warehouse_type
+	LEFT JOIN shop_member m ON c.member_id = m.id
+	LEFT JOIN shop_product p ON p.id = c.product_id
+	<where>
+        <if test="memberName != null">
+            `m`.username LIKE CONCAT('%',#{memberName},'%')
+        </if>
+        <if test="commentStar != null">
+            AND `c`.comment_star = #{commentStar}
+        </if>
+        <if test="beginTime != null and endTime != null and beginTime != '' and endTime != ''">
+            AND `c`.create_time >= #{beginTime} AND `c`.create_time <![CDATA[<=]]> #{endTime}
+        </if>
+        <if test="id != null">
+            AND `c`.id = #{id}
+        </if>
+        <if test="productName != null">
+            AND `p`.name LIKE CONCAT('%',#{productName},'%')
+        </if>
+    </where>
+    ORDER BY `c`.create_time DESC
+    </select>
+
+    <select id="selectCommentModel" resultMap="CommentModelResult">
+        SELECT
+            m.id AS member_id,
+            m.username AS member_name,
+            c.comment_star,
+            m.icon,
+            c.comment_content,(
+            SELECT
+                COUNT( 0 )
+            FROM
+                shop_member_comment
+            WHERE
+                product_id = #{productId}
+                AND warehouse_type = #{warehouseType} AND audit_status = 1
+                ) AS total_comments,(
+            SELECT
+                COUNT( 0 )
+            FROM
+                shop_member_comment
+            WHERE
+                product_id = #{productId}
+                AND warehouse_type = #{warehouseType}
+                AND comment_star = 1 AND audit_status = 1
+                ) AS one_star_comments,(
+            SELECT
+                COUNT( 0 )
+            FROM
+                shop_member_comment
+            WHERE
+                product_id = #{productId}
+                AND warehouse_type = #{warehouseType}
+                AND comment_star = 2 AND audit_status = 1
+                ) AS two_star_comments,(
+            SELECT
+                COUNT( 0 )
+            FROM
+                shop_member_comment
+            WHERE
+                product_id = #{productId}
+                AND warehouse_type = #{warehouseType}
+                AND comment_star = 3 AND audit_status = 1
+                ) AS three_star_comments,(
+            SELECT
+                COUNT( 0 )
+            FROM
+                shop_member_comment
+            WHERE
+                product_id = #{productId}
+                AND warehouse_type = #{warehouseType}
+                AND comment_star = 4 AND audit_status = 1
+                ) AS four_star_comments,(
+            SELECT
+                COUNT( 0 )
+            FROM
+                shop_member_comment
+            WHERE
+                product_id = #{productId}
+                AND warehouse_type = #{warehouseType}
+                AND comment_star = 5 AND audit_status = 1
+            ) AS five_star_comments
+        FROM
+            shop_member_comment c
+            LEFT JOIN shop_member m ON c.member_id = m.id
+        WHERE
+            c.product_id = #{productId}
+            AND c.warehouse_type = #{warehouseType}
+            AND c.audit_status = 1
+            ORDER BY c.create_time DESC
+            LIMIT #{currentPage}, #{pageSize}
+    </select>
+
+    <select id="selectProductArr" resultType="string">
+            SELECT
+        oi.product_attr AS productArr
+    FROM
+        shop_order o
+        LEFT JOIN shop_order_item oi ON o.id = oi.order_id
+        <where>
+            o.member_id = #{memberId} AND oi.product_id = #{productId} AND oi.warehouse_type = #{warehouseType}
+        </where>
+    </select>
+
+
+</mapper>

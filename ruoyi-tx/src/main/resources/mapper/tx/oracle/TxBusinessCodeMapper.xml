@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.tx.mapper.TxBusinessCodeMapper">
+
+    <resultMap type="TxBusinessCode" id="TxBusinessResult">
+        <result property="id"    column="id"    />
+        <result property="busCode"    column="bus_code"    />
+        <result property="busName"    column="bus_name"    />
+        <result property="type"    column="type"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+    <sql id="selectBusinessVo">
+        SELECT
+	b.id,
+	b.bus_name,
+	b.bus_code,
+	b.type,
+	b.create_time
+FROM
+	tx_business b
+    </sql>
+    <select id="selectBusinessList" parameterType="TxBusinessCode" resultMap="TxBusinessResult">
+        <include refid="selectBusinessVo"/>
+        where 1=1
+        <if test="busCode != null and busCode != ''">
+            AND b.bus_code = #{busCode}
+        </if>
+        <if test="busName != null and busName != ''">
+            AND b.bus_name LIKE concat(concat('%', #{busName}), '%')
+        </if>
+
+        <if test="type != null and type != ''">
+            AND b.type = #{type}
+        </if>
+    </select>
+
+</mapper>

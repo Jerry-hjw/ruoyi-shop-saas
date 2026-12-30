@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpB2bOrderMapper">
+
+    <resultMap type="ErpB2bOrder" id="ErpB2bOrderResult">
+        <result property="id" column="id"/>
+        <result property="warehouseId" column="warehouse_id"/>
+        <result property="warehouseSubId" column="warehouse_sub_id"/>
+        <result property="customerId" column="customer_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="creator" column="creator"/>
+        <result property="approve" column="approve"/>
+        <result property="approveTime" column="approve_time"/>
+        <result property="paymentType" column="payment_type"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="rejectReason" column="reject_reason"/>
+        <result property="completeTime" column="complete_time"/>
+        <result property="operator" column="operator"/>
+        <result property="slaveWarehouseId" column="slave_warehouse_id"/>
+        <result property="reChecker" column="re_checker"/>
+        <result property="reCheckTime" column="re_check_time"/>
+        <result property="isStockOut" column="is_stock_out"/>
+        <result property="stockInStatus" column="stock_in_status"/>
+        <result property="toPlatformId" column="to_platform_id"/>
+        <result property="fromPlatformId" column="from_platform_id"/>
+        <result property="toWarehouseType" column="to_warehouse_type"/>
+    </resultMap>
+
+    <select id="getB2bOrderList" resultType="com.ruoyi.model.B2bOrderModel">
+        SELECT
+        bo.*,
+        bo.id AS b2bOrderId, p.platform_name AS toPlatformName, w.name AS warehouseName, s.name AS warehouseSubName
+        FROM erp_b2b_order bo
+        LEFT JOIN erp_platform p ON bo.to_platform_id = p.id
+        LEFT JOIN erp_warehouse w on bo.warehouse_id = w.id
+        LEFT JOIN erp_warehouse_sub s on bo.warehouse_sub_id = s.id
+        <where>
+            <if test="model.b2bOrderId != null">
+                AND bo.id = #{model.b2bOrderId}
+            </if>
+            <if test="model.warehouseId != null">
+                AND bo.warehouse_id = #{model.warehouseId}
+            </if>
+            <if test="model.warehouseSubId != null">
+                AND bo.warehouse_sub_id = #{model.warehouseSubId}
+            </if>
+            <if test="model.toPlatformId != null">
+                AND bo.to_platform_id = #{model.toPlatformId}
+            </if>
+            <if test="model.status != null">
+                AND bo.status = #{model.status}
+            </if>
+            <if test="model.statusList!=null">
+                and bo.status in
+                <foreach collection="model.statusList" item="index" open="(" close=")" separator=",">
+                    #{index}
+                </foreach>
+            </if>
+            <if test="model.isStockOut != null">
+                AND bo.is_stock_out = #{model.isStockOut}
+            </if>
+            <if test="model.stockInStatus != null">
+                AND bo.stock_in_status = #{model.stockInStatus}
+            </if>
+            <if test="model.toPlatformId != null">
+                AND bo.to_platform_id = #{model.toPlatformId}
+            </if>
+            <if test="model.createBeginTime != null">
+                <![CDATA[  AND DATE_FORMAT(bo.create_time, '%Y-%m-%d') >= DATE_FORMAT(#{model.createBeginTime}, '%Y-%m-%d')    ]]>
+            </if>
+
+            <if test="model.createEndTime != null">
+                <![CDATA[  and DATE_FORMAT(bo.create_time, '%Y-%m-%d') <= DATE_FORMAT(#{model.createEndTime}, '%Y-%m-%d')    ]]>
+            </if>
+            <if test="model.approveBeginTime != null">
+                <![CDATA[  AND DATE_FORMAT(bo.approve_time, '%Y-%m-%d') >= DATE_FORMAT(#{model.approveBeginTime}, '%Y-%m-%d')    ]]>
+            </if>
+
+            <if test="model.approveEndTime != null">
+                <![CDATA[  and DATE_FORMAT(bo.approve_time, '%Y-%m-%d') <= DATE_FORMAT(#{model.approveEndTime}, '%Y-%m-%d')    ]]>
+            </if>
+            <if test="model.paymentType != null">
+                AND bo.payment_type = #{model.paymentType}
+            </if>
+        </where>
+        ORDER BY bo.id desc
+    </select>
+    <update id="updateB2bOrderStatusById">
+        UPDATE erp_b2b_order
+        SET status        = #{status},
+            complete_time = #{date}
+        WHERE id = #{b2bOrderId}
+    </update>
+    <update id="OrderStockOutFinish">
+        UPDATE erp_b2b_order
+        SET is_stock_out = 1
+        WHERE id = #{b2bOrderId}
+    </update>
+
+</mapper>

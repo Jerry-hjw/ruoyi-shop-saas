@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopMonthlySettleDetailMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopMonthlySettleDetail" id="ShopMonthlySettleDetailResult">
+        <result property="id" column="id"/>
+        <result property="monthlySettleId" column="monthly_settle_id"/>
+        <result property="orderSn" column="order_sn"/>
+        <result property="sourceType" column="source_type"/>
+        <result property="payType" column="pay_type"/>
+        <result property="orderStatus" column="order_status"/>
+        <result property="productPriceTotal" column="product_price_total"/>
+        <result property="memberDiscountRate" column="member_discount_rate"/>
+        <result property="couponAmount" column="coupon_amount"/>
+        <result property="integrationAmount" column="integration_amount"/>
+        <result property="payAmount" column="pay_amount"/>
+        <result property="returnAmount" column="return_amount"/>
+        <result property="profit" column="profit"/>
+        <result property="orderCreateTime" column="order_create_time"/>
+        <result property="memberId" column="member_id"/>
+        <result property="memberPhone" column="member_phone"/>
+        <result property="memberUsername" column="member_username"/>
+        <result property="isMonthly" column="is_monthly"/>
+    </resultMap>
+
+</mapper>

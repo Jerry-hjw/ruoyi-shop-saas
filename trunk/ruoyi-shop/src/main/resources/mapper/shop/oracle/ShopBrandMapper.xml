@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopBrandMapper">
+    
+    <resultMap type="ShopBrand" id="ShopBrandResult">
+        <result property="id"    column="id"    />
+        <result property="firstLetter"    column="first_letter"    />
+        <result property="logo"    column="logo"    />
+        <result property="bigPic"    column="big_pic"    />
+        <result property="brandStory"    column="brand_story"    />
+        <result property="sort"    column="sort"    />
+        <result property="showStatus"    column="show_status"    />
+        <result property="factoryStatus"    column="factory_status"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="name"    column="name"    />
+        <result property="productCount"    column="product_count"    />
+        <result property="productCommentCount"    column="product_comment_count"    />
+    </resultMap>
+
+
+</mapper>

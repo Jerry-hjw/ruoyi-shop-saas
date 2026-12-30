@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopBondedWarehouseMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopBondedWarehouse" id="mysql_ShopBondedWarehouseResult">
+        <result property="id" column="id"/>
+        <result property="deleteStatus" column="delete_status"/>
+        <result property="createTime" column="create_time"/>
+        <result property="productId" column="product_id"/>
+        <result property="transFee" column="trans_fee"/>
+        <result property="transportTemplateId" column="transport_template_id"/>
+        <result property="stock" column="stock"/>
+        <result property="lowStock" column="low_stock"/>
+        <result property="price" column="price"/>
+        <result property="originalPrice" column="original_price"/>
+        <result property="warehouseCode" column="warehouse_code"/>
+        <result property="booksNo" column="books_no"/>
+        <result property="customsNo" column="customs_no"/>
+        <result property="recordResult" column="record_result"/>
+        <result property="recordResultMessage" column="record_result_message"/>
+        <result property="declareResult" column="declare_result"/>
+        <result property="declareResultMessage" column="declare_result_message"/>
+        <result property="countryCode" column="country_code"/>
+        <result property="tradeCountryCode" column="trade_country_code"/>
+        <result property="specDetail" column="spec_detail"/>
+        <result property="showPriceSkuId" column="show_price_sku_id"/>
+        <result column="new_status" jdbcType="INTEGER" property="newStatus" />
+        <result column="recommand_status" jdbcType="INTEGER" property="recommandStatus" />
+        <result column="rate_template_id" jdbcType="INTEGER" property="rateTemplateId" />
+        <result column="sale" jdbcType="INTEGER" property="sale" />
+        <result column="agent_price" jdbcType="DECIMAL" property="agentPrice" />
+        <result column="sec_agent_price" jdbcType="DECIMAL" property="secAgentPrice" />
+        <result column="regional_agent_price" jdbcType="DECIMAL" property="regionalAgentPrice" />
+        <result column="provincial_agent_price" jdbcType="DECIMAL" property="provincialAgentPrice" />
+        <association property="product" javaType="com.ruoyi.shop.domain.ShopProduct">
+            <result property="id" column="p_id" />
+            <result property="pic" column="p_pic" />
+            <result property="name" column="p_name" />
+            <result property="price" column="p_price" />
+        </association>
+        <association property="skuStock" javaType="com.ruoyi.shop.domain.ShopSkuStock">
+            <result property="id" column="s_id" />
+            <result property="price" column="s_price" />
+        </association>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.shop.model.ShopWarehouseProductModel" id="ShopWarehouseProductModel">
+        <result property="id" column="id" />
+        <result property="pic" column="pic" />
+        <result property="name" column="name" />
+        <result property="showDefaultPrice" column="show_default_price" />
+    </resultMap>
+
+    <select id="selectShopProductList" resultMap="ShopWarehouseProductModel">
+        SELECT
+            p.id AS id,
+            p.name AS name,
+            p.pic AS pic,
+            w.price AS show_default_price
+        FROM
+            shop_bonded_warehouse w
+            LEFT JOIN shop_product p ON p.id = w.product_id
+        <if test="isSortByPriceAsc != null and isSortByPriceAsc == true">
+            ORDER BY w.price
+        </if>
+        <if test="isSortByPriceAsc != null and isSortByPriceAsc == false">
+            ORDER BY w.price DESC
+        </if>
+        <if test="isSortBySales != null and isSortBySales == true">
+            ORDER BY p.sale DESC
+        </if>
+    </select>
+    <select id="countShopProductList" resultType="long">
+        SELECT
+            COUNT(*)
+        FROM
+            shop_bonded_warehouse w
+            LEFT JOIN shop_product p ON p.id = w.product_id
+            LEFT JOIN shop_sku_stock s ON s.id = w.show_price_sku_id
+    </select>
+
+    <update id="updateShowPriceId">
+        UPDATE
+            shop_bonded_warehouse
+        SET
+            show_price_sku_id = #{showPriceSkuId}
+        WHERE
+            id = #{id}
+    </update>
+
+    <update id="updateByProductId" parameterType="com.ruoyi.shop.domain.ShopSuperWarehouse">
+        UPDATE
+            shop_bonded_warehouse
+        <set>
+            <if test="price != null">
+                price = #{price,jdbcType=DECIMAL},
+            </if>
+            <if test="agentPrice != null">
+                agent_price = #{agentPrice,jdbcType=DECIMAL},
+            </if>
+            <if test="secAgentPrice != null">
+                sec_agent_price = #{secAgentPrice,jdbcType=DECIMAL},
+            </if>
+            <if test="regionalAgentPrice != null">
+                regional_agent_price = #{regionalAgentPrice,jdbcType=DECIMAL},
+            </if>
+            <if test="provincialAgentPrice != null">
+                provincial_agent_price = #{provincialAgentPrice,jdbcType=DECIMAL},
+            </if>
+            <if test="lowStock != null">
+                low_stock = #{lowStock,jdbcType=BIGINT},
+            </if>
+            <if test="status != null">
+                status = #{status,jdbcType=INTEGER},
+            </if>
+        </set>
+        WHERE
+        product_id = #{productId}
+    </update>
+
+    <update id="addSale">
+        UPDATE
+        shop_bonded_warehouse
+        SET sale = sale + #{count}
+        WHERE
+        id = #{id}
+    </update>
+
+</mapper>

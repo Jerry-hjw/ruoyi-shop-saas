@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopMemberCollectionMapper">
+
+    <resultMap type="com.ruoyi.shop.model.ShopMemberCollectionModel" id="ShopMemberCollectionResultModel">
+        <result property="id" column="id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="productId" column="product_id"/>
+        <result property="productName" column="product_name"/>
+        <result property="productPrice" column="product_price"/>
+        <result property="productAgentPrice" column="product_agentPrice"/>
+        <result property="productSecAgentPrice" column="product_secAgentPrice"/>
+        <result property="productRegionalAgentPrice" column="product_regionalAgentPrice"/>
+        <result property="productProvincialAgentPrice" column="product_provincialAgentPrice"/>
+        <result property="productPic" column="product_pic"/>
+        <result property="memberId" column="member_id"/>
+        <result property="type" column="type"/>
+        <result property="warehouseType" column="warehouse_type"/>
+        <result property="productDeleteStatus" column="product_delete_status"/>
+        <result property="productPublishStatus" column="product_publish_status"/>
+        <result property="warehousePublishStatus" column="warehouse_publish_status"/>
+        <result property="activityProductId" column="activity_product_id"/>
+        <result property="activityProductPrice" column="activity_product_price"/>
+        <result property="activityStatus" column="activity_status"/>
+        <result property="seckillProductId" column="seckill_product_id"/>
+        <result property="seckillProductPrice" column="seckill_product_price"/>
+        <result property="seckillTimeStatus" column="seckill_time_status"/>
+        <result property="seckillStatus" column="seckill_status"/>
+        <result property="stockQuantity" column="stock_quantity"/>
+        <result property="isCollection" column="is_collection" />
+    </resultMap>
+
+    <select id="selectCollectionModelList" resultMap="ShopMemberCollectionResultModel">
+        SELECT
+            c.*,
+            p.`name` AS product_name,
+            p.pic AS product_pic,
+            d.price AS product_price,
+            d.agent_price AS product_agentPrice,
+            d.sec_agent_price AS product_secAgentPrice,
+            d.regional_agent_price AS product_regionalAgentPrice,
+            d.provincial_agent_price AS product_provincialAgentPrice,
+            p.delete_status AS product_delete_status,
+            p.publish_status AS product_publish_status,
+            d.`status` AS warehouse_publish_status,
+            a.`status` AS activity_status,
+            st.`status` AS seckill_time_status,
+            sa.`status` AS seckill_status,
+            asku.price AS activity_product_price,
+            ssku.price AS seckill_product_price,
+            d.sale_stock AS stock_quantity,
+            p.is_collection AS is_collection
+        FROM
+            shop_member_collection c
+            LEFT JOIN shop_product_detail d ON d.warehouse_type = c.warehouse_type AND d.product_id = c.product_id
+            LEFT JOIN shop_product p ON p.id = c.product_id
+            LEFT JOIN shop_activity_product ap ON ap.id = c.activity_product_id
+            LEFT JOIN shop_activity a ON a.id = ap.activity_id
+            LEFT JOIN shop_activity_sku asku ON asku.id = ap.show_price_sku_id
+            LEFT JOIN shop_seckill_activity_time_product sp ON sp.id = c.seckill_product_id
+            LEFT JOIN shop_secondkill_activity_time st ON st.id = sp.seckill_time_id
+            LEFT JOIN shop_secondkill_activity sa ON sa.id = st.activity_id
+            LEFT JOIN shop_seckill_activity_time_sku ssku ON ssku.id = sp.show_price_sku_id
+        <where>
+            1 = 1
+            <if test="memberId != null">
+                AND c.member_id = #{memberId}
+            </if>
+            <if test="type != null">
+                AND c.type = #{type}
+            </if>
+        </where>
+    </select>
+
+    <select id="countMemberAllCollection" resultType="integer">
+        SELECT
+            COUNT(*)
+        FROM
+            shop_member_collection c
+            LEFT JOIN shop_product_detail d ON d.warehouse_type = c.warehouse_type AND d.product_id = c.product_id
+            LEFT JOIN shop_product p ON p.id = c.product_id
+        <where>
+            1 = 1
+            AND c.member_id = #{memberId}
+            AND d.status = 1
+            AND p.publish_status = 1
+            AND p.delete_status = 0
+        </where>
+    </select>
+
+</mapper>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.tx.mapper.TxBankInfoMapper">
+
+    <resultMap type="com.ruoyi.tx.domain.TxBankInfo" id="TxBankInfoResult">
+        <result property="id"    column="id"    />
+        <result property="code"    column="code"    />
+        <result property="nameEn"    column="name_en"    />
+        <result property="name"    column="name"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="bankType"    column="bank_type"    />
+    </resultMap>
+
+    <select id="getTxBankInfo" resultMap="TxBankInfoResult">
+        select * from tx_bank_info order by sort is null,sort ASC
+    </select>
+    <sql id="list">
+        SELECT id, code, name_en, name, create_time, sort, bank_type
+        FROM tx_bank_info
+    </sql>
+    <select id="getList" resultType="com.ruoyi.tx.domain.TxBankInfo">
+        <include refid="list"/>
+        <where>
+            1 = 1
+            <if test="id !=null ">
+                AND id = #{}
+            </if>
+            <if test="code !=null and code !='' ">
+                AND code like concat('%',#{code},'%')
+            </if>
+            <if test="nameEn !=null ">
+                AND nameEn like concat('%',#{nameEn},'%')
+            </if>
+            <if test="name !=null ">
+                AND name like concat('%',#{name},'%')
+            </if>
+            <if test="bankType !=null ">
+                AND bank_type like concat('%',#{bankType},'%')
+            </if>
+        </where>
+        order by sort
+    </select>
+
+
+</mapper>

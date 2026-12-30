@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopProductAttributeMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopProductAttribute" id="ShopProductAttributeResult">
+        <result property="id" column="id"/>
+        <result property="productAttributeCategoryId" column="product_attribute_category_id"/>
+        <result property="name" column="name"/>
+        <result property="selectType" column="select_type"/>
+        <result property="inputType" column="input_type"/>
+        <result property="inputList" column="input_list"/>
+        <result property="sort" column="sort"/>
+        <result property="filterType" column="filter_type"/>
+        <result property="searchType" column="search_type"/>
+        <result property="relatedStatus" column="related_status"/>
+        <result property="handAddStatus" column="hand_add_status"/>
+        <result property="type" column="type"/>
+        <result property="createTime" column="create_time"/>
+        <result property="searchList" column="search_list"/>
+    </resultMap>
+    <resultMap type="com.ruoyi.shop.model.ShopProductAttributeModel" id="ShopProductAttributeResultModel">
+        <result property="id" column="id"/>
+        <result property="productAttributeCategoryId" column="product_attribute_category_id"/>
+        <result property="attributeTypeName" column="attribute_type_name"/>
+        <result property="name" column="name"/>
+        <result property="selectType" column="select_type"/>
+        <result property="inputType" column="input_type"/>
+        <result property="inputList" column="input_list"/>
+        <result property="sort" column="sort"/>
+        <result property="filterType" column="filter_type"/>
+        <result property="searchType" column="search_type"/>
+        <result property="relatedStatus" column="related_status"/>
+        <result property="handAddStatus" column="hand_add_status"/>
+        <result property="type" column="type"/>
+    </resultMap>
+    <resultMap id="ShopProductAttributeAndValueModel" type="com.ruoyi.shop.model.ShopProductAttributeAndValueModel" extends="ShopProductAttributeResult">
+        <collection property="shopProductAttributeValueList" columnPrefix="value_"
+                    resultMap="com.ruoyi.shop.mapper.ShopProductAttributeValueMapper.ShopProductAttributeValueResult">
+        </collection>
+    </resultMap>
+    <sql id="Base_Column_List">
+    id, product_attribute_category_id, name, select_type, input_type, input_list, sort,
+    filter_type, search_type, related_status, hand_add_status, type
+  </sql>
+
+    <sql id="Example_Where_Clause">
+        <where>
+            <foreach collection="oredCriteria" item="criteria" separator="or">
+                <if test="criteria.valid">
+                    <trim prefix="(" prefixOverrides="and" suffix=")">
+                        <foreach collection="criteria.criteria" item="criterion">
+                            <choose>
+                                <when test="criterion.noValue">
+                                    and ${criterion.condition}
+                                </when>
+                                <when test="criterion.singleValue">
+                                    and ${criterion.condition} #{criterion.value}
+                                </when>
+                                <when test="criterion.betweenValue">
+                                    and ${criterion.condition} #{criterion.value} and #{criterion.secondValue}
+                                </when>
+                                <when test="criterion.listValue">
+                                    and ${criterion.condition}
+                                    <foreach close=")" collection="criterion.value" item="listItem" open="("
+                                             separator=",">
+                                        #{listItem}
+                                    </foreach>
+                                </when>
+                            </choose>
+                        </foreach>
+                    </trim>
+                </if>
+            </foreach>
+        </where>
+    </sql>
+
+    <select id="getList" resultMap="ShopProductAttributeResultModel">
+        SELECT
+        a.id,
+        t.name as attribute_type_name,
+        a.name,
+        a.select_type,
+        a.input_type,
+        a.input_list,
+        a.sort,
+        a.search_type,
+        a.filter_type,
+        a.related_status,
+        a.hand_add_status,
+        a.type
+        FROM
+        shop_product_attribute a
+        LEFT JOIN shop_product_attribute_category t ON a.product_attribute_category_id = t.id
+        <where>
+            <if test="shopProductAttributeModel.id != null">
+                a.id = #{shopProductAttributeModel.id}
+            </if>
+            <if test="shopProductAttributeModel.productAttributeCategoryId != null">
+                t.id = #{shopProductAttributeModel.productAttributeCategoryId}
+            </if>
+            <!--        <if test="shopProductAttributeModel.attributeTypeName != null and shopProductAttributeModel.attributeTypeName!=''">-->
+            <!--            AND t.name LIKE CONCAT(CONCAT('%',#{shopProductAttributeModel.attributeTypeName}),'%')-->
+            <!--        </if>-->
+            <if test="shopProductAttributeModel.name != null and shopProductAttributeModel.name!=''">
+                AND a.name LIKE CONCAT(CONCAT('%',#{shopProductAttributeModel.name}),'%')
+            </if>
+            <if test="shopProductAttributeModel.filterType !=null">
+                AND a.filter_type = #{shopProductAttributeModel.filterType}
+            </if>
+            <if test="shopProductAttributeModel.searchType !=null">
+                AND a.search_type = #{shopProductAttributeModel.searchType}
+            </if>
+            <if test="shopProductAttributeModel.type !=null">
+                AND a.type = #{shopProductAttributeModel.type}
+            </if>
+        </where>
+    </select>
+
+
+    <select id="selectByExample" parameterType="com.ruoyi.shop.model.ShopProductAttributeExample"
+            resultMap="ShopProductAttributeResult">
+        select
+        <if test="distinct">
+            distinct
+        </if>
+        <include refid="Base_Column_List"/>
+        from shop_product_attribute
+        <if test="_parameter != null">
+            <include refid="Example_Where_Clause"/>
+        </if>
+        <if test="orderByClause != null">
+            order by ${orderByClause}
+        </if>
+    </select>
+
+    <select id="getShopProductAttributeAndValueList" resultMap="ShopProductAttributeAndValueModel">
+        SELECT a.*,v.id as value_id,v.value as value_value
+        FROM shop_product_attribute a
+        LEFT JOIN shop_product_attribute_value v on v.product_attribute_id=a.id
+        WHERE
+        v.product_id = #{productId}
+        AND v.warehouse_type = #{warehouseType}
+        AND a.type = 0
+    </select>
+
+    <select id="selectListByCategoryId" resultMap="ShopProductAttributeResult">
+        SELECT
+            a.id AS product_attribute_category_id,
+            a.name AS name,
+            a.search_list AS search_list
+        FROM
+            shop_product_category_attribute_relation r
+            LEFT JOIN shop_product_attribute a ON a.id = r.product_attribute_id
+        WHERE
+            r.product_category_id = #{categoryId}
+    </select>
+
+    <select id="getByNameAndType" resultMap="ShopProductAttributeResult">
+        SELECT
+            *
+        FROM
+            shop_product_attribute
+        WHERE
+            product_attribute_category_id = (SELECT id FROM shop_product_attribute_category WHERE id = #{pacId})
+          AND `name` = #{name}
+          AND type = #{type}
+    </select>
+
+</mapper>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpConstituteDetailMapper">
+
+    <resultMap type="ErpConstituteDetail" id="ErpConstituteDetailResult">
+        <result property="id" column="id"/>
+        <result property="constituteId" column="constitute_id"/>
+        <result property="productId" column="product_id"/>
+        <result property="modelNo" column="model_no"/>
+        <result property="totalQty" column="total_qty"/>
+        <result property="unitQty" column="unit_qty"/>
+        <result property="unitId" column="unit_id"/>
+        <result property="isEnough" column="is_enough"/>
+        <result property="unitCost" column="unit_cost"/>
+        <result property="stockQty" column="stock_qty"/>
+    </resultMap>
+
+
+    <resultMap type="com.ruoyi.model.ProductCombinDatailModel" id="ErpProductDatailCombinResult">
+        <result property="id" column="id"/>
+        <result property="productId" column="product_id"/>
+        <result property="productName" column="productName"/>
+        <result property="skuId" column="model_no"/>
+        <result property="skuName" column="skuName"/>
+        <result property="erpUnitId" column="unit_id"/>
+        <result property="unitName" column="unitName"/>
+        <result property="unitQty" column="unit_qty"/>
+        <result property="difference" column="difference"/>
+        <result property="unitCost" column="unit_cost"/>
+        <result property="totalCos" column="total_qty"/>
+        <result property="totalQuantity" column="total_qty"/>
+    </resultMap>
+
+
+    <select id="getConstituteDetail" resultMap="ErpProductDatailCombinResult">
+        select a.id,
+               a.unit_qty,
+               a.total_qty,
+               a.unit_id,
+               a.model_no,
+               a.product_id,
+               a.unit_cost,
+               b.name    productName,
+               c.name    unitName,
+               d.sp_data skuName
+        from erp_constitute_detail a
+                 left join shop_product b on a.product_id = b.id
+                 left join erp_unit c on a.unit_id = c.id
+                 left join shop_sku_stock d on a.model_no = d.id
+        where constitute_id = #{id}
+        ORDER BY a.id desc
+    </select>
+</mapper>

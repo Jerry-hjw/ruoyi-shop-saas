@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpCapitalPoolMapper">
+
+    <resultMap type="ErpCapitalPool" id="ErpCapitalPoolResult">
+        <result property="id" column="id"/>
+        <result property="bankId" column="bank_id"/>
+        <result property="accountId" column="account_Id"/>
+        <result property="currency" column="currency"/>
+        <result property="exchangeRate" column="exchange_rate"/>
+        <result property="balance" column="balance"/>
+        <result property="accountName" column="account_name"/>
+        <result property="lockBalance" column="lock_balance"/>
+    </resultMap>
+    <update id="updateDepositPessimistic" keyProperty="id" parameterType="com.ruoyi.model.domain.ErpCapitalPool">
+        update erp_capital_pool
+        set balance=#{balance},
+            exchange_rate=#{exchangeRate},
+            lock_balance=#{lockBalance}
+        where id = #{id}
+    </update>
+
+    <select id="selectByIdForUpdate" resultType="com.ruoyi.model.domain.ErpCapitalPool">
+        select *
+        from erp_capital_pool
+        where id = #{id} for
+        update
+    </select>
+    <select id="getSumBalance" resultType="java.math.BigDecimal">
+        select sum(balance)
+        from erp_capital_pool
+    </select>
+    <select id="queryList" resultType="com.ruoyi.model.domain.ErpCapitalPool">
+        select
+        a.*,
+        round( a.balance + a.lock_balance  ,2) sum_balance ,
+        b.name bank_name
+        from
+        erp_capital_pool a
+        left join tx_bank_info b on
+        a.bank_id = b.id
+        <where>
+            1=1
+            <if test="id!=null">
+                AND a.id = #{id}
+            </if>
+            <if test="bankId!=null">
+                AND a.bank_id = #{bankId}
+            </if>
+            <if test="accountId !=null">
+                AND a.account_Id like concat('%',#{accountId},'%')
+            </if>
+            <if test=" currency !=null and currency != ''">
+                AND a.currency = #{currency}
+            </if>
+            <if test=" accountName !=null and accountName!=''">
+                AND a.account_name like concat('%',#{accountName},'%')
+            </if>
+            <if test="bankName!=null and bankName!='' ">
+                AND b.name like concat('%',#{bankName},'%')
+            </if>
+        </where>
+        order by a.id desc
+    </select>
+
+
+</mapper>

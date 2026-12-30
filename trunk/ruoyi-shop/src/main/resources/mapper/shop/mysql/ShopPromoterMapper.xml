@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopPromoterMapper">
+
+    <select id="findByPromoter" resultType="com.ruoyi.shop.domain.ShopPromoter">
+        select *
+        from shop_promoter
+        where
+        promotion_code = #{promotionCode}
+
+    </select>
+
+    <select id="getValidPromoter" resultType="com.ruoyi.shop.domain.ShopPromoter">
+        SELECT
+            p.*
+        FROM
+            shop_promoter p
+            LEFT JOIN shop_distributor d on d.id = p.distributor_id
+        WHERE
+            p.member_id = #{memberId}
+          AND p.STATUS = 1
+          AND d.audit_status = 1
+          AND d.status = 1
+    </select>
+
+    <select id="getValidPromoterList" resultType="com.ruoyi.shop.domain.ShopPromoter">
+        SELECT
+            p.*
+        FROM
+            shop_promoter p
+                LEFT JOIN shop_distributor d on d.id = p.distributor_id
+        WHERE
+           p.STATUS = 1
+          AND d.audit_status = 1
+          AND d.status = 1
+    </select>
+    <select id="findAll" resultType="com.ruoyi.shop.model.ShopPromoterModel">
+        select
+            a.*,
+            sm.phone ,
+            sd.name as distributorName
+        from
+            shop_promoter a
+                left join shop_member sm on
+                a.member_id = sm.id
+                left join shop_distributor sd on
+                a.distributor_id = sd.id
+    </select>
+
+    <select id="checkIsInDistributor" resultType="java.lang.String">
+        SELECT
+            id
+        FROM
+            shop_promoter
+        WHERE
+            distributor_id = #{distributorId} AND promotion_code = #{code}
+    </select>
+
+    <insert id="insertPromoter" parameterType="java.lang.Integer">
+        insert into shop_promoter (id, name, member_id,
+        <if test="distributorId != null">distributor_id, </if>
+        <if test="promotionCode != null">promotion_code, </if>
+        <if test="status != null">status, </if>
+        create_time
+        )values(#{id}, #{name},#{memberId},
+        <if test="distributorId != null">#{distributorId}, </if>
+        <if test="promotionCode != null">#{promotionCode}, </if>
+        <if test="status != null">#{status}, </if>
+        sysdate()
+        )
+    </insert>
+</mapper>

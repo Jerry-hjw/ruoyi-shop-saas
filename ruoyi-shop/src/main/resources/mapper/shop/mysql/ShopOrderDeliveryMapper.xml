@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopOrderDeliveryMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopOrderDelivery" id="ShopOrderDeliveryResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="waybillNumber"    column="waybill_number"    />
+        <result property="deliveryNo"    column="delivery_no"    />
+        <result property="deliveryStatus"    column="delivery_status"    />
+        <result property="userId"    column="user_id"    />
+        <result property="orderId"    column="order_id"    />
+        <result property="operator"    column="operator"    />
+        <result property="operatingTime"    column="operating_time"    />
+        <result property="orderRefundId"    column="order_refund_id"    />
+        <result property="warehouseId" column="warehouse_id"/>
+    </resultMap>
+
+    <resultMap id="orderDetailResultMap" type="com.ruoyi.shop.model.ShopOrderDeliveryDetail" extends="ShopOrderDeliveryResult">
+
+        <result property="distributorName" column="distributor_name"/>
+        <collection property="shopOrder" resultMap="com.ruoyi.shop.mapper.ShopOrderMapper.orderDetailResultMap" columnPrefix="order_"/>
+        <collection property="orderDeliveryItemList" resultMap="com.ruoyi.shop.mapper.ShopOrderDeliveryItemMapper.ShopOrderDeliveryItemResult"
+                    columnPrefix="item_"/>
+        <collection property="historyList"
+                    resultMap="com.ruoyi.shop.mapper.ShopOrderOperateHistoryMapper.ShopOrderOperateHistoryResult"
+                    columnPrefix="history_"/>
+    </resultMap>
+
+    <resultMap id="orderDetailResultMap2" type="com.ruoyi.shop.model.ShopOrderDeliveryDetail" extends="ShopOrderDeliveryResult">
+        <collection property="shopOrder" resultMap="com.ruoyi.shop.mapper.ShopOrderMapper.orderDetailResultMap" columnPrefix="order_"/>
+    </resultMap>
+
+    <resultMap id="shopOrderDeliveryExResultMap" type="com.ruoyi.shop.model.ex.ShopOrderDeliveryExModel">
+        <result property="orderSn" column="orderSn"/>
+        <result property="receiverName" column="receiverName"/>
+        <result property="receiverPhone" column="receiverPhone"/>
+        <result property="receiverDetailAddress" column="receiverDetailAddress"/>
+        <result property="receiverProvince" column="receiverProvince"/>
+        <result property="receiverCity" column="receiverCity"/>
+        <result property="receiverRegion" column="receiverRegion"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="createTime"/>
+        <result property="waybillNumber" column="waybillNumber"/>
+        <collection property="shopOrderDeliveryItemList" resultMap="com.ruoyi.shop.mapper.ShopOrderDeliveryItemMapper.ShopOrderDeliveryItemResult"
+                    columnPrefix="item_"/>
+    </resultMap>
+
+    <select id="getByOrderId" resultMap="ShopOrderDeliveryResult">
+        select
+        *
+        from
+        shop_order_delivery
+        where order_id = #{orderId}
+    </select>
+
+    <select id="getByOrderIdForInt" resultType="java.lang.Long">
+        select
+            id
+        from
+            shop_order_delivery
+        where order_id = #{orderId} limit 1
+    </select>
+
+
+    <select id="getByRefunId" resultMap="ShopOrderDeliveryResult">
+        select
+        *
+        from
+        shop_order_delivery
+        where order_refund_id = #{refundId}
+    </select>
+
+    <select id="getDetail" resultMap="orderDetailResultMap">
+        SELECT od.*,
+               oi.id item_id,
+               oi.product_id item_product_id,
+               oi.product_sn item_product_sn,
+               oi.product_pic item_product_pic,
+               oi.product_name item_product_name,
+               oi.product_brand item_product_brand,
+               oi.product_price item_product_price,
+               oi.product_quantity item_product_quantity,
+               oi.to_out_qty item_to_out_qty,
+               oi.out_qty item_out_qty,
+               oi.product_attr item_product_attr,
+               oi.product_warehouse_id item_product_warehouse_id,
+               oi.erp_unit_id item_erp_unit_id,
+               oh.id history_id,
+               oh.operate_man history_operate_man,
+               oh.create_time history_create_time,
+               oh.order_status history_order_status,
+               oh.note history_note,
+               d.name as distributor_name
+        FROM
+            shop_order_delivery od
+                LEFT JOIN shop_order_delivery_item oi ON od.id = oi.delivery_id
+                LEFT JOIN shop_order_operate_history oh ON od.order_id = oh.order_id
+                LEFT JOIN shop_order o ON od.order_id = o.id
+                LEFT JOIN shop_distributor d ON d.id = o.distributor_id
+        WHERE
+            od.id = #{id}
+        ORDER BY oi.id ASC,oh.create_time DESC
+    </select>
+
+    <select id="getShopOrderDeliveryExModel" resultMap="shopOrderDeliveryExResultMap">
+        SELECT
+        o.order_sn as orderSn,
+        o.receiver_name as receiverName,
+        o.receiver_phone as receiverPhone,
+        o.receiver_detail_address as receiverDetailAddress,
+        o.receiver_province as receiverProvince,
+        o.receiver_city as receiverCity,
+        o.receiver_region as receiverRegion,
+        od.delivery_status as status,
+        o.create_time as createTime,
+        od.waybill_number as waybillNumber,
+        odi.product_name as item_product_name,
+        odi.product_quantity as item_product_quantity,
+        odi.product_sku_id as item_product_sku_id,
+        odi.product_attr as item_product_attr
+        FROM shop_order_delivery od
+        LEFT JOIN shop_order o ON o.id=od.order_id
+        LEFT JOIN shop_order_delivery_item odi ON odi.delivery_id=od.id
+        <where>
+            1 = 1
+            AND o.delete_status = 0
+            AND o.warehouse_type = 1
+            <if test=" w.deliveryCompany != null">
+                and od.waybill_number like concat('%', #{w.deliveryCompany},'%')
+            </if>
+            <if test=" w.deliverySn != null">
+                and od.waybill_number like concat('%',#{w.deliverySn},'%')
+            </if>
+            <if test=" w.orderSn != null">
+                and o.order_sn like concat('%',#{w.orderSn},'%')
+            </if>
+            <if test=" w.receiverPhone != null">
+                and o.receiver_phone like concat('%',#{w.receiverPhone},'%')
+            </if>
+            <if test=" w.createTime !=null ">
+                and date_format(od.create_time, '%y%m%d') &gt;= date_format(#{w.createTime},'%y%m%d')
+            </if>
+            <if test=" w.createTimeEnd != null">
+                AND date_format(od.create_time,'%y%m%d') &lt;= concat(date_format(#{w.createTimeEnd},'%y%m%d'),' 23:59:59')
+            </if>
+            <if test=" w.warehouseId != null">
+                and od.warehouse_id = #{w.warehouseId}
+            </if>
+            <if test=" w.status != null ">
+                and od.delivery_status = #{w.status}
+            </if>
+            <if test=" w.deliveryId != null ">
+                and od.id = #{w.deliveryId}
+            </if>
+            order by od.create_time desc
+        </where>
+    </select>
+
+    <select id="getByDeliVeryStatus" resultMap="orderDetailResultMap">
+        SELECT od.*,
+				o.id as order_id,
+				o.status as order_status,
+				o.sign_status as order_sign_status,
+				o.receiver_phone as order_receiver_phone
+        FROM
+            shop_order_delivery od
+                LEFT JOIN shop_order o ON od.order_id = o.id
+        WHERE
+            od.delivery_status = #{status}
+			AND (o.sign_status is null OR o.sign_status != 2) AND o.`status`IN (1,2) AND od.waybill_number IS NOT NULL
+        ORDER BY o.create_time DESC
+    </select>
+
+</mapper>

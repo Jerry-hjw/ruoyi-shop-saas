@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopDistributorPromotionMapper">
+
+    <resultMap type="ShopDistributorPromotion" id="ShopDistributorPromotionResult">
+        <result property="id"    column="id"    />
+        <result property="productId"    column="product_id"    />
+        <result property="promotionType"    column="promotion_type"    />
+        <result property="beginTime"    column="begin_time"    />
+        <result property="endTime"    column="end_time"    />
+        <result property="shareAmount"    column="share_amount"    />
+        <result property="shareRatio"    column="share_ratio"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="approveTime"    column="approve_time"    />
+        <result property="creator"    column="creator"    />
+        <result property="approve"    column="approve"    />
+        <result property="status"    column="status"    />
+        <result property="warehouseType"    column="warehouse_type"    />
+        <result property="approvalStatus" column="approval_status" />
+        <result property="rejectReason" column="reject_reason" />
+    </resultMap>
+    <select id="getList" resultType="com.ruoyi.shop.model.DistributorPromotionModel">
+        SELECT dp.*,
+                p.name AS productName,
+                p.product_sn
+        FROM shop_distributor_promotion dp
+        LEFT JOIN shop_product p ON p.id = dp.product_id
+        <where>
+            <if test="productId != null and productId !=''">
+                AND dp.product_id = #{productId}
+            </if>
+            <if test="productName != null and productName !=''">
+                AND p.name LIKE CONCAT('%',#{productName},'%')
+            </if>
+            <if test="status != null">
+                AND dp.status = #{status}
+            </if>
+            <if test="warehouseType != null">
+                AND dp.warehouse_type = #{warehouseType}
+            </if>
+            <if test="approvalStatus != null">
+                AND dp.approval_status = #{approvalStatus}
+            </if>
+            <if test="promotionType != null">
+                AND dp.promotion_type = #{promotionType}
+            </if>
+            <if test="productSn != null and productSn != ''">
+                AND p.product_sn = #{productSn}
+            </if>
+        </where>
+        ORDER BY dp.id DESC
+    </select>
+    <select id="getDetail" resultType="com.ruoyi.shop.model.DistributorPromotionModel">
+        SELECT dp.*,
+               p.name AS productName,
+               p.price AS productPrice
+        FROM shop_distributor_promotion dp
+        LEFT JOIN shop_product p ON p.id = dp.product_id
+        <where>
+            dp.id = #{id}
+        </where>
+    </select>
+    <select id="getDetailByProductId" resultType="com.ruoyi.shop.model.DistributorPromotionModel">
+        select *
+        from
+             shop_distributor_promotion
+        where product_id = #{productId}
+          and status in (0,1)
+          and approval_status = 1
+    </select>
+
+
+</mapper>

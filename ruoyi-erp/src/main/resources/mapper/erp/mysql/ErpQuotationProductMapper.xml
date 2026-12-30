@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpQuotationProductMapper">
+
+    <select id="findList" resultType="com.ruoyi.model.ErpQuotationModel">
+        select
+        a.quotation_id ,
+        b.supplier_id ,
+        b.currency ,
+        a.before_price ,
+        b.rate ,
+        a.price ,
+        b.create_time ,
+        b.warehouse_type,
+        b.quotation_month ,
+        b.days ,
+        sp.name productName,
+        sp.id productId ,
+        sp.is_removable ,
+        case when a.sku_stock_id is null then sp.en_primeur_price
+        else ss.en_primeur_price end en_primeur_price
+        from
+        erp_quotation_product a
+        left join erp_quotation b on
+        a.quotation_id = b.id
+        left Join shop_product sp on a.product_id = sp.id
+        left join shop_sku_stock ss on a.product_id = ss.product_id and a.sku_stock_id = ss.id
+        <where>
+            b.warehouse_type =#{warehouseType}
+            and b.status in (1,3)
+            <if test="productId!=null ">
+                and a.product_id = #{productId}
+            </if>
+            <if test="queryProductIdList != null and queryProductIdList.size() > 0 ">
+                and a.product_id in
+                <foreach collection="queryProductIdList" item="item" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="skuStockId!=null ">
+                and a.sku_stock_id = #{skuStockId}
+            </if>
+            <if test="createBeginTime!=null ">
+                <![CDATA[and b.create_time >= DATE_FORMAT(#{createBeginTime}, '%Y-%m-%d %H:%i:%s')]]>
+            </if>
+            <if test="createEndTime!=null">
+                <![CDATA[and b.create_time <= DATE_FORMAT(#{createEndTime}, '%Y-%m-%d %H:%i:%s')]]>
+            </if>
+        </where>
+        order by b.create_time desc
+    </select>
+
+    <select id="getProductCombinIdByProductMainId" resultType="java.lang.Long">
+        select product_combin_id
+        from shop_product_combin_removable
+        where product_main_id = #{productId}
+    </select>
+
+    <select id="getProductMainIdByProductCombinId" resultType="java.lang.Long">
+        select product_main_id
+        from shop_product_combin_removable a
+                 left join shop_product sp on sp.id = a.product_main_id
+        where product_combin_id = #{productId}
+          and sp.delete_status = 0
+    </select>
+    <select id="getProductInfo" resultType="com.ruoyi.model.TempModel">
+        select sp.id                             productId,
+               sss.id                            skuStockId,
+               ifnull(sss.price, sp.price)       beforePrice,
+               ifnull(sss.price, sp.price) * 8.4 price
+        from shop_product sp
+                 left join shop_sku_stock sss on
+            sp.id = sss.product_id
+    </select>
+
+    <select id="getAllQuotationRecode" resultType="com.ruoyi.model.ErpQuotationModel">
+        select
+        a.quotation_id ,
+        b.supplier_id ,
+        b.currency ,
+        a.before_price ,
+        b.rate ,
+        a.price ,
+        b.create_time ,
+        b.warehouse_type,
+        b.quotation_month ,
+        b.days ,
+        sp.name productName,
+        sp.id productId ,
+        sp.is_removable ,
+        case when a.sku_stock_id is null then sp.en_primeur_price
+        else ss.en_primeur_price end en_primeur_price ,
+        round( a.price / ifnull(re.product_combin_stock,1) , 2) single_price,
+        round( a.price / ifnull(re.product_combin_stock,1) * #{packingQty} , 2) box_price
+        from
+        erp_quotation_product a
+        left join erp_quotation b on
+        a.quotation_id = b.id
+        left Join shop_product sp on a.product_id = sp.id
+        left join shop_sku_stock ss on a.product_id = ss.product_id and a.sku_stock_id = ss.id
+        left join shop_product_combin_removable re on re.product_main_id = a.product_id
+        <where>
+            b.warehouse_type =#{warehouseType}
+            and b.status in (1,3)
+                and a.product_id in
+                <foreach collection="queryProductIdList" item="item" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            <if test="skuStockId!=null ">
+                and a.sku_stock_id = #{skuStockId}
+            </if>
+            <if test="skuStockId ==null ">
+                and a.sku_stock_id is null
+            </if>
+            <if test="createBeginTime!=null ">
+                <![CDATA[and b.create_time >= DATE_FORMAT(#{createBeginTime}, '%Y-%m-%d %H:%i:%s')]]>
+            </if>
+            <if test="createEndTime!=null">
+                <![CDATA[and b.create_time <= DATE_FORMAT(#{createEndTime}, '%Y-%m-%d %H:%i:%s')]]>
+            </if>
+        </where>
+        order by b.create_time desc
+    </select>
+
+</mapper>

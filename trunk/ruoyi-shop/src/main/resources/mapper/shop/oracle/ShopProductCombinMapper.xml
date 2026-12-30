@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopProductCombinMapper">
+    
+    <resultMap type="ShopProductCombin" id="ShopProductCombinResult">
+        <result property="id"    column="id"    />
+        <result property="deleteStatus"    column="delete_status"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="productMainId"    column="product_main_id"    />
+        <result property="productCombinId"    column="product_combin_id"    />
+        <result property="productMainStock"    column="product_main_stock"    />
+        <result property="productCombinStock"    column="product_combin_stock"    />
+        <result property="productCombinSkuId"    column="product_combin_sku_id"    />
+    </resultMap>
+
+
+</mapper>

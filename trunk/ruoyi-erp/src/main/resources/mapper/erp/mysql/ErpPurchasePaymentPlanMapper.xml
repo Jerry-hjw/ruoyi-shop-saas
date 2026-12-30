@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpPurchasePaymentPlanMapper">
+
+    <resultMap type="ErpPurchasePaymentPlan" id="ErpPurchasePaymentPlanResult">
+        <result property="id" column="id"/>
+        <result property="purchaseOrderId" column="purchase_order_id"/>
+        <result property="orderType" column="order_type"/>
+        <result property="payAmount" column="pay_amount"/>
+        <result property="planPayDate" column="plan_pay_date"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="applyAmount" column="apply_amount"/>
+    </resultMap>
+    <update id="resetPaymentPlan">
+        update
+            erp_purchase_payment_plan
+        set
+            payed_amount = 0,
+            exchange_hkd = 0,
+            amount_hkd=0
+        where
+            purchase_order_id = #{purchaseOrderId}
+            and order_type = #{orderType}
+    </update>
+    <delete id="removeById">
+        delete
+        from
+            erp_purchase_payment_plan
+        where
+            purchase_order_id = #{purchaseOrderId}
+            and order_type = #{orderType}
+          and status = #{status}
+          <if test="idList!=null and idList.size >0">
+               and  id not in
+              <foreach collection="idList" separator="," item="item" open="(" close=")">
+                  #{item}
+              </foreach>
+          </if>
+    </delete>
+
+    <select id="getPurchasePlanList" resultType="com.ruoyi.model.ErpPurchasePaymentPlanModel">
+        SELECT
+        a.*,
+        round( a.pay_amount - a.payed_amount, 2 ) un_pay_amount,
+        IF(a.order_type = 0, b.currency, b2b.currency) currency,
+        IF(a.order_type = 0, b.supplier_id, b2b.supplier_id) supplier_id,
+        c.NAME supplier_name,
+        IF(a.order_type = 0, b.title, b2b.title) title
+        FROM
+        erp_purchase_payment_plan a
+        LEFT JOIN erp_purchase_order b ON a.purchase_order_id = b.id AND a.order_type = 0
+        LEFT JOIN erp_b2b_purchase_order b2b ON a.purchase_order_id = b2b.id AND a.order_type = 1
+        LEFT JOIN erp_supplier c ON c.id = IF(a.order_type = 0, b.supplier_id, b2b.supplier_id)
+        <where>
+            a.status <![CDATA[ <> ]]> 2
+            and ((a.order_type = 0 and b.status in (1,3)) or (a.order_type = 1 and b2b.status in (1,3,4) ))
+            and IF(a.order_type = 0, b.supplier_id, b2b.supplier_id) <![CDATA[ <> ]]> 2
+            <if test="id !=null">
+                and a.id = #{id}
+            </if>
+            <if test="supplierId !=null">
+                and IF(a.order_type = 0, b.supplier_id, b2b.supplier_id) = #{supplierId}
+            </if>
+            <if test="purchaseOrderId !=null">
+                and a.purchase_order_id = #{purchaseOrderId}
+            </if>
+            <if test="orderType !=null">
+                and a.order_type = #{orderType}
+            </if>
+            <if test="status !=null">
+                and a.status = #{status}
+            </if>
+            <if test="title !=null">
+                and IF(a.order_type = 0, b.title, b2b.title) like concat('%',#{title},'%')
+            </if>
+            <if test="currency !=null">
+                and IF(a.order_type = 0, b.currency, b2b.currency) = #{currency}
+            </if>
+            <if test="planPayTimeBegin !=null">
+                AND a.plan_pay_date <![CDATA[ >= ]]>
+                date_format(#{planPayTimeBegin}, '%Y-%m-%d' )
+            </if>
+            <if test=" planPayTimeEnd !=null">
+                AND a.plan_pay_date <![CDATA[<= ]]> date_format(#{planPayTimeEnd}, '%Y-%m-%d' )
+            </if>
+        </where>
+        order by IF(a.order_type = 0, b.approve_time, b2b.approve_time) DESC
+    </select>
+
+    <select id="getDetailByPurchaseId" resultType="com.ruoyi.model.ErpPurchasePaymentPlanModel">
+        select
+            a.id,
+            a.purchase_order_id,
+            a.pay_amount,
+            a.plan_pay_date,
+            a.status,
+            a.remark,
+            a.apply_amount,
+            a.payed_amount,
+            a.exchange_hkd,
+            a.amount_hkd,
+            b.fee
+        from
+            erp_purchase_payment_plan a
+                left join erp_purchase_payment_apply b on
+                a.id = b.payment_plan_id
+        where a.purchase_order_id = #{purchaseId} and a.order_type = #{orderType}
+    </select>
+    <select id="getList" resultType="com.ruoyi.model.ErpPurchasePaymentPlanModel">
+        select
+            a.id,
+            a.purchase_order_id,
+            a.pay_amount,
+            a.plan_pay_date,
+            a.status,
+            a.remark,
+            a.apply_amount,
+            a.payed_amount,
+            a.exchange_hkd,
+            a.amount_hkd,
+            a.pay_amount - a.payed_amount un_pay_amount,
+            a.payed_amount + b.fee  sum_price ,
+            b.fee
+        from
+            erp_purchase_payment_plan a
+                left join (
+            select
+                payment_plan_id ,
+                sum(fee) fee
+            from
+                erp_purchase_payment_apply eppa
+            where status = 4
+              and purchase_order_id = #{id}
+              and order_type = #{orderType}
+            group by
+                payment_plan_id ) b on
+            a.id = b.payment_plan_id
+        where a.purchase_order_id = #{id} and a.order_type = #{orderType}
+    </select>
+
+
+</mapper>

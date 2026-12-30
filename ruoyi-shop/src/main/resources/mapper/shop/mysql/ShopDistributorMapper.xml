@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopDistributorMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopDistributor" id="ShopDistributorResult">
+        <result property="id"    column="id"    />
+        <result property="name"    column="name"    />
+        <result property="type"    column="type"    />
+        <result property="status"    column="status"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="approvedBy"    column="approved_by"    />
+        <result property="shareRatio"    column="share_ratio"    />
+        <result property="distributorCode"    column="distributor_code"    />
+        <result property="approvedName" column="approved_name" />
+        <result property="memberLevelId" column="member_level_id"/>
+        <result property="memberLevelName" column="member_level_name"/>
+        <result property="memberId" column="member_id"/>
+    </resultMap>
+
+    <resultMap id="AmountOfMoneyResult" type="com.ruoyi.shop.model.AmountOfMoney">
+        <result property="canWithDrawableCommission" column="can_with_drawable_commission"/>
+        <result property="withDrawableReviewed" column="with_drawable_reviewed"/>
+        <result property="withDrawableCommission" column="with_drawable_commission"/>
+        <result property="toBeReviewed" column="to_be_reviewed"/>
+        <result property="distributor" column="distributor"/>
+    </resultMap>
+
+    <resultMap id="CommissionModelResult" type="com.ruoyi.shop.model.CommissionModel">
+        <result property="id" column="id"/>
+        <result property="availableBalance" column="available_balance"/>
+        <result property="distributorCode" column="distributor_code"/>
+        <result property="frozenBalance" column="frozen_balance"/>
+        <result property="memberId" column="member_id"/>
+        <result property="franchiseeId" column="franchisee_id"/>
+    </resultMap>
+
+    <select id="selectShopDistributors" resultMap="ShopDistributorResult">
+        SELECT
+	d.*,
+	u.user_name AS approved_name,
+    l.name AS member_level_name,
+    sed.name AS secDistributorName,
+    m.phone AS memberPhone
+    FROM
+	shop_distributor d
+	LEFT JOIN sys_user u ON d.approved_by = u.id
+    LEFT JOIN shop_member_level l ON d.member_level_id = l.id
+    LEFT JOIN shop_member m ON d.member_id = m.id
+    LEFT JOIN shop_distributor sed ON sed.distributor_code = m.referral_code
+	<where>
+        <if test="name != null and name != ''">
+            AND d.name LIKE CONCAT('%',#{name},'%')
+        </if>
+        <if test="auditStatus != null">
+            AND d.audit_status = #{auditStatus}
+        </if>
+        <if test="distributorCode != null and distributorCode != ''">
+            AND d.distributor_code LIKE CONCAT('%',#{distributorCode},'%')
+        </if>
+        <if test="contactsPhone != null and contactsPhone != ''">
+            AND d.contacts_phone LIKE CONCAT('%',#{contactsPhone},'%')
+        </if>
+        <if test="distributorType != null">
+            AND d.distributor_type = #{distributorType}
+        </if>
+        <if test="applyBeginTime != null and applyBeginTime != '' and applyEndTime != null and applyEndTime != ''">
+            AND d.create_time >= CONCAT(#{applyBeginTime},' 00:00:00')
+            AND d.create_time <![CDATA[<=]]> CONCAT(#{applyEndTime}, '23:59:59')
+        </if>
+        <if test="auditBeginTime != null and auditBeginTime != '' and auditEndTime != null and auditEndTime != ''">
+            AND d.audit_time >= CONCAT(#{auditBeginTime},' 00:00:00')
+            AND d.audit_time <![CDATA[<=]]> CONCAT(#{auditEndTime}, '23:59:59')
+        </if>
+        <if test="memberPhone != null and memberPhone != ''">
+            AND m.phone LIKE CONCAT('%', #{memberPhone}, '%')
+        </if>
+    </where>
+    ORDER BY d.create_time DESC
+    </select>
+
+    <select id="selectAmountOfMoney" resultMap="AmountOfMoneyResult">
+        SELECT
+	( SELECT COUNT( 0 ) FROM shop_distributor d WHERE d.audit_status = 0 ) AS `to_be_reviewed`,
+	( SELECT COUNT( 0 ) FROM shop_distributor d WHERE d.audit_status = 1 ) AS `distributor`,
+	( SELECT SUM( withdraw_amount ) FROM shop_withdraw_record WHERE `status` = 0 ) AS `with_drawable_reviewed`,
+	( SELECT SUM( withdraw_amount ) FROM shop_withdraw_record WHERE `status` = 2 ) AS `with_drawable_commission`,
+	( SELECT SUM( available_balance ) FROM erp_account WHERE `type` = 1 ) AS `can_with_drawable_commission`
+    </select>
+
+    <select id="selectCommissionModel" resultMap="CommissionModelResult">
+            SELECT
+        d.id,
+        d.distributor_code,
+        a.available_balance,
+        a.frozen_balance
+    FROM
+        shop_distributor d
+        LEFT JOIN erp_account a ON d.id = a.distributor_id
+    WHERE
+        d.id = #{id}
+    </select>
+
+    <select id="getByMemberAndNotRejected" resultMap="ShopDistributorResult">
+        SELECT d.*
+        FROM shop_distributor d
+        WHERE
+        d.audit_status!=2 AND d.member_id=#{memberId}
+    </select>
+
+    <select id="getMemberCountByDistributorId" resultType="java.lang.Integer">
+        SELECT count(*)
+        FROM shop_member m,shop_distributor d
+        WHERE m.referral_code = d.distributor_code
+        AND d.id=#{id}
+        <if test="beginTime != null">
+            AND m.create_time &gt;= #{beginTime}
+        </if>
+        <if test="endTime != null">
+            AND m.create_time &lt; #{endTime}
+        </if>
+    </select>
+
+    <select id="selectCommissionModelByMemberId" resultType="com.ruoyi.shop.model.CommissionModel">
+        SELECT
+            a.distributor_id AS id,
+            a.available_balance,
+            a.frozen_balance,
+            a.member_id,
+            a.franchisee_id
+        FROM
+            erp_account a
+            LEFT JOIN shop_franchisee f ON f.id = a.franchisee_id
+            LEFT JOIN shop_distributor d ON d.id = a.distributor_id
+        WHERE
+            a.member_id = #{id} OR f.member_id = #{id} OR d.member_id = #{id}
+    </select>
+
+    <select id="getFranchiseeId" resultType="java.lang.Long">
+        SELECT
+            f.id
+        FROM
+            shop_franchisee as f
+        LEFT JOIN shop_distributor as d ON d.member_id = f.member_id
+        WHERE
+            d.distributor_code = #{code}
+    </select>
+    <select id="getFranchiseeIdSec" resultType="java.lang.Long">
+        SELECT
+            f.id
+        FROM
+            shop_franchisee as f
+                LEFT JOIN shop_distributor as d ON d.member_id = f.member_id
+        WHERE
+            d.id = #{id}
+    </select>
+    <select id="getSecDistributorList" resultType="com.ruoyi.shop.domain.ShopDistributor">
+        select
+        id ,
+        name ,
+        contacts_phone as contactsPhone
+        from
+        shop_distributor
+        where
+        id in
+        <foreach collection="secDistributorIdList" item="secDistributorId" open="(" close=")" separator=",">
+            #{secDistributorId}
+        </foreach>
+
+    </select>
+    <select id="getDistributorList" resultType="com.ruoyi.shop.domain.ShopDistributor">
+        select
+            sd.id,
+            sd.name,
+            sd.distributor_code as distributorCode,
+            sm.phone memberPhone
+        from
+            shop_distributor sd
+                left join shop_member sm on sd.member_id = sm.id
+        where
+            sd.audit_status = 1
+          and sd.status =1
+    </select>
+</mapper>

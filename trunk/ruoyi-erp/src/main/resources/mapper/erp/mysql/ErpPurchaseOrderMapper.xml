@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpPurchaseOrderMapper">
+
+    <resultMap type="ErpPurchaseOrder" id="ErpPurchaseOrderResult">
+        <result property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="supplierId" column="supplier_id"/>
+        <result property="purchaseOrderSn" column="purchase_order_sn"/>
+        <result property="creator" column="creator"/>
+        <result property="approve" column="approve"/>
+        <result property="approveTime" column="approve_time"/>
+        <result property="createTime" column="create_time"/>
+        <result property="status" column="status"/>
+        <result property="rejectReason" column="reject_reason"/>
+        <result property="remark" column="remark"/>
+        <result property="completeTime" column="complete_time"/>
+        <result property="originalSupplier" column="original_supplier"/>
+        <result property="discountType" column="discount_type"/>
+    </resultMap>
+    <select id="getDetailModel" resultType="com.ruoyi.model.ErpPurchaseOrderDetailModel">
+        SELECT
+        pod.id,
+        pod.purchase_id,
+        pod.product_id,
+        pod.sku_stock_id productSkuId,
+        pod.purchase_quantity,
+        pod.price,
+        pod.unit_id,
+        pod.remain_quantity,
+        pod.complete_quantity,
+        pod.purchase_price,
+        pod.delivery_status,
+        pod.discount_percentage,
+        pod.tariff_amount,
+        pod.packing_qty,
+        pod.transaction_price,
+        pod.product_type,
+        ifnull(pod.delivery_quantity ,0) delivery_quantity ,
+        ifnull(pod.complete_quantity,0) complete_quantity,
+        p.name AS productName,
+        p.is_removable productIsRemovable,
+        s.sp_data AS spData,
+        u.name AS unitName
+        FROM erp_purchase_order_detail pod
+        LEFT JOIN shop_product p on pod.product_id = p.id
+        LEFT JOIN shop_sku_stock s on pod.sku_stock_id = s.id
+        LEFT JOIN erp_unit u ON pod.unit_id = u.id
+        <where>
+            pod.purchase_id = #{id}
+        </where>
+    </select>
+    <select id="getTxCurrencyNameByCode" resultType="java.lang.String">
+        SELECT currency_name
+        FROM tx_currency
+        WHERE currency_code = #{currencyCode}
+    </select>
+
+    <select id="checkProductExist" resultType="java.lang.Integer">
+        SELECT count(*)
+        FROM erp_purchase_order po,
+             erp_purchase_order_detail pod
+        WHERE po.id = pod.purchase_id
+          AND pod.product_id = #{productId}
+          AND po.status IN (0, 1, 3)
+    </select>
+    <select id="getPurchaseQty" resultType="java.lang.Long">
+        select
+        sum(ifnull(a.delivery_qty,0)) delivery_qty
+        from
+        erp_purchase_order_delivery_detail a
+        left join erp_purchase_order_delivery b on
+        a.purchase_order_delivery_id = b.id
+        left join erp_purchase_order c on
+        b.purchase_order_id = c.id
+        where
+        c.status = #{erpPurchaseOrderStatus}
+        and b.status = #{erpPurchaseOrderDeliveryStatus}
+        and a.product_id = #{productId}
+        <if test="skuId!=null and skuId !=''">
+            and a.sku_stock_id = #{skuId}
+        </if>
+        <if test="skuId == null">
+            and a.sku_stock_id is null
+        </if>
+
+    </select>
+
+
+</mapper>

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpB2bOrderDetailMapper">
+
+    <resultMap type="ErpB2bOrderDetail" id="ErpB2bOrderDetailResult">
+        <result property="id" column="id"/>
+        <result property="b2bOrderId" column="b2b_order_id"/>
+        <result property="productId" column="product_id"/>
+        <result property="productCode" column="product_code"/>
+        <result property="skuStockId" column="sku_stock_id"/>
+        <result property="unitId" column="unit_id"/>
+        <result property="costPrice" column="cost_price"/>
+        <result property="price" column="price"/>
+        <result property="quantity" column="quantity"/>
+        <result property="totalAmount" column="total_amount"/>
+    </resultMap>
+
+    <resultMap id="ErpB2bOrderDetail" type="com.ruoyi.model.B2bOrderDetailModel">
+        <result property="id" column="id"/>
+        <result property="b2bOrderId" column="b2b_order_id"/>
+        <result property="productId" column="product_id"/>
+        <result property="productCode" column="product_code"/>
+        <result property="skuStockId" column="sku_stock_id"/>
+        <result property="unitId" column="unit_id"/>
+        <result property="costPrice" column="cost_price"/>
+        <result property="price" column="price"/>
+        <result property="quantity" column="quantity"/>
+        <result property="totalAmount" column="total_amount"/>
+        <result property="inStockCost" column="in_stock_cost"/>
+        <result property="productName" column="product_name"/>
+        <result property="productSn" column="product_sn"/>
+        <result property="isRemovable" column="is_removable"/>
+        <result property="specType" column="spec_type"/>
+        <result property="isCollection" column="is_collection"/>
+        <result property="brandName" column="brand_name"/>
+        <result property="spData" column="sp_data"/>
+        <result property="unitName" column="unit_name"/>
+        <result property="subTitle" column="sub_title"/>
+        <result property="productRfid" column="product_rfid"/>
+        <result property="codeOriginWineryCode" column="code_origin_winery_code"/>
+        <result property="codeOriginWineryName" column="code_origin_winery_name"/>
+        <result property="codeOriginWineryUuid" column="code_origin_winery_uuid"/>
+        <result property="productAttributeCategoryId" column="product_attribute_category_id"/>
+        <result property="productCategory" column="product_category"/>
+        <result property="productAttributeCategory" column="product_attribute_category"/>
+        <collection property="rfidList" ofType="com.ruoyi.model.domain.ErpStockOutDetailRfid">
+            <result property="rfid" column="rfid"/>
+        </collection>
+    </resultMap>
+
+    <resultMap id="ErpB2bOrderDetailRfid" type="com.ruoyi.model.B2bOrderDetailRfidModel">
+        <result property="productSn" column="product_sn"/>
+        <result property="spData" column="sp_data"/>
+        <collection property="rfidList" ofType="com.ruoyi.model.domain.ErpStockOutDetailRfid">
+            <result property="rfid" column="rfid"/>
+        </collection>
+    </resultMap>
+
+    <select id="getB2bOrderDetailList" resultType="com.ruoyi.model.B2bOrderDetailModel">
+        SELECT
+        bo.*, bo.b2b_order_id AS b2bOrderId, p.name AS productName, s.sp_data AS productSku, u.name AS unitName
+        FROM erp_b2b_order_detail bo
+        LEFT JOIN shop_product p on bo.product_id = p.id
+        LEFT JOIN shop_sku_stock s on bo.sku_stock_id = s.id
+        LEFT JOIN erp_unit u ON bo.unit_id = u.id
+        <where>
+            bo.b2b_order_id = #{id}
+        </where>
+    </select>
+
+    <select id="getErpB2bOrderDetail" resultMap="ErpB2bOrderDetail">
+        select bod.*,
+               sp.name    product_name,
+               sp.product_sn,
+               sp.is_removable,
+               sp.spec_type,
+               sp.is_collection,
+               sp.brand_name,
+               sp.sub_title,
+               sp.rf_id    product_rfid,
+               sp.product_attribute_category_id,
+               sp.code_origin_winery_code,
+               cow.code_uuid code_origin_winery_uuid,
+               cow.name code_origin_winery_name,
+               s.sp_data,
+               eu.name    unit_name,
+               pc.name    product_category,
+               ac.NAME as product_attribute_category
+        from erp_b2b_order_detail bod
+                 left join shop_product sp on bod.product_id = sp.id
+                 left join shop_code_origin_winery cow on cow.id = sp.code_origin_winery_id
+                 left join shop_product_category pc on sp.product_category_id = pc.id
+                 left join shop_sku_stock s on s.id = bod.sku_stock_id
+                 left join erp_unit eu on bod.unit_id = eu.id
+                 left join shop_product_attribute_category ac on sp.product_attribute_category_id = ac.id
+                 left join erp_b2b_order ebo on ebo.id = bod.b2b_order_id
+        where bod.b2b_order_id = #{id}
+    </select>
+
+    <select id="getDetailRfidListByErpB2bOrderId" resultMap="ErpB2bOrderDetailRfid">
+        select
+               sp.product_sn,
+               s.sp_data,
+               r.rfid
+        from erp_b2b_order_detail bod
+                 left join shop_product sp on bod.product_id = sp.id
+                 left join shop_sku_stock s on s.id = bod.sku_stock_id
+                 left join erp_b2b_order ebo on ebo.id = bod.b2b_order_id
+                 left join erp_stock_out eso on eso.delivery_out_bill_number = ebo.id
+                 left join erp_stock_out_detail esod on esod.stock_out_id = eso.id and bod.product_id = esod.product_id and ifnull(bod.sku_stock_id, '') = ifnull(esod.sku_stock_id, '')
+                 left join erp_stock_out_detail_rfid r on r.stock_out_detail_id = esod.id
+        where bod.b2b_order_id = #{id}
+    </select>
+</mapper>

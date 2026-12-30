@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpShopProductMapper">
+    <resultMap id="BaseResultMap" type="com.ruoyi.model.domain.ErpShopProduct">
+        <id column="id" jdbcType="BIGINT" property="id"/>
+        <result column="brand_id" jdbcType="BIGINT" property="brandId"/>
+        <result column="product_category_id" jdbcType="BIGINT" property="productCategoryId"/>
+        <result column="feight_template_id" jdbcType="BIGINT" property="feightTemplateId"/>
+        <result column="product_attribute_category_id" jdbcType="BIGINT" property="productAttributeCategoryId"/>
+        <result column="name" jdbcType="VARCHAR" property="name"/>
+        <result column="pic" jdbcType="VARCHAR" property="pic"/>
+        <result column="product_sn" jdbcType="VARCHAR" property="productSn"/>
+        <result column="delete_status" jdbcType="INTEGER" property="deleteStatus"/>
+        <result column="publish_status" jdbcType="INTEGER" property="publishStatus"/>
+        <result column="new_status" jdbcType="INTEGER" property="newStatus"/>
+        <result column="recommand_status" jdbcType="INTEGER" property="recommandStatus"/>
+        <result column="verify_status" jdbcType="INTEGER" property="verifyStatus"/>
+        <result column="sort" jdbcType="INTEGER" property="sort"/>
+        <result column="sale" jdbcType="INTEGER" property="sale"/>
+        <result column="price" jdbcType="DECIMAL" property="price"/>
+        <result column="promotion_price" jdbcType="DECIMAL" property="promotionPrice"/>
+        <result column="gift_growth" jdbcType="INTEGER" property="giftGrowth"/>
+        <result column="gift_point" jdbcType="INTEGER" property="giftPoint"/>
+        <result column="use_point_limit" jdbcType="INTEGER" property="usePointLimit"/>
+        <result column="sub_title" jdbcType="VARCHAR" property="subTitle"/>
+        <result column="original_price" jdbcType="DECIMAL" property="originalPrice"/>
+        <result column="stock" jdbcType="INTEGER" property="stock"/>
+        <result column="low_stock" jdbcType="INTEGER" property="lowStock"/>
+        <result column="unit" jdbcType="VARCHAR" property="unit"/>
+        <result column="weight" jdbcType="DECIMAL" property="weight"/>
+        <result column="preview_status" jdbcType="INTEGER" property="previewStatus"/>
+        <result column="service_ids" jdbcType="VARCHAR" property="serviceIds"/>
+        <result column="keywords" jdbcType="VARCHAR" property="keywords"/>
+        <result column="note" jdbcType="VARCHAR" property="note"/>
+        <result column="album_pics" jdbcType="VARCHAR" property="albumPics"/>
+        <result column="detail_title" jdbcType="VARCHAR" property="detailTitle"/>
+        <result column="promotion_start_time" jdbcType="TIMESTAMP" property="promotionStartTime"/>
+        <result column="promotion_end_time" jdbcType="TIMESTAMP" property="promotionEndTime"/>
+        <result column="promotion_per_limit" jdbcType="INTEGER" property="promotionPerLimit"/>
+        <result column="promotion_type" jdbcType="INTEGER" property="promotionType"/>
+        <result column="brand_name" jdbcType="VARCHAR" property="brandName"/>
+        <result column="product_category_name" jdbcType="VARCHAR" property="productCategoryName"/>
+        <result column="warehouse_type" jdbcType="INTEGER" property="warehouseType"/>
+        <result column="trans_fee" jdbcType="INTEGER" property="transFee"/>
+        <result column="ship_price" jdbcType="DECIMAL" property="shipPrice"/>
+        <result column="cost_price" jdbcType="DECIMAL" property="costPrice"/>
+        <result column="product_type" jdbcType="INTEGER" property="productType"/>
+        <result column="combin_original_price" jdbcType="DECIMAL" property="combinOriginalPrice"/>
+        <result column="transport_template_id" jdbcType="BIGINT" property="transportTemplateId"/>
+        <result column="erp_unit_id" jdbcType="BIGINT" property="erpUnitId"/>
+        <result column="selected_attr_spec_ids" jdbcType="VARCHAR" property="selectedAttrSpecIds"/>
+        <result column="selected_attr_param_ids" jdbcType="VARCHAR" property="selectedAttrParamIds"/>
+        <result column="belong_warehouse" jdbcType="VARCHAR" property="belongWarehouse"/>
+    </resultMap>
+
+    <select id="setectCombinModelList" resultType="com.ruoyi.model.ShopCombinModel" parameterType="long">
+        SELECT c.product_main_id       AS productMainId,
+               c.product_combin_id     AS productCombinId,
+               c.product_combin_sku_id AS productCombinSkuId,
+               c.product_combin_stock  AS productCombinStock
+        FROM shop_product_combin c
+        WHERE c.product_main_id = #{combineProductId}
+    </select>
+
+    <select id="getInnerProduct" resultType="com.ruoyi.model.InnerSaleProductModel">
+        SELECT
+            sp.id product_id,
+            sp.NAME product_name,
+            sp.rf_id product_rfid,
+            sp.product_sn,
+            sp.is_removable,
+            sp.is_collection,
+            sp.brand_name,
+            sp.sub_title,
+            sp.product_attribute_category_id,
+            sp.code_origin_winery_code,
+            cow.code_uuid code_origin_winery_uuid,
+            cow.name code_origin_winery_name,
+            eu.NAME unit_name,
+            pc.NAME product_category,
+            ac.NAME product_attribute_category
+        FROM
+            shop_product sp
+                LEFT JOIN shop_code_origin_winery cow on cow.id = sp.code_origin_winery_id
+                LEFT JOIN shop_product_category pc ON sp.product_category_id = pc.id
+                LEFT JOIN erp_unit eu ON sp.erp_unit_id = eu.id
+                LEFT JOIN shop_product_attribute_category ac ON sp.product_attribute_category_id = ac.id
+        WHERE
+            sp.id = #{productId}
+    </select>
+
+</mapper>

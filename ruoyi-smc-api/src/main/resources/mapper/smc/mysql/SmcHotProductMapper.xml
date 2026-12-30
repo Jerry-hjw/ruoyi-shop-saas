@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.smc.mapper.SmcHotProductMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopHomeNewProduct" id="ShopHomeNewProductResult">
+        <result property="id"    column="id"    />
+        <result property="productId"    column="product_id"    />
+        <result property="productName"    column="product_name"    />
+        <result property="recommendStatus"    column="recommend_status"    />
+        <result property="sort"    column="sort"    />
+        <result property="warehouseType" column="warehouse_type"/>
+    </resultMap>
+
+    <select id="getHotList" resultType="com.ruoyi.smc.model.SmcHotProductModel">
+        select
+        n.id as id,
+        n.product_id as productId,
+        p.pic as pic,
+        p.name as name,
+        p.sub_title as subTitle,
+        d.price as price,
+        d.agent_price as agentPrice,
+        d.sec_agent_price as secAgentPrice,
+        d.regional_agent_price as regionalAgentPrice,
+        d.provincial_agent_price as provincialAgentPrice,
+        d.original_price as originalPrice,
+        n.warehouse_type as warehouseType,
+        d.sale_stock as stockQuantity,
+        p.is_collection as isCollection,
+        IFNULL(u.name, '') as unit,
+        IFNULL(sc.product_combin_stock, 0) as combinStock,
+        d.sale as sale,
+            funCommission(
+                #{franchiseeType},
+                d.price,
+                d.agent_price,
+                d.sec_agent_price ,
+                d.regional_agent_price,
+                d.provincial_agent_price,
+                r.id,
+                IF(#{franchiseeType} IS NULL, IFNULL(r.promotion_type, 1), 1),
+                IF(#{franchiseeType} IS NULL, IFNULL(r.share_ratio, #{shareRatio}), #{shareRatio}),
+                IF(#{franchiseeType} IS NULL, IFNULL(r.share_amount, 0), 0)) as commission
+        from
+            shop_home_new_product n
+            LEFT JOIN shop_product p on p.id = n.product_id
+            LEFT JOIN erp_unit u ON p.erp_unit_id = u.id
+            LEFT JOIN shop_product_combin_removable sc on sc.product_main_id = p.id
+            LEFT JOIN shop_product_detail d on d.product_id = n.product_id and d.warehouse_type = n.warehouse_type
+            LEFT JOIN shop_distributor_promotion r on n.product_id = r.product_id and n.warehouse_type = r.warehouse_type AND r.status = 1 AND r.begin_time &lt;= now() AND r.end_time &gt; now()
+        <where>
+            n.recommend_status = 1
+            AND p.delete_status = 0
+            AND p.publish_status = 1
+            AND d.status = 1
+        </where>
+        ORDER BY n.sort
+    </select>
+
+
+    <select id="getHighCommissionList" resultType="com.ruoyi.smc.model.SmcHighCommissionModel">
+        select
+        r.product_id as productId,
+        r.id as id,
+        p.pic as pic,
+        p.name as name,
+        p.sub_title as subTitle,
+        d.price as price,
+        d.agent_price as agentPrice,
+        d.sec_agent_price as secAgentPrice,
+        d.regional_agent_price as regionalAgentPrice,
+        d.provincial_agent_price as provincialAgentPrice,
+        d.original_price as originalPrice,
+        r.warehouse_type as warehouseType,
+        r.promotion_type as promotionType,
+        r.share_amount as shareAmount,
+        r.share_ratio as shareRatio,
+        d.sale_stock as stockQuantity,
+        p.is_collection as isCollection,
+        IFNULL(u.name, '') as unit,
+        IFNULL(sc.product_combin_stock, 0) as combinStock,
+        d.sale as sale,
+        funCommission(
+            #{franchiseeType},
+            d.price,
+            d.agent_price,
+            d.sec_agent_price ,
+            d.regional_agent_price,
+            d.provincial_agent_price,
+            r.id,
+            r.promotion_type,
+            r.share_ratio,
+            r.share_amount) as commission
+        from
+        shop_distributor_promotion r
+        left join shop_product p on p.id = r.product_id
+        LEFT JOIN erp_unit u ON p.erp_unit_id = u.id
+        LEFT JOIN shop_product_combin_removable sc on sc.product_main_id = p.id
+        left join shop_product_detail d on d.product_id = r.product_id and d.warehouse_type = r.warehouse_type
+        <where>
+            r.approval_status = 1
+            AND r.status = 1
+            AND r.begin_time &lt;= now()
+            AND r.end_time &gt; now()
+            AND p.delete_status = 0
+            AND p.publish_status = 1
+            AND d.status = 1
+        </where>
+        ORDER BY commission DESC
+    </select>
+
+    <select id="getHighCommissionProduct" resultType="com.ruoyi.smc.model.SmcHighCommissionModel">
+        select
+        r.product_id as productId,
+        r.id as id,
+        p.pic as pic,
+        p.name as name,
+        p.sub_title as subTitle,
+        d.price as price,
+        d.agent_price as agentPrice,
+        d.sec_agent_price as secAgentPrice,
+        d.regional_agent_price as regionalAgentPrice,
+        d.provincial_agent_price as provincialAgentPrice,
+        d.original_price as originalPrice,
+        r.warehouse_type as warehouseType,
+        r.promotion_type as promotionType,
+        r.share_amount as shareAmount,
+        r.share_ratio as shareRatio,
+        d.sale_stock as stockQuantity,
+        p.is_collection as isCollection,
+        IFNULL(u.name, '') as unit,
+        IFNULL(sc.product_combin_stock, 0) as combinStock,
+        d.sale as sale,
+        funCommission(
+            #{franchiseeType},
+            d.price,
+            d.agent_price,
+            d.sec_agent_price ,
+            d.regional_agent_price,
+            d.provincial_agent_price,
+            r.id,
+            r.promotion_type,
+            r.share_ratio,
+            r.share_amount) as commission
+        from
+        shop_distributor_promotion r
+        left join shop_product p on p.id = r.product_id
+        LEFT JOIN erp_unit u ON p.erp_unit_id = u.id
+        LEFT JOIN shop_product_combin_removable sc on sc.product_main_id = p.id
+        left join shop_product_detail d on d.product_id = r.product_id and d.warehouse_type = r.warehouse_type
+        <where>
+            r.approval_status = 1
+            AND r.status = 1
+            AND r.product_id = #{productId}
+            AND r.warehouse_type = #{warehouseType}
+            AND r.begin_time &lt;= now()
+            AND r.end_time &gt; now()
+            AND p.delete_status = 0
+            AND p.publish_status = 1
+            AND d.status = 1
+        </where>
+    </select>
+
+</mapper>

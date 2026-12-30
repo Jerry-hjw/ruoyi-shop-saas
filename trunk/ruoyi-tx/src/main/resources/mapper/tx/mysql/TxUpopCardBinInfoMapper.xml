@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.tx.mapper.TxUpopCardBinInfoMapper">
+
+    <resultMap type="com.ruoyi.tx.domain.TxUpopCardBinInfo" id="TxUpopCardBinInfoResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="deleteflag"    column="deleteflag"    />
+        <result property="issuerIin"    column="issuer_iin"    />
+        <result property="issuerName"    column="issuer_name"    />
+        <result property="issuerNameCn"    column="issuer_name_cn"    />
+        <result property="cardLevel"    column="card_level"    />
+        <result property="issuingRegion"    column="issuing_region"    />
+        <result property="cardProduct"    column="card_product"    />
+        <result property="reserved"    column="reserved"    />
+        <result property="binLength"    column="bin_length"    />
+        <result property="bin"    column="bin"    />
+        <result property="panLength"    column="pan_length"    />
+        <result property="cardType"    column="card_type"    />
+        <result property="singleDualMessage"    column="single_dual_message"    />
+        <result property="billingCurrency"    column="billing_currency"    />
+        <result property="transactionTypeSupported"    column="transaction_type_supported"    />
+        <result property="transactionChannelSupported"    column="transaction_channel_supported"    />
+        <result property="networkOpended"    column="network_opended"    />
+        <result property="bankCode"    column="bank_code"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+
+</mapper>

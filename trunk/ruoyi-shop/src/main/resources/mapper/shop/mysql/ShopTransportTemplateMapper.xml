@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopTransportTemplateMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopTransportTemplate" id="ShopTransportTemplateResult">
+        <result property="id"    column="id"    />
+        <result property="name"    column="name"    />
+        <result property="chargeWay"    column="charge_way"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <resultMap id="ShopTemplateResult" type="com.ruoyi.shop.model.ShopTemplateModel">
+        <result property="id" column="id"/>
+        <result property="chargeWay" column="charge_way"/>
+        <result property="name" column="name"/>
+        <result property="defaultFee" column="default_fee"/>
+        <collection property="rule" ofType="com.ruoyi.shop.model.ShopRuleModel">
+            <id property="id" column="rule_id"/>
+            <result property="amountFee" column="amount_fee"/>
+            <result property="maxAmount" column="max_amount"/>
+            <result property="minAmount" column="min_amount"/>
+            <collection property="cityList" ofType="com.ruoyi.shop.model.ShopCityModel">
+                <id property="id" column="area_id"/>
+                <result property="label" column="label"/>
+            </collection>
+        </collection>
+    </resultMap>
+
+    <select id="getShopTemplateModel" resultMap="ShopTemplateResult">
+        SELECT
+	t.id,
+	t.`name`,
+	t.charge_way,
+    t.default_fee,
+	r.min_amount,
+	r.max_amount,
+	r.amount_fee,
+	a.id AS area_id,
+	a.`name` AS label,
+    r.id AS rule_id
+FROM
+	shop_transport_template t
+	LEFT JOIN shop_transport_rule r ON r.template_id = t.id
+	LEFT JOIN shop_transport_rule_area ra ON ra.transport_rule_id = r.id
+	LEFT JOIN shop_area a ON ra.area_id = a.id
+	<where>
+        <if test="id != null and id != ''">
+            AND t.id = #{id}
+        </if>
+    </where>
+    ORDER BY
+    a.`name`,
+    r.min_amount
+    </select>
+
+    <delete id="deleteShopTransportRuleArea">
+        DELETE
+        FROM
+        shop_transport_rule_area
+        WHERE
+        transport_rule_id IN
+        <foreach collection="transportRuleId" item="id" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

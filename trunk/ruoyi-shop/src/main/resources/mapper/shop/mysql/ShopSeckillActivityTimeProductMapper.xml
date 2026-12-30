@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopSeckillActivityTimeProductMapper">
+
+    <resultMap type="ShopSeckillActivityTimeProduct" id="ShopSeckillActivityTimeProductResult">
+        <result property="id"    column="id"    />
+        <result property="productId"    column="product_id"    />
+        <result property="seckillTimeId"    column="seckill_time_id"    />
+        <result property="showPriceSkuId"    column="show_price_sku_id"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <select id="selectActivityProductNoSku" resultType="map">
+        SELECT
+        p.id,
+        p.sort,
+        p.warehouse_type as warehouseType,
+        p.shelf_status as shelfStatus,
+        sp.pic,
+        sp.`name`,
+        sp.publish_status AS publishStatus,
+        sku.price,
+        sp.price AS originalPrice,
+        sku.count AS totalStock,
+        sku.surplus_stock AS stock,
+        sp.is_collection AS isCollection
+        FROM
+        shop_secondkill_activity_time t
+        LEFT JOIN shop_secondkill_activity a ON t.activity_id = a.id
+        LEFT JOIN shop_seckill_activity_time_product p ON t.id = p.seckill_time_id
+        LEFT JOIN shop_seckill_activity_time_sku sku ON p.show_price_sku_id = sku.id
+        LEFT JOIN shop_product sp ON p.product_id = sp.id
+        <where>
+            t.id = #{activityId}
+            <if test="name != null and name != ''">
+               AND sp.name LIKE CONCAT('%',#{name},'%')
+            </if>
+        </where>
+    </select>
+
+    <select id="getProductDetailById" resultType="com.ruoyi.shop.model.activity.ProductDetailModel">
+        SELECT
+		p.id as id,
+		ap.warehouse_type as warehouseType,
+		p.pic as pic,
+		p.album_pics as albumPics,
+		p.name as name,
+		p.sub_title as subTitle,
+		p.detail_html as detailHtml,
+		p.detail_mobile_html as detailMobileHtml,
+		s.price as price,
+		pd.price as originalPrice,
+		SUM(ac.surplus_stock) as stock,
+        SUM(ac.count) as count,
+		p.brand_id as brandId,
+		p.brand_name as brandName,
+		p.rate_template_id as rateTemplateId,
+		p.product_type as productType,
+		b.logo as brandPic,
+		p.spec_type as specType,
+		p.erp_unit_id as erpUnitId,
+		s.limit_count as limitCount,
+		a.end_time as endTime
+        FROM shop_seckill_activity_time_product ap
+        LEFT JOIN shop_product p on p.id=ap.product_id
+        LEFT JOIN shop_product_detail pd on pd.product_id=ap.product_id AND ap.warehouse_type = pd.warehouse_type
+        LEFT JOIN shop_secondkill_activity_time a on a.id=ap.seckill_time_id
+        LEFT JOIN shop_brand b on b.id=p.brand_id
+        LEFT JOIN shop_seckill_activity_time_sku s on s.id=ap.show_price_sku_id
+        LEFT JOIN shop_seckill_activity_time_sku ac on ap.id=ac.seckill_time_product_id
+        WHERE
+		ap.id = #{id}
+		GROUP BY ap.id
+
+    </select>
+    <select id="getSeckillActivityTimeProductList" resultType="map">
+        SELECT
+        p.id,
+        p.sort,
+        p.warehouse_type as warehouseType,
+        sp.pic,
+        sp.`name`,
+        sp.publish_status AS publishStatus,
+        sku.price,
+        sp.price AS originalPrice,
+        sku.count AS totalStock,
+        sku.surplus_stock AS stock,
+        sp.is_collection AS isCollection
+        FROM
+        shop_secondkill_activity_time t
+        LEFT JOIN shop_secondkill_activity a ON t.activity_id = a.id
+        LEFT JOIN shop_seckill_activity_time_product p ON t.id = p.seckill_time_id
+        LEFT JOIN shop_seckill_activity_time_sku sku ON p.show_price_sku_id = sku.id
+        LEFT JOIN shop_product sp ON p.product_id = sp.id
+        <where>
+            t.id = #{activityId}
+            <if test="name != null and name != ''">
+                AND sp.name LIKE CONCAT('%',#{name},'%')
+            </if>
+            AND p.shelf_status = 1
+        </where>
+    </select>
+
+</mapper>

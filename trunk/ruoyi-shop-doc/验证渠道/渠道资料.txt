@@ -1,0 +1,15 @@
+银行卡风险识别（三要素简版）
+https://apidoc.jixintech.net/docs/dfgd?token=__REDACTED_SECRET__
+密码__REDACTED_PASSWORD__
+
+商户号：__REDACTED_MERCHANT_ID__
+密钥：__REDACTED_KEY__
+测试环境地址：http://__REDACTED_IP__:9003/jxdata/api/auth/jm/execute.do
+测试环境目前只用于测试连通性，都返回   001000000“验证通过”
+
+
+
+商户名：__REDACTED_ORGANIZATION__
+商户号：__REDACTED_MERCHANT_ID__
+秘钥：__REDACTED_KEY__
+生产地址：http://api.jixintech.net/jxdata/api/auth/jm/execute.do

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpAreaMapper">
+
+    <resultMap type="ErpArea" id="ErpAreaResult">
+        <result property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="level" column="level"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.model.AreaModel" id="AreaModelResult">
+        <result property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="level" column="level"/>
+        <result property="createTime" column="create_time"/>
+        <collection property="cityModelList" ofType="com.ruoyi.model.CityModel" column="{id = id}"
+                    select="selectCityList">
+            <result property="id" column="id"/>
+            <result property="name" column="name"/>
+            <result property="parentId" column="parent_id"/>
+            <result property="level" column="level"/>
+            <result property="createTime" column="create_time"/>
+        </collection>
+    </resultMap>
+
+    <select id="listUnuseArea" resultMap="ErpAreaResult">
+        SELECT a.id, a.name, a.parent_id, a.level, a.create_time
+        FROM erp_area a
+        WHERE a.id not in (select a.area_id
+                           FROM erp_warehouse_area a,
+                                erp_warehouse b
+                           WHERE a.warehouse_id = b.id
+                             and b.status = 1
+                             and b.type = #{warehouseType,jdbcType=INTEGER})
+          and a.level = #{level, jdbcType=INTEGER};
+    </select>
+    <select id="getAreaModelList" resultMap="AreaModelResult">
+        SELECT a.*
+        FROM erp_area a
+        WHERE a.level = 1
+    </select>
+    <select id="selectCityList" resultType="com.ruoyi.model.CityModel">
+        SELECT a.*
+        FROM erp_area a
+        WHERE a.parent_id = #{id}
+    </select>
+
+</mapper>

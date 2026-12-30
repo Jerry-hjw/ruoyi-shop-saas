@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopProductCombinRemovableMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopProductCombinRemovable" id="ShopProductCombinRemovableResult">
+        <result property="id" column="id"/>
+        <result property="deleteStatus" column="delete_status"/>
+        <result property="createTime" column="create_time"/>
+        <result property="productMainId" column="product_main_id"/>
+        <result property="productCombinId" column="product_combin_id"/>
+        <result property="productMainStock" column="product_main_stock"/>
+        <result property="productCombinStock" column="product_combin_stock"/>
+        <result property="productCombinSkuId" column="product_combin_sku_id"/>
+        <result property="warehouseType" column="warehouse_type"/>
+    </resultMap>
+    <resultMap extends="ShopProductCombinRemovableResult" type="com.ruoyi.shop.model.ShopProductCombinRemovableModel" id="ShopProductCombinRemovableResultModel">
+        <result property="productCombinName" column="productCombinName"/>
+        <result property="productMainName" column="productMainName"/>
+    </resultMap>
+
+    <select id="getCombinProductModels" resultType="com.ruoyi.shop.model.CombinProductModel">
+        SELECT
+        c.product_combin_id as id,
+        c.product_combin_sku_id as skuId,
+        p.name as name,
+        c.product_combin_stock as count,
+        s.price as price,
+        s.sp_data as spData,
+        p.price as oldPrice,
+        s.pic as pic,
+        p.pic as oldPic,
+        p.warehouse_type as warehouseType
+        FROM shop_product_combin_removable c
+        LEFT JOIN shop_product p on p.id = c.product_combin_id
+        LEFT JOIN shop_sku_stock s on s.id = c.product_combin_sku_id
+        WHERE c.product_main_id = #{mainId}
+    </select>
+
+    <select id="getModelListByProductCombinId" resultMap="ShopProductCombinRemovableResultModel">
+        SELECT
+            c.*,
+            productCombin.`name` AS productCombinName,
+            productMain.`name` AS productMainName,
+            productMain.is_removable AS isRemovable
+        FROM
+            shop_product_combin_removable c
+            LEFT JOIN shop_product productCombin ON productCombin.id = c.product_combin_id
+            LEFT JOIN shop_product productMain ON productMain.id = c.product_main_id
+        WHERE
+            c.product_combin_id = #{productCombinId} AND productMain.delete_status = 0
+        ORDER BY
+            c.id DESC
+    </select>
+    <select id="getShopProductCombinRemovableList" resultType="com.ruoyi.shop.domain.ShopProduct">
+        select
+            sp.*
+        from
+            shop_product_combin_removable c
+                left join shop_product sp on
+                c.product_main_id = sp.id
+        where
+            c.product_combin_id = #{productCombinId}
+        and sp.delete_status = 0
+    </select>
+
+</mapper>

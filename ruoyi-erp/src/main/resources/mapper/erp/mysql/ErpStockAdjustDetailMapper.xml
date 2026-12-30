@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpStockAdjustDetailMapper">
+
+    <resultMap type="com.ruoyi.model.domain.ErpStockAdjustDetail" id="ErpStockAdjustDetailResult">
+        <result property="id" column="id"/>
+        <result property="stockAdjustId" column="stock_adjust_id"/>
+        <result property="productId" column="product_id"/>
+        <result property="skuStockId" column="sku_stock_id"/>
+        <result property="adjustNumber" column="adjust_number"/>
+        <result property="unitId" column="unit_id"/>
+        <result property="lockAdjustNumber" column="lock_adjust_number"/>
+        <result property="constituteAdjustNumber" column="constitute_adjust_number"/>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.model.SelectStockAdjustDetailModel" id="stockAdjustModelByPageResult"
+               extends="ErpStockAdjustDetailResult">
+        <result property="warehouseName" column="warehouseName"/>
+        <result property="productName" column="productName"/>
+        <result property="productSku" column="productSku"/>
+        <result property="unitId" column="unit_id"/>
+        <result property="unitName" column="unitName"/>
+    </resultMap>
+
+    <select id="selectErpStockAdjustList" resultMap="stockAdjustModelByPageResult">
+        SELECT
+        a.id,
+        a.stock_adjust_id,
+        a.product_id,
+        a.sku_stock_id,
+        a.adjust_number,
+        a.unit_id,
+        a.lock_adjust_number,
+        c.NAME productName,
+        d.sp_data productSku,
+        erp_unit.NAME unitName,
+        a.constitute_adjust_number
+        FROM
+        erp_stock_adjust_detail a
+        LEFT JOIN shop_product c ON a.product_id = c.id
+        LEFT JOIN shop_sku_stock d ON a.sku_stock_id = d.id
+        LEFT JOIN erp_unit ON a.unit_id = erp_unit.id
+        WHERE
+        1 = 1
+        <trim prefix="" suffix="" suffixOverrides="and">
+            <if test="id != null">
+                and a.stock_adjust_id = #{id,jdbcType=INTEGER}
+            </if>
+        </trim>
+    </select>
+
+    <delete id="deleteByAdjustId">
+        delete
+        from erp_stock_adjust_detail
+        where stock_adjust_id = #{id ,jdbcType=INTEGER}
+    </delete>
+
+</mapper>

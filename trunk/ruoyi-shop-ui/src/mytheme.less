@@ -1,0 +1,100 @@
+
+@primary-color: #f7575e;
+@while-color: #fff;
+@text-color: #323233;
+@border-color: #ebedf0;
+@active-color: #f2f3f5;
+@background-color: #f7f8fa;
+@background-color-light: #fafafa;
+@botton-color: #416832;
+@bg-color: #f3f3f6;
+@main-color: #222;
+@orange-color: #f66b00;
+@red-color: #f7575e;
+@red-color2: #ffb9bc;
+@red-color3: #e60000;
+@red-color4: #e62129;
+@divider-color: #f4f4f4;
+@uploader-size: 100px;
+.van-nav-bar__title{
+  color: #fff;
+  font-size: 18px;
+  max-width: 45%;
+}
+.header {
+  background: @primary-color;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  position: fixed;
+  top: 0;
+  left: 50%;
+  right: 0;
+  z-index: 10;
+  max-width: 750px;
+  width: 100%;
+  transform: translateX(-50%);
+}
+.mainColor{
+  color: @main-color;
+}
+.van-tabbar-item{
+  color: #adadad;
+}
+.van-tabbar-item--active{
+  color: #000;
+}
+.van-tabbar--fixed{
+  left: 50%;
+  right: 0;
+  max-width: 750px;
+  width: 100%;
+  transform: translateX(-50%);
+}
+.van-button{
+  border-radius: 10px;
+}
+.van-switch--on{
+  background-color: @red-color4;
+}
+.van-tabbar--fixed{
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  box-shadow: 0 0 5px #ccc;
+}
+.van-stepper__minus, .van-stepper__plus{
+  background: #fff;
+}
+.van-hairline--top-bottom::after, .van-hairline-unset--top-bottom::after{
+  border-width: 0;
+}
+.van-coupon-cell{
+  margin-bottom: 15px;
+  border-radius: 10px;
+  padding: 10px;
+}
+.van-radio__icon--checked .van-icon{
+  background-color: @red-color4;
+  border-color: @red-color4;
+}
+// .van-dialog__confirm, .van-dialog__confirm:active, .van-button--default{
+//   color: #fff;
+// }
+.van-uploader__upload{
+  margin-right: 0;
+}
+.van-checkbox__icon--checked .van-icon{
+  border-color: @red-color;
+  background-color: @red-color;
+}
+
+@media screen and (max-width: 375px) {
+  .van-nav-bar__title{
+    max-width: 40%;
+  }
+}
+
+@media screen and (max-width: 320px) {
+  .van-nav-bar__title{
+    max-width: 30%;
+  }
+}

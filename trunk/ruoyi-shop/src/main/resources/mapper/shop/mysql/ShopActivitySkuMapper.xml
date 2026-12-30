@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopActivitySkuMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopActivitySku" id="ShopSeckillActivityTimeSkuResult">
+        <result property="id"    column="id"    />
+        <result property="activityProductId"    column="activity_product_id"    />
+        <result property="skuStockId"    column="sku_stock_id"    />
+        <result property="count"    column="count"    />
+        <result property="surplusStock"    column="surplus_stock"    />
+        <result property="limitCount"    column="limit_count"    />
+        <result property="sort"    column="sort"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="price"    column="price"    />
+    </resultMap>
+
+    <resultMap id="ErpWarehouseResult" type="com.ruoyi.shop.model.ErpWarehouseStock">
+        <result property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="stockQuantity" column="stock_quantity"/>
+        <result property="count" column="count"/>
+        <result property="skuStockId" column="sku_stock_id"/>
+        <result property="productId" column="product_id"/>
+    </resultMap>
+
+    <select id="selectWarehouseData" resultMap="ErpWarehouseResult">
+            SELECT
+        w.id,
+        w.`name`,
+        i.stock_quantity,
+        '0' AS `count`,
+        i.sku_stock_id
+    FROM
+        erp_warehouse w
+        LEFT JOIN erp_inventory i ON w.id = i.warehouse_id
+    WHERE
+        w.type = #{type}
+        AND i.sku_stock_id = #{skuId}
+    </select>
+
+    <select id="selectWarehouseDataByProductId" resultMap="ErpWarehouseResult">
+            SELECT
+        w.id,
+        w.`name`,
+        i.stock_quantity,
+        '0' AS `count`,
+        i.product_id AS sku_stock_id
+    FROM
+        erp_warehouse w
+        LEFT JOIN erp_inventory i ON w.id = i.warehouse_id
+    WHERE
+        w.type = #{type}
+        AND i.product_id = #{productId}
+    </select>
+
+    <select id="selectExistenceWarehouseData" resultMap="ErpWarehouseResult">
+        SELECT
+	w.id,
+	w.`name`,
+	sw.count ,
+	s.sku_stock_id,
+    sp.id AS product_id
+FROM
+	`shop_activity_sku_warehouse` sw
+    INNER JOIN erp_warehouse w ON sw.warehouse_id = w.id
+    INNER JOIN shop_activity_sku s ON s.id = sw.activity_sku_id
+    INNER JOIN shop_activity_product p ON p.id = s.activity_product_id
+    INNER JOIN shop_product sp ON sp.id = p.product_id
+	<where>
+        sw.activity_sku_id = #{id}
+    </where>
+    ORDER BY w.id
+    </select>
+
+    <select id="selectExistenceSecondkillWarehouseData" resultMap="ErpWarehouseResult">
+        SELECT
+        w.id,
+        w.`name`,
+        sw.count,
+        s.sku_stock_id,
+        sp.id AS product_id
+        FROM
+        `shop_seckill_time_sku_warehouse` sw
+        INNER JOIN erp_warehouse w ON sw.warehouse_id = w.id
+        INNER JOIN shop_seckill_activity_time_sku s ON s.id = sw.seckill_time_sku_id
+        INNER JOIN shop_seckill_activity_time_product p ON s.seckill_time_product_id = p.id
+        INNER JOIN shop_product sp ON sp.id = p.product_id
+        <where>
+            sw.seckill_time_sku_id = #{id}
+        </where>
+        ORDER BY w.id
+    </select>
+
+    <delete id="deleteSkuWarehouse">
+                DELETE
+        FROM
+            shop_activity_sku_warehouse
+        WHERE
+            activity_sku_id IN
+            <foreach collection="shopActivitySkus" open="(" close=")" separator="," item="sku">
+                #{sku.id}
+            </foreach>
+    </delete>
+
+    <select id="selectWarehouseType" resultType="map">
+                SELECT
+        CASE
+                w.type
+                WHEN '0' THEN
+                '保税仓'
+                WHEN '1' THEN
+                '国内仓' ELSE '海外仓'
+            END 'label',
+            w.type
+        FROM
+            erp_warehouse w
+            LEFT JOIN erp_inventory i ON w.id = i.warehouse_id
+        <where>
+            i.product_id = #{productId}
+        </where>
+        GROUP BY
+            w.type
+    </select>
+
+    <select id="getProductDetailSkuModel" resultType="com.ruoyi.shop.model.activity.ProductDetailSkuModel">
+		SELECT
+		s.id as skuId,
+		s.price as price,
+		s.surplus_stock as stockNum,
+		ss.sp_data as spdata,
+		IF(ss.pic is NULL OR ss.pic='',p.pic,ss.pic) as pic
+        FROM shop_activity_sku s
+        LEFT JOIN shop_activity_product ap on ap.id=s.activity_product_id
+        LEFT JOIN shop_sku_stock ss on ss.id=s.sku_stock_id
+        LEFT JOIN shop_product p on p.id=ap.product_id
+        WHERE
+        s.activity_product_id = #{activityProductId}
+    </select>
+
+    <select id="getRfidList" resultType="com.ruoyi.model.ProductRfidModel">
+        SELECT r.rfid as rfid,
+        r.product_code as productCode,
+        r.status as warehouseProductsStatus,
+        r.create_time as createTime,
+        r.update_time as updateTime
+        FROM erp_warehouse_products r,shop_activity_sku_warehouse_products a
+        <where>
+        r.id=a.warehouse_products_id
+            <if test="query.id != null ">
+                and a.activity_sku_id = #{query.id}
+            </if>
+            <if test="query.rfid != null ">
+                and r.rfid like CONCAT('%', #{query.rfid}, '%')
+            </if>
+            <if test="query.productCode != null ">
+                and r.product_code like CONCAT('%', #{query.productCode}, '%')
+            </if>
+            <if test="query.createBeginTime !=null">
+                <![CDATA[ and r.create_time >= date_format( #{query.createBeginTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+            </if>
+            <if test="query.createEndTime !=null">
+                <![CDATA[ and r.create_time <= date_format( #{query.createEndTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+            </if>
+            <if test="query.updateBeginTime !=null">
+                <![CDATA[ and r.update_time >= date_format( #{query.updateBeginTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+            </if>
+            <if test="query.updateEndTime !=null">
+                <![CDATA[ and r.update_time <= date_format( #{query.updateEndTime} , '%Y-%m-%d %H:%i:%S' ) ]]>
+            </if>
+        </where>
+
+    </select>
+    <select id="selectWarehouseDataByProductIdNew" resultType="com.ruoyi.shop.model.ErpWarehouseStock">
+        SELECT
+            w.id,
+            w.`name`,
+            i.stock_quantity,
+            '0' AS `count`,
+            i.product_id AS sku_stock_id
+        FROM
+            erp_warehouse w
+                LEFT JOIN erp_inventory i ON w.id = i.warehouse_id
+        WHERE
+            w.type = #{warehouseType}
+          AND i.product_id = #{productId}
+         <![CDATA[AND w.id <> #{id}]]>
+    </select>
+</mapper>

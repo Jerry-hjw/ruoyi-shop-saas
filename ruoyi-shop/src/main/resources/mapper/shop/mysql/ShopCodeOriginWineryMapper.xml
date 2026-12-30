@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopCodeOriginWineryMapper">
+
+    <resultMap type="com.ruoyi.shop.domain.ShopCodeOriginWinery" id="ShopCodeOriginWineryResult">
+        <result property="id" column="id"/>
+        <result property="code" column="code"/>
+        <result property="name" column="name"/>
+        <result property="englishName" column="english_name"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="level" column="level"/>
+    </resultMap>
+
+    <resultMap id="ShopCodeOriginWineryModel" type="com.ruoyi.shop.model.ShopCodeOriginWineryModel" extends="ShopCodeOriginWineryResult">
+        <collection property="shopCodeOriginWineryModelList" columnPrefix="child_" resultMap="ShopCodeOriginWineryModel">
+        </collection>
+    </resultMap>
+
+    <select id="getSelectList" resultMap="ShopCodeOriginWineryModel">
+        SELECT
+        p.*,
+        c.id as child_id,
+        c.code as child_code,
+        c.name as child_name,
+        c.parent_id as child_parent_id,
+        c.level as child_level
+        FROM shop_code_origin_winery p
+        LEFT JOIN shop_code_origin_winery c on c.parent_id = p.id
+        where p.`level` = 1
+    </select>
+
+</mapper>

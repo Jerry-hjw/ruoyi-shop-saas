@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpAccountChangeHistoryMapper">
+
+    <resultMap type="com.ruoyi.model.domain.ErpAccountChangeHistory" id="ErpAccountChangeHistoryResult">
+        <result property="id" column="id"/>
+        <result property="accountId" column="account_id"/>
+        <result property="serialNo" column="serial_no"/>
+        <result property="subAccountType" column="sub_account_type"/>
+        <result property="project" column="project"/>
+        <result property="beforeChangeAmount" column="before_change_amount"/>
+        <result property="depositedAmount" column="deposited_amount"/>
+        <result property="withdrawalAmount" column="withdrawal_amount"/>
+        <result property="afterChangeAmount" column="after_change_amount"/>
+        <result property="originalOrderType" column="original_order_type"/>
+        <result property="originalNo" column="original_no"/>
+        <result property="createTime" column="create_time"/>
+        <result property="isNeedUnfreeze" column="is_need_unfreeze"/>
+        <association property="erpAccount" javaType="com.ruoyi.model.domain.ErpAccount">
+            <id property="id" column="erp_account_id"/>
+            <result property="name" column="name"/>
+            <result property="accountNo" column="account_no"/>
+            <result property="availableBalance" column="available_balance"/>
+            <result property="createTime" column="account_create_time"/>
+            <result property="frozenBalance" column="frozen_balance"/>
+            <result property="type" column="type"/>
+            <result property="distributorId" column="distributor_id"/>
+        </association>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.model.ErpAccountChangeHistoryModel" id="ErpAccountChangeHistoryModel">
+        <result property="id" column="id"/>
+        <result property="accountId" column="account_id"/>
+        <result property="serialNo" column="serial_no"/>
+        <result property="subAccountType" column="sub_account_type"/>
+        <result property="project" column="project"/>
+        <result property="beforeChangeAmount" column="before_change_amount"/>
+        <result property="depositedAmount" column="deposited_amount"/>
+        <result property="withdrawalAmount" column="withdrawal_amount"/>
+        <result property="afterChangeAmount" column="after_change_amount"/>
+        <result property="originalOrderType" column="original_order_type"/>
+        <result property="originalNo" column="original_no"/>
+        <result property="createTime" column="create_time"/>
+        <result property="isNeedUnfreeze" column="is_need_unfreeze"/>
+        <result property="accountName" column="accountName"/>
+        <result property="accountNo" column="account_no"/>
+        <result property="availableBalance" column="available_balance"/>
+        <result property="createTime" column="create_time"/>
+        <result property="frozenBalance" column="frozen_balance"/>
+        <result property="type" column="type"/>
+        <result property="distributorId" column="distributor_id"/>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.model.DistributorProfitDetailModel" id="DistributorProfitDetailModel">
+        <result property="status" column="status"/>
+        <result property="orderSn" column="orderSn"/>
+        <result property="orderTime" column="orderTime"/>
+        <result property="commissionTime" column="commissionTime"/>
+        <result property="payAmount" column="payAmount"/>
+        <result property="refundType" column="refundType"/>
+        <result property="refundSaleAmount" column="refundSaleAmount"/>
+        <result property="receiverName" column="receiverName"/>
+        <result property="receiverPhone" column="receiverPhone"/>
+        <result property="commissionAmount" column="commissionAmount"/>
+        <result property="integrationAmount" column="integrationAmount"/>
+        <result property="refundPercent" column="refundPercent"/>
+        <result property="tax" column="tax"/>
+        <result property="isReturnFreight" column="isReturnFreight"/>
+        <result property="freightAmount" column="freightAmount"/>
+        <result property="totalAmount" column="totalAmount"/>
+        <result property="warehouseType" column="warehouseType"/>
+
+        <result property="withdrawStatus" column="withdrawStatus"/>
+        <result property="withdrawAmount" column="withdrawAmount"/>
+        <result property="withdrawTime" column="withdrawTime"/>
+        <result property="withdrawCharge" column="withdrawCharge"/>
+        <result property="bankCardNumber" column="bankCardNumber"/>
+        <result property="withdrawSerialNumber" column="withdrawSerialNumber"/>
+        <result property="arrivalAmount" column="arrivalAmount"/>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.model.DistributorProfitHistoryModel" id="DistributorProfitHistoryModel">
+        <result property="historyId" column="historyId"/>
+        <result property="createTime" column="createTime"/>
+        <result property="distributorId" column="distributorId"/>
+        <result property="depositedAmount" column="depositedAmount"/>
+        <result property="withdrawAmount" column="withdrawAmount"/>
+        <result property="distributorProfitStatus" column="distributorProfitStatus"/>
+        <result property="project" column="project"/>
+        <result property="originalNo" column="originalNo"/>
+        <result property="remark" column="remark"/>
+        <result property="approveTime" column="approveTime"/>
+
+    </resultMap>
+
+    <resultMap type="com.ruoyi.model.AllianceProfitDetailModel" id="AllianceProfitDetailModel">
+        <result property="id" column="id"/>
+        <result property="settleSn" column="settle_sn"/>
+        <result property="franchiseeId" column="franchisee_id"/>
+        <result property="settleAmountTotal" column="settle_amount_total"/>
+        <result property="status" column="status"/>
+        <result property="settleTimeBegin" column="settle_time_begin"/>
+        <result property="settleTimeEnd" column="settle_time_end"/>
+        <result property="settleMonth" column="settle_month"/>
+        <result property="saleAmountFrom" column="sale_amount_from"/>
+        <result property="saleAmountTo" column="sale_amount_to"/>
+        <result property="baseProfitPercent" column="base_profit_percent"/>
+        <result property="superProfitPercent" column="super_profit_percent"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="selectErpAccountChangeHistoryList" resultMap="ErpAccountChangeHistoryResult">
+        SELECT
+        h.*,
+        a.id AS erp_account_id,
+        a.`name`,
+        a.account_no,
+        a.type,
+        a.available_balance,
+        a.frozen_balance,
+        a.create_time AS account_create_time,
+        a.distributor_id
+        FROM
+        erp_account_change_history h
+        LEFT JOIN erp_account a ON h.account_id = a.id
+        <where>
+            1 = 1
+            <if test="accountId != null">
+                AND a.id = #{accountId}
+            </if>
+            <if test="serialNo != null and serialNo != ''">
+                AND serial_no LIKE CONCAT('%',#{serialNo},'%')
+            </if>
+            <if test="erpAccount != null and erpAccount.name != null and serialNo != ''">
+                AND `name` LIKE CONCAT('%',#{erpAccount.name},'%')
+            </if>
+            <if test="createTime != null">
+                AND create_time = #{createTime}
+            </if>
+            <if test="originalNo != null and originalNo != ''">
+                AND original_no LIKE CONCAT('%',#{originalNo},'%')
+            </if>
+            <if test="erpAccount != null and erpAccount.type != null">
+                AND `type` = #{erpAccount.type}
+            </if>
+            <if test="project != null">
+                AND project = #{project}
+            </if>
+            <if test="originalOrderType != null">
+                AND original_order_type = #{originalOrderType}
+            </if>
+            <if test="subAccountType != null">
+                AND sub_account_type = #{subAccountType}
+            </if>
+            <if test="isNeedUnfreeze != null">
+                AND is_need_unfreeze = #{isNeedUnfreeze}
+            </if>
+            <if test="projectList != null">
+                AND project in
+                <foreach collection="projectList" item="item" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+        ORDER BY h.id DESC
+    </select>
+
+    <select id="selectErpAccountChangeHistoryModelList" resultMap="ErpAccountChangeHistoryModel">
+        SELECT
+        h.*,
+        a.id AS erp_account_id,
+        a.`name` AS accountName,
+        a.account_no,
+        a.type,
+        a.available_balance,
+        a.frozen_balance,
+        a.create_time AS account_create_time,
+        a.distributor_id
+        FROM
+        erp_account_change_history h
+        LEFT JOIN erp_account a ON h.account_id = a.id
+        <where>
+            1 = 1
+            <if test="accountId != null">
+                AND a.id = #{accountId}
+            </if>
+            <if test="serialNo != null and serialNo != ''">
+                AND serial_no LIKE CONCAT('%',#{serialNo},'%')
+            </if>
+            <if test="erpAccount != null and erpAccount.name != null and serialNo != ''">
+                AND `name` LIKE CONCAT('%',#{erpAccount.name},'%')
+            </if>
+            <if test="createTime != null">
+                AND create_time = #{createTime}
+            </if>
+            <if test="originalNo != null and originalNo != ''">
+                AND original_no LIKE CONCAT('%',#{originalNo},'%')
+            </if>
+            <if test="erpAccount != null and erpAccount.type != null">
+                AND `type` = #{erpAccount.type}
+            </if>
+            <if test="project != null">
+                AND project = #{project}
+            </if>
+            <if test="originalOrderType != null">
+                AND original_order_type = #{originalOrderType}
+            </if>
+            <if test="subAccountType != null">
+                AND sub_account_type = #{subAccountType}
+            </if>
+            <if test="isNeedUnfreeze != null">
+                AND is_need_unfreeze = #{isNeedUnfreeze}
+            </if>
+        </where>
+        ORDER BY h.id DESC
+    </select>
+
+    <select id="selectMemberProfitHistoryModelList" resultMap="DistributorProfitHistoryModel">
+        SELECT
+        h.id AS historyId,
+        h.project,
+        h.create_time AS createTime,
+        h.deposited_amount AS depositedAmount,
+        h.withdrawal_amount AS withdrawAmount,
+        a.distributor_id AS distributorId,
+        h.distributor_profit_status AS distributorProfitStatus,
+        h.original_no AS originalNo,
+        saua.remark as remark,
+        saua.approve_time AS approveTime
+        FROM
+        erp_account_change_history h
+        LEFT JOIN erp_account a ON h.account_id = a.id
+        LEFT JOIN shop_distributor d ON d.id = a.distributor_id
+        LEFT JOIN shop_franchisee f ON f.id = a.franchisee_id
+        LEFT JOIN shop_adjusting_user_amount saua ON saua.select_id=h.original_no
+        <where>
+            AND (a.member_id = #{memberId} OR d.member_id = #{memberId} OR f.member_id = #{memberId})
+            AND h.distributor_profit_status IS NOT NULL
+            <if test="status != null">
+                AND h.distributor_profit_status = #{status}
+            </if>
+            <if test="start != null and end != null">
+                AND h.create_time >= CONCAT(#{start},' 00:00:00') AND h.create_time <![CDATA[<=]]> CONCAT(#{end},'
+                23:59:59')
+            </if>
+        </where>
+        ORDER BY
+        h.create_time DESC
+    </select>
+
+    <select id="selectDistributorProfitDetailModel" resultMap="DistributorProfitDetailModel">
+        SELECT h.id,
+               o.status,
+               o.order_sn           AS orderSn,
+               o.create_time        AS orderTime,
+               h.create_time        AS commissionTime,
+               o.pay_amount         AS payAmount,
+               o.refund_type        AS refundType,
+               r.return_sale_amount AS refundSaleAmount,
+               o.receiver_phone     AS receiverPhone,
+               o.receiver_name      AS receiverName,
+               h.deposited_amount   AS commissionAmount,
+               o.integration_amount AS integrationAmount,
+               r.refund_percent        refundPercent,
+               o.tax,
+               o.is_return_freight  AS isReturnFreight,
+               o.freight_amount     AS freightAmount,
+               o.total_amount       AS totalAmount,
+               o.warehouse_type     AS warehouseType
+        FROM erp_account_change_history h
+                 LEFT JOIN shop_order o ON o.order_sn = h.original_no
+                 LEFT JOIN shop_order_return_apply r ON r.order_id = o.id
+        WHERE h.id = #{id}
+    </select>
+
+    <select id="selectAllianceProfitDetailModel" resultMap="AllianceProfitDetailModel">
+        SELECT s.*
+        FROM erp_account_change_history h
+                 LEFT JOIN shop_alliance_rebate_monthly_settle s ON h.original_no = s.settle_sn
+        WHERE h.id = #{id}
+    </select>
+
+    <select id="selectDistributorWithdrawProfitDetailModel" resultMap="DistributorProfitDetailModel">
+        SELECT w.`status`        AS withdrawStatus,
+               w.withdraw_amount AS withdrawAmount,
+               w.withdraw_time   AS withdrawTime,
+               w.withdraw_charge AS withdrawCharge,
+               w.bank_card       AS bankCardNumber,
+               w.serial_no       AS withdrawSerialNumber,
+               w.arrival_amount  AS arrivalAmount
+        FROM erp_account_change_history h
+                 LEFT JOIN shop_withdraw_record w ON h.original_no = w.serial_no
+        WHERE h.id = #{id}
+    </select>
+
+</mapper>

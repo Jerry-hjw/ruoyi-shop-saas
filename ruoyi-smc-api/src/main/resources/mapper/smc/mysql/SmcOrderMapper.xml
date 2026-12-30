@@ -1,0 +1,401 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.smc.mapper.SmcOrderMapper">
+    <resultMap type="com.ruoyi.shop.domain.ShopOrder" id="ShopOrderResult">
+        <result property="id" column="id"/>
+        <result property="memberId" column="member_id"/>
+        <result property="couponId" column="coupon_id"/>
+        <result property="orderSn" column="order_sn"/>
+        <result property="createTime" column="create_time"/>
+        <result property="memberUsername" column="member_username"/>
+        <result property="totalAmount" column="total_amount"/>
+        <result property="payAmount" column="pay_amount"/>
+        <result property="freightAmount" column="freight_amount"/>
+        <result property="promotionAmount" column="promotion_amount"/>
+        <result property="integrationAmount" column="integration_amount"/>
+        <result property="couponAmount" column="coupon_amount"/>
+        <result property="discountAmount" column="discount_amount"/>
+        <result property="payType" column="pay_type"/>
+        <result property="sourceType" column="source_type"/>
+        <result property="status" column="status"/>
+        <result property="orderType" column="order_type"/>
+        <result property="deliveryCompany" column="delivery_company"/>
+        <result property="deliverySn" column="delivery_sn"/>
+        <result property="autoConfirmDay" column="auto_confirm_day"/>
+        <result property="integration" column="integration"/>
+        <result property="growth" column="growth"/>
+        <result property="promotionInfo" column="promotion_info"/>
+        <result property="billType" column="bill_type"/>
+        <result property="billHeader" column="bill_header"/>
+        <result property="billContent" column="bill_content"/>
+        <result property="billReceiverPhone" column="bill_receiver_phone"/>
+        <result property="billReceiverEmail" column="bill_receiver_email"/>
+        <result property="receiverName" column="receiver_name"/>
+        <result property="receiverPhone" column="receiver_phone"/>
+        <result property="receiverPostCode" column="receiver_post_code"/>
+        <result property="receiverProvince" column="receiver_province"/>
+        <result property="receiverCity" column="receiver_city"/>
+        <result property="receiverRegion" column="receiver_region"/>
+        <result property="receiverDetailAddress" column="receiver_detail_address"/>
+        <result property="note" column="note"/>
+        <result property="confirmStatus" column="confirm_status"/>
+        <result property="deleteStatus" column="delete_status"/>
+        <result property="gainIntegration" column="gain_integration"/>
+        <result property="paymentTime" column="payment_time"/>
+        <result property="deliveryTime" column="delivery_time"/>
+        <result property="receiveTime" column="receive_time"/>
+        <result property="commentTime" column="comment_time"/>
+        <result property="modifyTime" column="modify_time"/>
+        <result property="warehouseType" column="warehouse_type"/>
+        <result property="isPartDelivery" column="is_part_delivery"/>
+        <result property="receiptVoucher" column="receipt_voucher"/>
+        <result property="actualReceivedAmount" column="actual_received_amount"/>
+        <result property="channelOrderNo" column="channel_order_no"/>
+        <result property="distributorId" column="distributor_id"/>
+        <result property="tax" column="tax"/>
+        <result property="tariff" column="tariff"/>
+        <result property="valueAddedTax" column="value_added_tax"/>
+        <result property="exciseTax" column="excise_tax"/>
+        <result property="unitCost" column="unit_cost"/>
+        <result property="areaCode" column="area_code"/>
+        <result property="refundType" column="refund_type"/>
+        <result property="initalRequest" column="inital_request"/>
+        <result property="initalResponse" column="inital_response"/>
+        <result property="isPlaceOrder" column="is_place_order"/>
+        <result property="payUrl" column="pay_url"/>
+        <result property="applyToCustomsId" column="apply_to_customs_id"/>
+        <result property="applyToCustomsState" column="apply_to_customs_state"/>
+        <result property="applyToCustomsResponseMessage" column="apply_to_customs_response_message"/>
+        <result property="channelTransAmount" column="channel_trans_amount"/>
+        <result property="outOrderId" column="out_order_id"/>
+        <result property="refundMerReferenceId" column="refund_mer_reference_id"/>
+        <result property="isReturnFreight" column="is_return_freight"/>
+        <result property="returnFreightTime" column="return_freight_time"/>
+        <result property="subOrderId" column="sub_order_id"/>
+        <result property="merReferenceId" column="mer_reference_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="idCardNo" column="id_card_no"/>
+        <result property="distributorProfit" column="distributor_profit"/>
+        <result property="takeArea" column="take_area"/>
+        <result property="commentStatus" column="comment_status"/>
+        <result property="remittanceOrderNo" column="remittance_order_no"/>
+        <result property="remittanceBankAccount" column="remittance_bank_account"/>
+        <result property="remittanceAmount" column="remittance_amount"/>
+        <result property="remittanceCertificate" column="remittance_certificate"/>
+        <result property="warehouseId" column="warehouse_id"/>
+        <result property="warehouseName" column="warehouseName"/>
+        <result property="memberDiscountAmount" column="member_discount_amount"/>
+        <result property="shippingCouponAmount" column="shipping_coupon_amount"/>
+        <result property="signStatus" column="sign_status"/>
+        <result property="shopKycInfoId" column="shop_kyc_info_id"/>
+        <result property="bankType" column="bank_type"/>
+        <result property="bankAccount" column="bank_account"/>
+        <result property="cardType" column="card_type"/>
+        <result property="secDistributorId" column="sec_distributor_id"/>
+        <result property="secondDistributorProfit" column="second_distributor_profit"/>
+        <result property="freightAmount" column="freight_amount"/>
+        <result property="isDailySettlement" column="is_daily_settlement"/>
+        <result property="posId" column="pos_id"/>
+        <result property="operatorId" column="operator_id"/>
+        <result property="receiptPic" column="receipt_pic"/>
+        <result property="dailySettlementTime" column="daily_settlement_time"/>
+        <result property="isPushWarehouse" column="is_push_warehouse"/>
+        <result property="mopPrice" column="mop_price"/>
+        <result property="hkdPrice" column="hkd_price"/>
+        <result property="isPayAtTheStore" column="is_pay_at_the_store"/>
+        <result property="completeTime" column="complete_time"/>
+        <result property="settleTime" column="settle_time"/>
+        <result property="allianceSettleStatus" column="alliance_settle_status"/>
+        <result property="isMonthlySettlement" column="is_monthly_settlement"/>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.smc.model.SmcGetOrderListModel" id="SmcGetOrderListModel" extends="ShopOrderResult">
+        <result property="memberName" column="member_name"/>
+        <result property="phone" column="phone"/>
+    </resultMap>
+
+
+    <resultMap type="com.ruoyi.smc.model.SmcGetOrderDetailProductModel" id="ShopOrderItemResult1" >
+        <result property="productId" column="product_id"/>
+        <result property="productPic" column="product_pic"/>
+        <result property="productName" column="product_name"/>
+        <result property="productPrice" column="product_price"/>
+        <result property="productQuantity" column="product_quantity"/>
+        <result property="distributorProfit" column="distributor_profit"/>
+        <result property="secondDistributorProfit" column="second_distributor_profit"/>
+    </resultMap>
+
+    <resultMap id="orderDetailResultMap" type="com.ruoyi.smc.model.SmcOrderDetailModel" extends="ShopOrderResult">
+        <result property="memberName" column="member_name"/>
+        <result property="phone" column="phone"/>
+        <collection property="orderItemList" resultMap="ShopOrderItemResult1" columnPrefix="promotion_"/>
+    </resultMap>
+
+    <select id="getCommissionByStatus" resultType="java.math.BigDecimal">
+        SELECT sum(a)
+        FROM (
+            SELECT sum(distributor_profit) a
+            FROM shop_order s
+            LEFT JOIN shop_member m ON s.member_id = m.id
+            WHERE
+            s.distributor_id = #{id}
+            <if test="status != null">
+                AND s.status in
+                <foreach collection="status" item="item" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="beginTime != null">
+                AND s.create_time &gt;= #{beginTime}
+            </if>
+            <if test="endTime != null">
+                AND s.create_time &lt; #{endTime}
+            </if>
+            <if test="searchText != null and searchText != ''">
+                AND (m.phone LIKE concat('%', #{searchText}, '%') OR s.order_sn LIKE concat('%', #{searchText}, '%'))
+            </if>
+            UNION ALL
+            SELECT sum(second_distributor_profit) a
+            FROM shop_order o
+            LEFT JOIN shop_member sm ON o.member_id = sm.id
+            WHERE
+            o.sec_distributor_id = #{id}
+            <if test="status != null">
+                AND o.status in
+                <foreach collection="status" item="item" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="beginTime != null">
+                AND o.create_time &gt;= #{beginTime}
+            </if>
+            <if test="endTime != null">
+                AND o.create_time &lt; #{endTime}
+            </if>
+            <if test="searchText != null and searchText != ''">
+                AND (sm.phone LIKE concat('%', #{searchText}, '%') OR o.order_sn LIKE concat('%', #{searchText}, '%'))
+            </if>
+        ) s
+    </select>
+
+    <select id="getPromoterCommissionByStatus" resultType="java.math.BigDecimal">
+        SELECT sum(so.distributor_profit)
+        FROM shop_order so
+        LEFT JOIN shop_member sm ON so.member_id = sm.id
+        WHERE
+            so.promoter_id = #{promoterId}
+        <if test="status != null">
+            AND so.status in
+            <foreach collection="status" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="beginTime != null">
+            AND so.create_time &gt;= #{beginTime}
+        </if>
+        <if test="endTime != null">
+            AND so.create_time &lt; #{endTime}
+        </if>
+        <if test="searchText != null and searchText != ''">
+            AND (sm.phone LIKE concat('%', #{searchText}, '%') OR so.order_sn LIKE concat('%', #{searchText}, '%'))
+        </if>
+    </select>
+
+    <select id="getMemberCommissionByStatus" resultType="java.math.BigDecimal">
+        SELECT sum(IF(so.distributor_profit IS NOT NULL AND so.distributor_id = #{distributorId}, so.distributor_profit, so.second_distributor_profit))
+        FROM  shop_order so
+        LEFT JOIN shop_promoter p ON p.id = so.promoter_id
+        LEFT JOIN shop_member sm ON so.member_id = sm.id
+        WHERE
+        (p.distributor_id IS NULL OR p.distributor_id = #{distributorId})
+        <if test="promoterId != null and promoterId != ''">
+            AND so.promoter_id = #{promoterId}
+        </if>
+        <if test="memberId != null and memberId != ''">
+            AND so.member_id = #{memberId}
+        </if>
+        <if test="status != null">
+            AND so.status in
+            <foreach collection="status" item="item" index="index" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="beginTime != null">
+            AND so.create_time &gt;= #{beginTime}
+        </if>
+        <if test="endTime != null">
+            AND so.create_time &lt; #{endTime}
+        </if>
+        <if test="searchText != null and searchText != ''">
+            AND (sm.phone LIKE concat('%', #{searchText}, '%') OR so.order_sn LIKE concat('%', #{searchText}, '%'))
+        </if>
+    </select>
+
+
+    <select id="getCompleteCommission" resultType="java.math.BigDecimal">
+        SELECT sum(a)
+        FROM (
+        SELECT sum(distributor_profit) a
+        FROM shop_order s
+        WHERE
+        s.distributor_id = #{id}
+        AND s.status = 5
+        <if test="beginTime != null">
+            AND s.complete_time &gt;= #{beginTime}
+        </if>
+        <if test="endTime != null">
+            AND s.complete_time &lt; #{endTime}
+        </if>
+        UNION ALL
+        SELECT sum(second_distributor_profit) a
+        FROM shop_order o
+        WHERE
+        o.sec_distributor_id = #{id}
+        AND o.status = 5
+        <if test="beginTime != null">
+            AND o.complete_time &gt;= #{beginTime}
+        </if>
+        <if test="endTime != null">
+            AND o.complete_time &lt; #{endTime}
+        </if>
+        ) s
+    </select>
+
+
+    <select id="getOrderList"  resultType="com.ruoyi.smc.model.SmcOrderListModel">
+        SELECT
+        so.id,
+        so.order_sn as orderSn,
+        so.create_time as createTime,
+        so.status,
+        so.pay_amount as payAmount,
+        so.member_id as memberId,
+        sm.username as memberName,
+        sm.phone,
+        IF(so.sec_distributor_id = #{distributorId}, 2, 1) as commissionLevel,
+        IF(so.sec_distributor_id = #{distributorId}, so.second_distributor_profit, so.distributor_profit) as distributorProfit
+        FROM
+        shop_order so
+        LEFT JOIN shop_member sm ON so.member_id = sm.id
+        WHERE
+        (so.sec_distributor_id = #{distributorId} OR so.distributor_id = #{distributorId})
+        <if test="status != null">
+            AND so.status in
+            <foreach collection="status" item="item" index="index" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="startTime != null and startTime != ''">
+            AND so.create_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            AND so.create_time &lt; #{endTime}
+        </if>
+        <if test="searchValue != null and searchValue != ''">
+            AND (sm.phone LIKE concat('%', #{searchValue}, '%') OR so.order_sn LIKE concat('%', #{searchValue}, '%'))
+        </if>
+        ORDER BY so.create_time DESC
+    </select>
+
+    <select id="getOrderListByPromoter" resultType="com.ruoyi.smc.model.SmcOrderListModel">
+        SELECT
+        so.id,
+        so.order_sn as orderSn,
+        so.create_time as createTime,
+        so.status,
+        so.pay_amount as payAmount,
+        so.member_id as memberId,
+        sm.username as memberName,
+        sm.phone,
+        1 as commissionLevel,
+        so.distributor_profit as distributorProfit
+        FROM
+        shop_order so
+        LEFT JOIN shop_member sm ON so.member_id = sm.id
+        WHERE so.promoter_id = #{promoterId}
+        <if test="status != null">
+            AND so.status in
+            <foreach collection="status" item="item" index="index" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="startTime != null and startTime != ''">
+            AND so.create_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            AND so.create_time &lt; #{endTime}
+        </if>
+        <if test="searchValue != null and searchValue != ''">
+            AND (sm.phone LIKE concat('%', #{searchValue}, '%') OR so.order_sn LIKE concat('%', #{searchValue}, '%'))
+        </if>
+        ORDER BY so.create_time DESC
+    </select>
+
+    <select id="getOrderDetail" resultMap="orderDetailResultMap" parameterType="string">
+        SELECT so.*,
+               sm.username as member_name,
+               sm.phone,
+               soi.id as promotion_id,
+               soi.order_sn as promotion_order_sn,
+               soi.product_id as promotion_product_id,
+               soi.product_pic as promotion_product_pic,
+               soi.product_name as promotion_product_name,
+               soi.product_price as promotion_product_price,
+               soi.product_quantity as promotion_product_quantity,
+               soi.distributor_profit as promotion_distributor_profit,
+               soi.second_distributor_profit as promotion_second_distributor_profit
+        FROM
+            shop_order so
+                LEFT JOIN shop_member sm ON so.member_id = sm.id
+                LEFT JOIN shop_order_item soi ON so.id = soi.order_id
+                LEFT JOIN shop_distributor_promotion sdp ON sdp.product_id = soi.product_id
+        WHERE
+            so.order_sn = #{orderSn}
+    </select>
+
+
+    <select id="getMemberOrderList"  resultType="com.ruoyi.smc.model.SmcOrderListModel">
+        SELECT
+        so.id,
+        so.order_sn as orderSn,
+        so.create_time as createTime,
+        so.status,
+        so.pay_amount as payAmount,
+        so.member_id as memberId,
+        sm.username as memberName,
+        sm.phone,
+        IF(so.distributor_profit IS NOT NULL AND so.distributor_id = #{distributorId}, 1, 2) as commissionLevel,
+        IF(so.distributor_profit IS NOT NULL AND so.distributor_id = #{distributorId}, so.distributor_profit,  so.second_distributor_profit) as distributorProfit
+        FROM
+        shop_order so
+        LEFT JOIN shop_promoter p ON p.id = so.promoter_id
+        LEFT JOIN shop_member sm ON so.member_id = sm.id
+        WHERE
+        (p.distributor_id IS NULL OR p.distributor_id = #{distributorId})
+        <if test="promoterId != null and promoterId != ''">
+            AND so.promoter_id = #{promoterId}
+        </if>
+        <if test="memberId != null and memberId != ''">
+           AND so.member_id = #{memberId}
+        </if>
+        <if test="status != null">
+            AND so.status in
+            <foreach collection="status" item="item" index="index" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="startTime != null and startTime != ''">
+            AND so.create_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            AND so.create_time &lt; #{endTime}
+        </if>
+        <if test="searchValue != null and searchValue != ''">
+            AND (sm.phone LIKE concat('%', #{searchValue}, '%') OR so.order_sn LIKE concat('%', #{searchValue}, '%'))
+        </if>
+        ORDER BY so.create_time DESC
+    </select>
+
+</mapper>

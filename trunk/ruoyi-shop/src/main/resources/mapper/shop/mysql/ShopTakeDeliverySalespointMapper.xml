@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopTakeDeliverySalespointMapper">
+    
+    <resultMap type="ShopTakeDeliverySalespoint" id="ShopTakeDeliverySalespointResult">
+        <result property="id"    column="id"    />
+        <result property="pointName"    column="point_name"    />
+        <result property="pointType"    column="point_type"    />
+        <result property="address"    column="address"    />
+        <result property="longitude"    column="longitude"    />
+        <result property="latitude"    column="latitude"    />
+        <result property="contacts"    column="contacts"    />
+        <result property="tel"    column="tel"    />
+        <result property="warehouseId"    column="warehouse_id"    />
+        <result property="subWarehouseId"    column="sub_warehouse_id"    />
+        <result property="salespointSn"    column="salespoint_sn"    />
+        <result property="secretkey"    column="secretkey"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+    </resultMap>
+    <select id="getSalespointList" resultType="com.ruoyi.shop.model.ShopTakeDeliverySalespointModel">
+        select distinct
+            id,
+            point_name,
+            point_type,
+            address,
+            contacts,
+            tel
+        from
+            shop_take_delivery_salespoint
+    </select>
+
+
+</mapper>

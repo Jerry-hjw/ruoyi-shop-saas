@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.erp.mapper.ErpSupplierMonthlySettleDetailMapper">
+
+    <resultMap type="com.ruoyi.model.domain.ErpSupplierMonthlySettleDetail" id="ErpSupplierMonthlySettleDetailResult">
+        <result property="id" column="id"/>
+        <result property="supplierMonthlySettleId" column="supplier_monthly_settle_id"/>
+        <result property="orderId" column="order_id"/>
+        <result property="productId" column="product_id"/>
+        <result property="skuStockId" column="sku_stock_id"/>
+        <result property="supplierId" column="supplier_id"/>
+        <result property="inPrice" column="in_price"/>
+        <result property="tax" column="tax"/>
+        <result property="offsetAmount" column="offset_amount"/>
+        <result property="isOutStockImmediately" column="is_out_stock_immediately"/>
+        <result property="operateType" column="operate_type"/>
+        <result property="isApplySuccess" column="is_apply_success"/>
+        <result property="applyTime" column="apply_time"/>
+    </resultMap>
+
+    <select id="selectModelList" resultType="com.ruoyi.model.ErpSupplierMonthlySettleDetailModel">
+        SELECT
+        s.id AS supplierId,
+        s.`name` AS supplierName,
+        m.settle_sn AS settleSn,
+        o.order_sn AS orderSn,
+        p.product_sn AS productSn,
+        wp.product_code AS productCode,
+        p.`name` AS productName,
+        wp.sku_desc AS skuName,
+        ms.in_price AS inPrice,
+        o.receive_time AS receiveTime,
+        ms.in_price AS totalInPrice,
+        ms.product_price AS productPrice,
+        ms.settle_amount AS settleAmount,
+        m.settle_month AS settleMonth
+        FROM
+        erp_supplier_monthly_settle_detail ms
+        LEFT JOIN erp_supplier_monthly_settle m ON m.id = ms.supplier_monthly_settle_id
+        LEFT JOIN shop_order o ON o.id = ms.order_id
+        LEFT JOIN shop_product p ON p.id = ms.product_id
+        LEFT JOIN erp_warehouse_products wp ON wp.id = ms.warehouse_products_id
+        LEFT JOIN erp_supplier s ON s.id = m.supplier_id
+        <where>
+            1 = 1
+            <if test="settleId != null">
+                AND ms.supplier_monthly_settle_id = #{settleId}
+            </if>
+            <if test="settleMonth != null">
+                AND m.settle_month = #{settleMonth}
+            </if>
+        </where>
+        ORDER BY
+        o.receive_time DESC
+    </select>
+
+</mapper>

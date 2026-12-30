@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.shop.mapper.ShopProductCombinMapper">
+
+    <resultMap type="ShopProductCombin" id="ShopProductCombinResult">
+        <result property="id"    column="id"    />
+        <result property="deleteStatus"    column="delete_status"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="productMainId"    column="product_main_id"    />
+        <result property="productCombinId"    column="product_combin_id"    />
+        <result property="productMainStock"    column="product_main_stock"    />
+        <result property="productCombinStock"    column="product_combin_stock"    />
+        <result property="productCombinSkuId"    column="product_combin_sku_id"    />
+        <result property="warehouseType"    column="warehouse_type"    />
+    </resultMap>
+
+    <select id="getCombinProductModels" resultType="com.ruoyi.shop.model.CombinProductModel">
+        SELECT
+        c.product_combin_id as id,
+        c.product_combin_sku_id as skuId,
+        p.name as name,
+        c.product_combin_stock as count,
+        s.price as price,
+        s.sp_data as spData,
+        p.price as oldPrice,
+        s.pic as pic,
+        p.pic as oldPic,
+        p.warehouse_type as warehouseType
+        FROM shop_product_combin c
+        LEFT JOIN shop_product p on p.id = c.product_combin_id
+        LEFT JOIN shop_sku_stock s on s.id = c.product_combin_sku_id
+        WHERE c.product_main_id = #{mainId}
+    </select>
+
+    <select id="getCombinToCombin" resultType="com.ruoyi.shop.model.CombinToCombin">
+        SELECT
+        c.combin_id as combinId,
+        c.bundled_combin_id as bundledCombinId
+        FROM shop_combin_combin c
+        WHERE c.combin_id = #{mainId}
+    </select>
+
+    <insert id="insertCombinToCombins">
+        INSERT INTO
+        shop_combin_combin (combin_id,bundled_combin_id)
+        VALUES
+        <foreach collection="combinToCombinList" item="item" index="index" separator=",">
+            (#{mainId},#{item.bundledCombinId})
+        </foreach>
+    </insert>
+
+    <delete id="deleteCombinToCombins">
+        DELETE FROM shop_combin_combin
+        WHERE combin_id = #{mainId}
+    </delete>
+
+
+</mapper>

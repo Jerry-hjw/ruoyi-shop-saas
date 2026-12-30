@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.smc.mapper.SmcCategoryMapper">
+
+
+    <select id="getCategoryList" resultType="com.ruoyi.smc.model.SmcCategoryListModel">
+        SELECT
+            id as categoryId,
+            name as categoryName
+        FROM
+            shop_product_category
+        WHERE
+            show_status = 1 AND nav_status = 1
+        <if test="parentId != null">
+            AND parent_id = #{parentId}
+        </if>
+        ORDER BY sort ASC
+    </select>
+
+</mapper>
